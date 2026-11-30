@@ -177,6 +177,13 @@ export const friendsData: FriendLink[] = [
     // FIXED: 使用官网 /about 明确标注的个人头像，而非星球站点图标。
     image: 'https://cdn.imgos.cn/vip/2026/01/04/695a20e3c1dd4.png',
   },
+  {
+    site: '土豆不好吃',
+    url: 'https://dmesg.app/',
+    owner: 'BennyThink',
+    desc: 'Remember me.',
+    image: 'https://dmesg.app/favicon.ico',
+  },
 ];
 
 export const friendsIntro = {
