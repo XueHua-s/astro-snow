@@ -831,9 +831,9 @@
       "similarity": 0.457
     },
     {
-      "slug": "mcp开发与oauth授权踩坑记录",
-      "title": "MCP 开发与 OAuth 授权踩坑记录",
-      "similarity": 0.441
+      "slug": "hermes-agent接入telegram使用体验",
+      "title": "把 Hermes Agent 接到 Telegram 上用了一周，比之前的 OpenClaw 靠谱多了",
+      "similarity": 0.45
     }
   ],
   "nuxt3学习笔记": [
@@ -1077,6 +1077,33 @@
       "slug": "react18学习笔记",
       "title": "React18学习笔记",
       "similarity": 0.479
+    }
+  ],
+  "hermes-agent接入telegram使用体验": [
+    {
+      "slug": "rk3528开发板部署openclaw-telegram-bot全记录",
+      "title": "在 RK3528 ARM 开发板上部署 OpenClaw + Telegram Bot 全记录",
+      "similarity": 0.45
+    },
+    {
+      "slug": "hexo博客github-actions自动部署配置",
+      "title": "Hexo博客GitHub Actions自动部署配置",
+      "similarity": 0.343
+    },
+    {
+      "slug": "不到半个月就要变猫了",
+      "title": "不到半个月就要变猫了",
+      "similarity": 0.322
+    },
+    {
+      "slug": "表格拖拽方法手写",
+      "title": "表格拖拽方法手写",
+      "similarity": 0.317
+    },
+    {
+      "slug": "electron热更新后启动性能优化-v8缓存与代码拆包实战",
+      "title": "Electron 热更新后启动性能优化：V8 缓存与代码拆包实战",
+      "similarity": 0.31
     }
   ],
   "feday2025参会笔记": [
