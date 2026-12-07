@@ -1,0 +1,159 @@
+/* Resume A4 Print / PDF Export styles (light-normalized even when html.dark is active) */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 13mm;
+  }
+
+  /* FIXED: Force light semantic tokens in print so dark-mode printing never renders white-on-white. */
+  :root,
+  .dark {
+    --background: 0 0% 100%;
+    --foreground: 221 39% 11%;
+    --muted-foreground: 215 16% 35%;
+    --border: 216 12% 84%;
+    --primary: 345 83% 41%;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+
+  #site-header,
+  .blog-cover,
+  .page-home-sider,
+  #floating-nav,
+  .site-ambient,
+  .resume-jump-bar,
+  .resume-print-hide,
+  .anchor-link,
+  #search-dialog,
+  noscript {
+    display: none !important;
+  }
+
+  .resume-shell {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .resume-panel {
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0.85rem !important;
+  }
+
+  .resume-hero-top {
+    padding-bottom: 0.6rem;
+    border-bottom-color: #d1d5db;
+  }
+
+  .resume-hero-name {
+    font-size: 16pt !important;
+    color: #111827 !important;
+  }
+
+  .resume-hero-role {
+    font-size: 9.5pt !important;
+    color: #1f2937 !important;
+  }
+
+  .resume-action-btn,
+  .resume-badge-muted,
+  .resume-content :not(pre) > code {
+    background: #f3f4f6 !important;
+    border: 1px solid #d1d5db !important;
+    color: #111827 !important;
+    font-size: 8pt !important;
+    text-decoration: none !important;
+  }
+
+  .resume-strengths-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+  }
+
+  .resume-strength-card,
+  .resume-content blockquote {
+    background: #f9fafb !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+    color: #374151 !important;
+    break-inside: avoid;
+  }
+
+  .resume-strength-card {
+    padding: 0.5rem 0.6rem !important;
+  }
+
+  .resume-badge-primary {
+    color: #be123c !important;
+    background: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+  }
+
+  .resume-metric {
+    color: #be123c !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .resume-content {
+    --tw-prose-body: #111827;
+    --tw-prose-headings: #111827;
+    --tw-prose-bold: #111827;
+    --tw-prose-quotes: #374151;
+    --tw-prose-links: #1d4ed8;
+    font-size: 9pt;
+    line-height: 1.5;
+    color: #111827 !important;
+
+    :is(h2, h3) {
+      color: #111827 !important;
+      break-after: avoid;
+    }
+
+    strong {
+      color: #111827 !important;
+    }
+
+    h2 {
+      margin: 1rem 0 0.45rem;
+      padding-bottom: 0.25rem;
+      border-bottom-color: #d1d5db;
+      font-size: 11.5pt;
+    }
+
+    h3 {
+      margin: 0.7rem 0 0.25rem;
+      font-size: 10pt;
+    }
+
+    blockquote {
+      border-left-color: #6b7280 !important;
+      padding: 0.3rem 0.6rem;
+      font-size: 8.5pt;
+    }
+
+    ul > li {
+      margin: 0.2rem 0;
+      break-inside: avoid;
+
+      &:hover {
+        background: transparent !important;
+      }
+    }
+
+    a {
+      color: #1d4ed8 !important;
+      text-decoration: none !important;
+    }
+  }
+}

@@ -6,15 +6,18 @@ import { backgroundImages } from '@lib/site-images';
 import readingTime from 'reading-time';
 import type { BlogPost } from '@/types/blog';
 import { MAX_WIDTH } from '@/constants/layout';
+import { cn } from '@lib/utils';
 import CoverParticles from './CoverParticles.astro';
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 
 export interface CoverProps {
   data?: BlogPost;
   title?: string;
+  className?: string;
+  compact?: boolean;
 }
 
-const { data, title } = Astro.props as CoverProps;
+const { data, title, className, compact = false } = Astro.props as CoverProps;
 
 const { date, title: dataTitle, draft } = data?.data ?? {};
 
@@ -27,7 +30,12 @@ const bannerSrc = backgroundImages.length
 const bannerLqipStyle = getLqipStyle(bannerSrc);
 ---
 
-<div class="blog-cover relative isolate grid min-h-[clamp(21rem,54dvh,39rem)] place-items-center overflow-hidden">
+<div
+  class={cn(
+    'blog-cover relative isolate grid min-h-[clamp(21rem,54dvh,39rem)] place-items-center overflow-hidden',
+    className,
+  )}
+>
   <div
     class="blog-cover-image absolute inset-0 -z-10"
     transition:persist="page-cover-banner"
@@ -47,7 +55,13 @@ const bannerLqipStyle = getLqipStyle(bannerSrc);
     />
   </div>
   <CoverParticles />
-  <div class={`relative flex w-full flex-col items-center px-5 pb-20 pt-24 text-center text-white ${MAX_WIDTH.content}`}>
+  <div
+    class={cn(
+      'relative flex w-full flex-col items-center px-5 text-center text-white',
+      compact ? 'pb-8 pt-20 md:pb-6 md:pt-16' : 'pb-20 pt-24',
+      MAX_WIDTH.content,
+    )}
+  >
     {
       title ? (
         <h1

@@ -1,0 +1,131 @@
+---
+import { cn } from '@lib/utils';
+
+export interface ResumeHeroProps {
+  name?: string;
+  role?: string;
+  experience?: string;
+  updated?: string;
+  email?: string;
+  githubUrl?: string;
+  githubHandle?: string;
+  className?: string;
+}
+
+const {
+  name = 'snow',
+  role = '前端 / 全栈工程师 · React / TypeScript · Electron / Rust · Node.js',
+  experience = '4 年+ 经验',
+  updated = '2026-12',
+  email = 'xuehualjx@gmail.com',
+  githubUrl = 'https://github.com/XueHua-s',
+  githubHandle = 'github.com/XueHua-s',
+  className,
+} = Astro.props as ResumeHeroProps;
+
+const strengths = [
+  {
+    icon: 'fa-solid fa-layer-group',
+    title: '商业化 AI 产品深度落地',
+    metric: '4 年+ · Web / 桌面 / CLI',
+    body: '深耕 AI 文档解析与翻译产品 Doc2X（国内 / 国际站、Electron 桌面端及 CLI / MCP 工具链），兼具 Node.js / NestJS 全栈交付与 Rust 跨端原生能力。',
+  },
+  {
+    icon: 'fa-solid fa-gauge-high',
+    title: '底层性能与复杂架构攻坚',
+    metric: '160%+ · 1.78 GB → 108 MB · 5–10×',
+    body: 'Web Worker Pool 文档公式渲染提速 160%+，双栏 PDF 导出体积压降约 94%，桌面端 Rust N-API 批量扫描提速 5–10 倍并落地防 OOM 背压治理。',
+  },
+  {
+    icon: 'fa-solid fa-code-branch',
+    title: '开源工程力公开可验',
+    metric: '★98 · 8–16× · ★54k+ / ★18.6k',
+    body: '独立开源 npm 库 fast-md5-web（较 spark-md5 提速 8–16×）；向 Cherry Studio、office-open-xml-viewer 与 Naive UI 合入多项核心改进。',
+  },
+] as const;
+---
+
+<header class={cn('resume-hero flex flex-col gap-5', className)}>
+  <div
+    class="resume-hero-top flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-5"
+  >
+    <div class="flex min-w-0 flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <p
+          class="resume-hero-name text-3xl font-bold tracking-tight text-foreground md:text-2xl"
+        >
+          {name}
+        </p>
+        <span
+          class="resume-badge-primary inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+        >
+          {experience}
+        </span>
+        <span
+          class="resume-badge-muted inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs tabular-nums text-muted-foreground"
+        >
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          更新于 {updated}
+        </span>
+      </div>
+      <p class="resume-hero-role text-base font-medium text-foreground/90 md:text-sm">
+        {role}
+      </p>
+      <p class="resume-print-hide text-xs text-muted-foreground">
+        本页为公网脱敏简历；如需完整 PDF 简历或交流合作，欢迎通过邮件联系。
+      </p>
+    </div>
+
+    <div class="resume-hero-actions flex flex-wrap items-center gap-2">
+      <a
+        href={`mailto:${email}`}
+        class="resume-action-btn glass-flat inline-flex items-center gap-2 rounded-lg border border-border/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+      >
+        <i class="fa-regular fa-envelope text-primary" aria-hidden="true"></i>
+        <span>{email}</span>
+      </a>
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="resume-action-btn glass-flat inline-flex items-center gap-2 rounded-lg border border-border/80 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+      >
+        <i class="fa-brands fa-github" aria-hidden="true"></i>
+        <span>{githubHandle}</span>
+      </a>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="resume-print-btn resume-print-hide inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors print:hidden"
+        aria-label="打印或导出 PDF 简历"
+      >
+        <i class="fa-solid fa-print" aria-hidden="true"></i>
+        <span>打印 / 导出 PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <section aria-label="核心优势" class="resume-strengths-section">
+    <div
+      class="resume-strengths-grid grid grid-cols-3 gap-3 tablet:grid-cols-1"
+    >
+      {
+        strengths.map((item) => (
+          <div class="resume-strength-card glass-flat flex flex-col gap-1.5 rounded-xl border border-border/60 p-3.5">
+            <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <i
+                class={cn(item.icon, 'text-xs text-primary')}
+                aria-hidden="true"
+              />
+              <span>{item.title}</span>
+            </div>
+            <p class="resume-metric text-xs font-semibold tabular-nums text-primary">
+              {item.metric}
+            </p>
+            <p class="text-xs/relaxed text-muted-foreground">{item.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</header>

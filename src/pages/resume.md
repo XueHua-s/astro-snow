@@ -1,178 +1,92 @@
 ---
 layout: ../layouts/ResumeLayout.astro
 title: 'snow Resume'
-description: 'snow 的公开简历：React / TypeScript 前端、全栈开发、文档渲染与跨端工程实践。'
+description: 'snow 的公开简历：前端 / 全栈工程师，React / TypeScript、Electron / Rust 跨端与 AI 文档工作流工程实践。'
+updated: '2026-12'
 ---
 
-# snow
+## 专业技能
 
-**React / TypeScript 前端工程师 · 文档应用 / Electron 跨端 / AI 工具链**
+- **前端与交互**：**深入掌握** React / TypeScript，**熟练掌握** Vue 3，具备复杂文档本地预览、Canvas 图层画板、双文档同步、iframe 微前端、i18n / hreflang SEO 与渲染性能优化商业实战；熟练使用 Tailwind CSS、Ant Design、Zustand / Pinia、Vite，熟悉 Next.js。
+- **桌面与 Rust**：**熟练掌握** Electron 桌面架构（Main / Preload / Renderer 类型安全 IPC、本地服务、打包与自动更新），**实践落地** Rust 跨端原生开发（N-API / WASM、跨平台文件扫描与 SharedArrayBuffer 零拷贝）；了解 Tauri 架构与迁移边界。
+- **全栈与数据**：**熟练掌握** Node.js / NestJS 全栈（服务端中间层、TCP 实时流、OAuth 2.0 / PKCE 与 CLI 服务）；**实践接入** Supabase（Auth / PostgreSQL / RLS / Edge Functions）及 PostgreSQL / Drizzle / pgvector / Redis / BullMQ；了解 Bun / Elysia、Hono、Rust Actix-Web / SQLx 与 MySQL。
+- **AI 与工程化**：**熟练掌握** AI Agent 多阶段工作流编排、LLM 对话（Protobuf RPC）与流式交互、CLI / Agent Skills 与 MCP（stdio / Streamable HTTP）工具链开发；熟悉 Nx / Turbo Monorepo、Changesets、Vitest / Playwright E2E、Docker 及自动化部署。
 
-简历更新：2026 年 11 月
+## 工作经历
 
-工作经验：4 年以上（2022.03 起）  
-意向城市：上海 / 苏州  
-求职方向：React Web 前端 / 全栈开发 / Electron 桌面端开发  
-邮箱：[xuehualjx@gmail.com](mailto:xuehualjx@gmail.com)  
-GitHub：[XueHua-s](https://github.com/XueHua-s)
+### Doc2X / NoEdgeAI
 
-## 职业概述 / Professional Summary
+**前端开发工程师 · 核心 Web / 跨端桌面研发** · `2024.04 – 2026.10`
 
-4 年以上开发经验，以 React / TypeScript 为主栈，负责 Doc2X 文档解析、AI 翻译、国际站与 Electron 桌面端研发。专注文档渲染、异步任务状态一致性、跨端资源管理和 AI 开发者工具，具备服务端、数据库、权限控制与部署实践。向 Cherry Studio、office-open-xml-viewer、Naive UI、moe-copy-ai、node-unzipper 等开源项目贡献已合并代码，并持续建设 CLI、MCP 与 Agent Skills 工具链。
+担任 Doc2X C 端前端与跨端核心研发，覆盖国内站、国际站、Electron 桌面端、Zotero 7 学术插件及 CLI / Agent Skills / MCP 工具链；负责复杂文档渲染引擎、画板与 AI Agent 交互架构、Rust 双端原生内核及多端 Monorepo 工程治理（详见项目 01–02）。
 
-## 核心技能 / Skills
+### 政企 B 端与全栈项目交付
 
-- **前端与交互**：React、TypeScript、JavaScript、Vue、Zustand、Pinia、Canvas、IndexedDB；具备文档预览、图层编辑、多语言与复杂 B 端系统开发经验。
-- **桌面与文档处理**：Electron、Rust、WASM、NAPI-RS、Web Worker / Worker Pool、OOXML、PDFium；涉及 Markdown / 公式渲染、Office 预览与 PDF / PPTX 导出。
-- **服务端与数据**：Node.js / Bun、Hono、NestJS、Actix-Web、PostgreSQL / MySQL、Drizzle / SQLx、Redis / BullMQ、pgvector；具备数据建模、权限设计、任务队列与向量检索实践。
-- **工程化与交付**：Vite、Tsup、pnpm、Nx、Turbo、monorepo、Vitest、Playwright、CI/CD、Docker、Nginx、Linux；维护共享 SDK、npm 包与跨端构建发布流程。
-- **AI 工具与编排**：MCP、OAuth / PKCE、Agent Skills；使用 Superset、Codex、ChatGPT、Claude / Claude Code 辅助开发，具备 Agent Harness 外围设计、上下文管理与 n8n 工作流设计经验。
+**前端 / 全栈开发工程师** · `2022.03 – 2024.03`
 
-## 工作经历 / Work Experience
+负责大型政企 B 端与全栈项目的多阶段交付，覆盖农牧、车企、建材与工业 IoT 场景的核心前端架构、NestJS 服务端中间层研发及多环境自动化部署落地（详见项目 03）。
 
-### 武汉市智识无根科技有限公司（Doc2X / NoEdgeAI） | 前端开发工程师
+## 核心商业项目
 
-2024.04 - 2026.10
+### 01｜Doc2X C 端 Web / 国际站与 AI 文档工作流平台
 
-- 负责 Doc2X / DocCopilot 的文档解析、AI 翻译、对话、画板与导出模块，落地国际站、Electron 桌面端、SDK 及共享库能力。
-- 设计并维护异步任务、跨端通信、构建发布与回归测试，解决任务取消、历史恢复、账户隔离和导出状态一致性问题。
-- 负责文档渲染与 Rust 跨端处理能力建设，维护 MCP、CLI、Agent Skills 与 Zotero 插件等工具生态。
-- 负责内部 monorepo 的 Nx 多构建项目架构，组织多应用构建与依赖关系；使用 Turbo 组织内部工具包，开发 npm 包工具并沉淀跨项目复用的构建、发布与开发流程。
-- 与产品、后端及算法团队协作，完成方案拆解、接口设计、联调与持续交付。
+**核心前端研发** · [国际站 doc2x.com](https://doc2x.com) · [国内站 doc2x.noedgeai.com](https://doc2x.noedgeai.com)  
+`React` `TypeScript` `Vite` `Ant Design` `Zustand` `unified / MathJax / Temml` `OOXML / PDFium` `Canvas` `Web Worker` `Protobuf`
 
-### 苏州奔雷云信息科技有限公司（外包派遣公司） | 前端开发工程师
+> 面向科研与办公人群的商业化 AI 文档解析与双语翻译产品，用户上传 PDF / Office / 图片即可完成高精度版式还原、AI 对照翻译、画板图层精修与多格式可编辑导出，覆盖国内及海外市场。
 
-2022.03 - 2024.03
+- **高性能 Markdown 与数学公式渲染引擎**：针对长篇公式文档主线程解析卡顿痛点，基于 `unified` 兼容 `MathJax / Temml` 双引擎，通过 `Web Worker Pool` 将 AST 解析与公式渲染移出主线程；自研公式、表格、转义与 HTML 导出净化插件，**大文档处理提速 160%+**。
+- **双栏 PDF 导出体积优化**：定位双栏 PDF 合并时共享资源重复复制导致的体积膨胀问题，重构资源去重与合并链路；在 216 页真实样本中将导出体积由 **1.78 GB 降至 108 MB（降幅约 94%）**，同时完整保留版式、左右顺序与书签。
+- **Office 文档本地虚拟化预览与双文档同步**：基于 `OOXML / PDFium / Web Worker` 封装 DOCX / PPTX 渐进式分页与虚拟化预览；隔离双文档滚动协调器并合并状态更新，消除双向同步回环抖动；为旧版 DOC / PPT 提供文本 / HTML 提取式降级方案，保障历史格式可读性。
+- **Canvas 图层画板与「魔法消除」状态机**：支持 OCR / 公式 / 文本编辑与多格式导出，落地 `IndexedDB` 本地优先 + 云端回退，保障异常刷新 / 中断后编辑进度可恢复；以 `Canvas mask` 驱动 `idle / scheduled / inpainting` 三态机，通过防抖调度、绘制追加与快照落盘消除连续涂抹竞态。
+- **PPT AI Agent 多阶段编排与 LLM 对话**：打通主题大纲 AI 优化 → 批量生图 → 人工干预 → 解析入画板的完整链路，落地并发控流、重试取消、已解析复用与失效关系清理，降低重复调用开销并保障长链路稳定导出可编辑 PPTX；基于 `@bufbuild/protobuf/codegenv2` 对接类型安全大模型对话 RPC 与会话管理。
+- **海外国际站工程化与异步状态治理**：负责多语言路由 / `hreflang` SEO、`global task API` 迁移、账户隔离与上传队列 / 缓存 / 轮询清理及跨页恢复治理；落地 Google 登录兜底、`401 token` 无感刷新重试与 `Playwright E2E / Lighthouse` 回归校验，保障海外登录与核心转化链路稳定。
 
-- 参与车联网 Portal、PMIS、IOT 设备监控与智慧牧场等 B 端项目，负责前端核心模块、需求评审、接口联调与交付。
-- 在智慧牧场项目中参与 NestJS 中间层开发，对接 Java SSO，通过 TCP 处理坐标与三维路径数据，支撑 GIS / Cesium 展示。
-- 与客户产品、后端团队协作，推进多阶段交付并同步进度与风险。
+### 02｜Doc2X 跨端桌面端（Electron + Rust）与 CLI / MCP 工具链
 
-## 精选项目 / Selected Projects
+**跨端核心研发** · [NoEdgeAI/doc2x-mcp](https://github.com/NoEdgeAI/doc2x-mcp) · [NoEdgeAI/doc2x-cli-skills](https://github.com/NoEdgeAI/doc2x-cli-skills) · 公开协作 PR：[#1](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/1) · [#7](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/7) · [#8](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/8)  
+`Electron` `Rust (N-API / WASM)` `Nx / Turbo Monorepo` `Changesets` `OAuth 2.0 / PKCE` `CLI / Agent Skills` `MCP` `Vitest`
 
-### Doc2X / DocCopilot | 文档解析、AI 翻译与国际站
+> 面向高频本地批量文档处理的跨端客户端与开发者工具链，涵盖 Electron + Rust 原生桌面端、Zotero 7 学术插件及 CLI / Agent Skills / MCP 生态，打通本地批处理与 AI 自动化工作流。
 
-项目类型：商业项目 · 前端 / Electron 开发  
-线上地址：[国内站](https://doc2x.noedgeai.com) · [国际站](https://doc2x.com)  
-技术栈：React、TypeScript、Zustand、Electron、Web Worker、IndexedDB、i18next、Doc2X SDK
+- **Rust 双端原生内核与防 OOM 治理**：同一 Rust 核心分别编译适配浏览器 WASM 与桌面端 N-API；桌面端基于 N-API 实现跨平台批量文件扫描，**较纯 Node.js 提速 5–10 倍**，并承载原图提取、区域回退渲染与资源替换，通过并发互斥、背压与归档 / 像素上限控制峰值内存。
+- **Electron 桌面架构与系统工具闭环**：维护 `Main / Preload / Renderer` 类型安全 IPC 桥接、本地文件系统与批量任务暂停恢复；集成截图层、取色器、划词翻译与本地服务，维护 `macOS updater helper` 与 `electron-builder` 打包及自动更新发布。
+- **CLI、Agent Skills 与 MCP 工具链**：维护已发布至 npm 的 `@noedgeai/doc2x-cli` 与公开仓库 `doc2x-cli-skills`，支持 PDF / 图片解析与保留排版翻译、`OAuth 2.0 / PKCE` 浏览器登录、桌面端本地服务 session 复用及串行批处理控流；参与 `stdio / Streamable HTTP` MCP 服务的 `submit / status / wait` 异步任务模型、schema 契约单测与**下载白名单安全边界**建设。
+- **多端 Monorepo、共享库与 Zotero 7 插件**：基于 `Nx + pnpm` 治理 Web / 桌面 Monorepo，以 `Turbo + Changesets + GitHub Packages` 维护 `doc2x-sdk`、`markdown-renderer`、`canvas-richtext`、`pdf-viewer-core` 等核心共享包支撑多端复用；维护 Doc2X Zotero 7 插件，优化 `SSE / Socket` 连接稳定性及 `IndexedDB / pdf-lib / async-mutex` 本地解析链路。
 
-- **业务闭环**：串联文档上传、解析 / 翻译、结果预览与多格式导出，维护上传队列、任务轮询、历史恢复及国际站多语言体验。
-- **PDF 导出优化**：修复双栏 PDF 合并时共享资源重复复制的问题，在 216 页真实样本中，导出文件由约 1.78 GB 降至 108 MB，同时保持版式、左右顺序与书签。
-- **状态一致性**：隔离双文档滚动协调器，合并更新并抑制回环；完善任务取消、账户隔离、轮询清理与导出状态恢复。
-- **画板编辑**：支持图层 / 公式编辑、撤销重做与历史恢复，结合 IndexedDB 缓存和云端回退处理记录失效、资源缺失等情况；通过状态机与防抖调度管理“魔法消除”异步任务。
-- **PPT 工作流**：参与主题 / 大纲生成、图片生成、人工修订、画板精修与可编辑 PPTX 导出，处理批量任务并发、失败重试、取消与重复解析防护。
+### 03｜大型政企全栈与复杂 B 端交付
 
-### RaidenShinBoot | AI 助手与运营管理平台
+**前端 / 全栈交付** · `2022.03 – 2024.03`  
+`Vue 3` `TypeScript` `NestJS` `Node.js` `TCP` `WebSocket / MQTT` `ECharts / Cesium` `微前端`
 
-项目类型：个人全栈项目  
-项目源码：[XueHua-s/RaidenShinBoot](https://github.com/XueHua-s/RaidenShinBoot)  
-技术栈：React、Refine、Hono、PostgreSQL、Drizzle、pgvector、Redis、BullMQ、Docker
+- **大型农牧企业智慧牧场（全栈交付）**：负责核心前端与 NestJS 服务端中间层研发，完成与 Java SSO 微服务鉴权对接，并通过 TCP 实时接收处理海量地理坐标与三维路径数据，稳定支撑前端 GIS / Cesium 空间可视化大屏。
+- **大型车企车联网 / 营销 Portal**：对接 IDASS 统一身份认证（SSO），基于 `iframe` 微前端整合多业务子系统，落地 `:root` 动态主题定制、可拖拽工作台布局与 `vue-i18n` 多语言切换。
+- **大型建材企业 PMIS 管理系统**：交付多条件审批流、开源甘特图二次开发与手写 DOM、`ResizeObserver + ECharts` 响应式适配、`KeepAlive + Pinia` 页签缓存及扫码登录；搭建 `Node.js + node-sftp + Vite` 多环境一键自动化部署流水线。
+- **工业 IoT 平台设备监控系统**：基于 `WebSocket / MQTT` 实现设备运行状态实时监控与告警联动，交付 ECharts 可视化看板、工单巡检保养流程及前端导出 Excel，支撑设备日常运维与数据留痕。
 
-- **前后端一体化**：使用 React / Refine 与 Hono 实现管理后台、类型化 API 和机器人服务，设计管理员、会话、消息与记忆数据模型，以 Drizzle 管理数据关系及迁移。
-- **权限与会话安全**：实现角色权限、scrypt 密码哈希、HttpOnly 会话 Cookie、CSRF 校验、会话撤销与审计。
-- **AI 与异步任务**：基于 pgvector 检索长期记忆，通过 Redis / BullMQ 处理图片、提醒与记忆任务；按用户隔离缓存，以稳定任务标识去重，避免消息重投导致重复创建。
-- **部署与验证**：配置 Docker Compose、数据库迁移与管理员初始化，维护 API 和机器人核心业务路径测试。
+## 开源与社区贡献
 
-### Doc2X | 文档渲染与跨端处理专项
+### fast-md5-web
 
-项目类型：商业项目 · 文档处理与共享能力建设  
-技术栈：React、TypeScript、OOXML、Rust、WASM / NAPI-RS、PDFium、Web Worker、Electron
+**独立开源作者 · ★98 · npm 已发布性能库** · [XueHua-s/fast-md5-web](https://github.com/XueHua-s/fast-md5-web)  
+`Rust` `WebAssembly` `SharedArrayBuffer` `Web Worker Pool` `TypeScript` `Vitest / Playwright`
 
-- **Office 本地预览**：封装 DOCX / PPTX 预览，支持虚拟化页面、渐进式分页与双文档语义同步；为旧版 DOC / PPT 提供文本 / HTML 提取式预览。
-- **Rust 处理引擎**：以同一核心适配浏览器 WASM 与 Node.js / Electron N-API，完成原始图像提取、区域回退渲染和导出资源替换。
-- **资源治理**：将计算密集任务移出主线程，对归档、像素与输出设置上限，通过并发互斥和背压限制资源占用，并补充跨端回归测试。
-- **Markdown 渲染**：基于 unified 组织解析与 AST 插件，支持 MathJax / Temml 公式渲染，处理表格、特殊字符及 HTML 导出兼容问题，通过 Worker Pool 分担解析与公式计算。
-- **桌面与复用**：维护 Electron IPC / 文件系统桥接、批量任务暂停恢复及发布流程，通过 Nx 组织多构建项目，使用 Turbo 管理内部工具包，共享 SDK 并复用 Web、国际站和桌面端能力。
+- **零拷贝并行流式哈希架构**：基于 Rust WASM 与 `SharedArrayBuffer` 零拷贝（受限环境自动回退消息传递）结合 `Web Worker Pool`，实现 **200 MB+** 大文件流式并行 MD5 计算，消除大文件哈希对主线程的阻塞。
+- **量化性能基准与多运行时质量保障**：实测较主流 `spark-md5` 实现**单线程快 8×、多线程快 16×**，兼容 Browser / Node / Deno 多运行时，配套完整 Vitest 单元测试、Playwright E2E 校验与中英文规范文档并公开发布至 npm。
 
-### Doc2X | MCP 与开发者工具
+### 已合并外部 PR
 
-项目类型：商业项目 · MCP / CLI / Agent Skills
+- **Cherry Studio**（**★54k+** · `33 files +1.2k 行` · [#23831](https://github.com/CherryHQ/cherry-studio/pull/23831)）：升级 Doc2X `v3-2026` 文档处理链，支持结构化版式输出、`layout.blocks → Markdown` 转换、模型与导出选项跨重启持久化及完整测试覆盖。
+- **office-open-xml-viewer**（**★900+** · 两笔共 `93 files +8.8k 行` · [#1425](https://github.com/yukiyokotani/office-open-xml-viewer/pull/1425) · [#1437](https://github.com/yukiyokotani/office-open-xml-viewer/pull/1437)）：贡献 TIFF 与大图按显示分辨率有界解码、按绘制几何尺寸分配位图，并修复跨格式 Worker 图像交接与内存释放缺陷。
+- **Naive UI**（**★18.6k** · 两笔共 `17 files` · [#5582](https://github.com/tusen-ai/naive-ui/pull/5582) · [#5669](https://github.com/tusen-ai/naive-ui/pull/5669)）：为 `NSplit` 分割面板新增受控 `size / on-update:size` 属性；为 `NFormItem` 扩展表单校验反馈位置与对齐配置，补齐中英文文档与交互示例。
+- **moe-copy-ai**（[#19](https://github.com/yusixian/moe-copy-ai/pull/19)）：使用 `unified / rehype / remark` 重构 HTML → Markdown 转换管线，完善内容清理、链接规范化与异步处理。
 
-项目仓库：[NoEdgeAI/doc2x-mcp](https://github.com/NoEdgeAI/doc2x-mcp) · [NoEdgeAI/doc2x-cli-skills](https://github.com/NoEdgeAI/doc2x-cli-skills)
-任职期间公开协作：[CLI Skills PR #1](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/1) · [#7](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/7) · [#8](https://github.com/NoEdgeAI/doc2x-cli-skills/pull/8)
-技术栈：TypeScript、Node.js、MCP、Streamable HTTP、OAuth / PKCE、Doc2X SDK、Vitest、Docker  
-进展：远端 MCP / OAuth 接入迭代中
+## 个人全栈作品
 
-- **MCP 服务**：开发共享业务核心的 stdio / Streamable HTTP 服务，封装文档解析、翻译、任务与导出工具；按 SDK 类型生成工具 schema，通过测试保持参数契约一致。
-- **授权与交互**：实现明确同意授权、PKCE / state 校验及会话保护，迭代远端 OAuth 接入、账号额度卡片与文本降级体验。
-- **CLI 工具链**：维护 `@noedgeai/doc2x-cli`，支持解析、翻译、批量处理、术语表、JSON 输出与标准退出码；处理 client session 复用、OAuth 登录、串行批处理和失败报告。
-- **Agent Skills**：组织命令参考、任务限制、错误处理与安装说明，约束 Agent 的批量执行方式，避免触发服务端并发任务限制；维护插件发布与 Docker 部署文档。
+### RaidenShinBoot
 
-### Agent Harness / n8n | 编排技术预研
+**个人全栈项目** · [XueHua-s/RaidenShinBoot](https://github.com/XueHua-s/RaidenShinBoot)  
+`React` `Refine` `Hono` `PostgreSQL` `Drizzle` `pgvector` `Redis` `BullMQ` `Docker`
 
-项目性质：技术预研与架构方案，未作为独立生产项目交付
-
-- **Harness 外围设计**：围绕中心 Agent 组织工具、Skills 与子 Agent，设计动态任务拆分与调用、上下文压缩及历史信息检索。
-- **n8n 工作流设计**：规划多模型分工与并行 Agent 协作，将 n8n 封装为内部编排层，统一承接用户任务。
-
-### SF 数据分析平台
-
-项目类型：个人全栈项目  
-项目源码：[XueHua-s/sfCollectionHistory](https://github.com/XueHua-s/sfCollectionHistory)  
-技术栈：Next.js、Rust、Actix-Web、SQLx、MySQL
-
-- 实现数据采集、存储、历史趋势与排行榜查询，串联前端展示、服务端接口和数据库访问。
-
-### Server-Status-Panel | Linux 实时监控
-
-项目类型：个人全栈项目  
-项目源码：[XueHua-s/Server-Status-Panel](https://github.com/XueHua-s/Server-Status-Panel)  
-技术栈：React、Elysia、Bun、WebSocket、Linux、systemd、Nginx
-
-- 实现 Linux 指标采集、WebSocket 实时推送与断线重连，提供 systemd / Nginx 部署配置。
-
-## 开源贡献与个人作品 / Open Source
-
-> GitHub 贡献记录核验于 2026-11-10。以下列出已合并的代表性 PR；个人仓库中的持续维护与发布也一并列出。
-
-### Cherry Studio
-
-已合并上游 PR：[\#23831](https://github.com/CherryHQ/cherry-studio/pull/23831)
-
-- 升级 Doc2X 文件处理器至 v3-2026，接入结构化版式支持，改善文档处理链路。
-
-### office-open-xml-viewer
-
-已合并 PR：[#1425](https://github.com/yukiyokotani/office-open-xml-viewer/pull/1425) · [#1437](https://github.com/yukiyokotani/office-open-xml-viewer/pull/1437)
-
-- 贡献 TIFF / 大图有界解码，按最终绘制尺寸分配位图，并修复跨格式 Worker 图像交接与释放。
-
-### <img class="resume-title-icon" src="/img/resume/naive-ui.svg" alt="Naive UI icon" width="22" height="22" />Naive UI
-
-已合并 PR：[#5582](https://github.com/tusen-ai/naive-ui/pull/5582) · [#5669](https://github.com/tusen-ai/naive-ui/pull/5669)
-
-- 为 NSplit 增加受控尺寸能力，支持通过 props 控制分割区域大小。
-- 为 NFormItem 增加校验反馈位置配置，支持反馈文案的上下位置与水平对齐。
-
-### moe-copy-ai
-
-已合并 PR：[#19](https://github.com/yusixian/moe-copy-ai/pull/19)
-
-- 使用 unified / rehype / remark 重构 HTML → Markdown 转换管线，完善清理、链接与异步处理。
-
-### <img class="resume-title-icon" src="/img/resume/fast-md5-web.jpeg" alt="fast-md5-web icon" width="22" height="22" />fast-md5-web
-
-个人开源项目：[XueHua-s/fast-md5-web](https://github.com/XueHua-s/fast-md5-web)
-
-- 基于 Rust / WASM 与 Web Worker 实现浏览器大文件 MD5 计算和多文件并行处理，避免阻塞主线程。
-- 适用于文件版本管理、增量拉取与本地缓存一致性校验等场景。
-
-### node-unzipper
-
-已合并 PR：[#350](https://github.com/ZJONSSON/node-unzipper/pull/350)
-
-- 修正文档示例中解压完成事件的使用。
-
-## 早期项目与生态维护 / Additional Experience
-
-- **上海城建建材 PMIS**：开发审批流、定制甘特图与可视化模块；基于 KeepAlive / Pinia 实现标签页状态缓存，以 Node.js / Vite / SFTP 构建多环境发布流程。
-- **上汽集团车联网 / 营销 Portal**：对接统一身份认证与 SSO，以 iframe 方案集成多个业务系统，支持菜单权限、主题定制、工作台布局与多语言。
-- **钛锟云 IOT**：使用 WebSocket / MQTT 实现设备与报警状态同步，开发 ECharts 可视化、工单、巡检、保养和 Excel 导出。
-- **现代牧业智慧牧场**：负责前端核心模块并参与 NestJS 中间层，对接 Java SSO，通过 TCP 处理坐标与三维路径数据，支撑 GIS / Cesium 可视化。
-- **Doc2X Zotero 插件与共享库**：参与 Zotero 7 插件解析 / 导入、连接稳定性和版本发布；维护前端 SDK、Markdown 渲染、PDF Viewer 与 Canvas 共享能力，通过 pnpm / Turbo / Changesets 管理构建和包发布。
-
-## 教育背景 / Education
-
-国家开放大学 | 成人本科在读 | 2025.09 - 2028.01（预计毕业）
-
-襄阳汽车职业技术学院 | 移动通信 | 专科 | 2020.06 - 2022.09
+- **全栈架构与安全鉴权**：基于 React / Refine 与 Hono 构建运营管理后台、类型化 API 与机器人服务，以 Drizzle 管理数据建模与迁移；落地角色权限、`scrypt` 密码哈希、`HttpOnly` 会话 Cookie、CSRF 校验、会话撤销与操作审计。
+- **AI 记忆检索与幂等异步队列**：基于 `pgvector` 实现长期记忆向量检索，通过 `Redis / BullMQ` 调度图片、提醒与记忆异步任务；按用户隔离缓存并以稳定任务标识幂等去重，避免消息重投导致重复创建，配套 Docker Compose 部署与核心链路测试。

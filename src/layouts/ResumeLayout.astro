@@ -1,24 +1,39 @@
 ---
 import TwoColumnLayout from '@components/layout/TwoColumnLayout.astro';
 import Cover from '@components/ui/cover/Cover.astro';
+import ResumeHero from '@components/resume/ResumeHero.astro';
 import { CustomContentEnhancer } from '@components/common/CustomContentEnhancer';
 import { CONTENT_PADDING } from '@constants/layout';
 import { defaultContentConfig } from '@constants/content-config';
 import { blogSeoConfig } from '@/config/blogLayoutConfig';
 import { TableOfContents } from '@components/layout/TableOfContents';
 import { ScrollProgress } from '@components/layout/ScrollProgress';
+import { cn } from '@lib/utils';
+import type { MarkdownHeading } from '@/types/markdown';
 import Layout from './Layout.astro';
 
 export interface Props {
   frontmatter: {
     title?: string;
     description?: string;
+    updated?: string;
   };
+  headings?: MarkdownHeading[];
 }
 
-const { frontmatter } = Astro.props;
+const { frontmatter, headings = [] } = Astro.props;
 const title = frontmatter.title ?? 'snow Resume';
-const description = frontmatter.description ?? 'snow 的公开 Markdown 简历';
+const description =
+  frontmatter.description ??
+  'snow 的公开简历：前端 / 全栈工程师，React / TypeScript、Electron / Rust 跨端与 AI 文档工作流工程实践。';
+
+// FIXED: Suppress inline H1/H2/H3 debug labels on the public resume page.
+const resumeContentConfig = {
+  ...defaultContentConfig,
+  addHeadingLevel: false,
+};
+
+const sectionHeadings = headings.filter((heading) => heading.depth === 2);
 ---
 
 <Layout
@@ -26,47 +41,72 @@ const description = frontmatter.description ?? 'snow 的公开 Markdown 简历';
   description={description}
   hideMobileDrawer
   pagefindIgnore
-  noIndex>
+  noIndex
+>
   <TwoColumnLayout>
-    <Cover slot="cover" title="snow Resume" />
+    <Cover
+      slot="cover"
+      title={title}
+      compact
+      className="min-h-[clamp(11rem,22dvh,15rem)]"
+    />
     <aside
       slot="sider"
-      class="page-home-sider glass glass-panel sticky top-0 self-start flex h-screen min-h-0 min-w-64 max-w-64 flex-col overflow-hidden px-2 tablet:hidden"
-      aria-label="简历目录">
+      class="page-home-sider glass glass-sidebar desktop-sidebar sticky self-start flex min-h-0 min-w-64 max-w-64 flex-col overflow-hidden px-2 tablet:hidden"
+      aria-label="简历目录"
+    >
       <div
-        class="glass-tint my-4 rounded-sm px-3 py-2 text-center text-sm/6 font-semibold text-muted-foreground">
+        class="glass-tint my-3 rounded-sm px-3 py-2 text-center text-sm/6 font-semibold text-muted-foreground"
+      >
         简历目录
       </div>
       <div
-        class="vertical-scrollbar scroll-gutter-stable relative block min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto pt-6">
-        <TableOfContents client:media="(min-width: 993px)" />
+        class="vertical-scrollbar scroll-gutter-stable relative block min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto pt-2"
+      >
+        <TableOfContents
+          client:media="(min-width: 993px)"
+          enableNumbering={false}
+          defaultExpanded={false}
+          sourceHeadings={headings}
+        />
       </div>
       <ScrollProgress
         client:media="(min-width: 993px)"
-        className="mt-auto w-full rounded-full pt-4 sticky bottom-0"
+        className="sticky bottom-0 mt-auto w-full rounded-full pt-3"
       />
     </aside>
     <div
       data-pagefind-ignore
-      class={`glass glass-panel mx-0 flex w-full flex-col gap-8 ${CONTENT_PADDING.standard}`}
+      class={cn(
+        'resume-shell resume-panel glass glass-panel mx-0 flex w-full flex-col gap-6',
+        CONTENT_PADDING.standard,
+      )}
       data-glass-panel
     >
+      <ResumeHero updated={frontmatter.updated} />
+      {
+        sectionHeadings.length > 0 && (
+          <nav
+            aria-label="简历章节快速跳转"
+            class="resume-jump-bar hidden items-center gap-2 overflow-x-auto pb-1 tablet:flex print:hidden"
+          >
+            {sectionHeadings.map((heading) => (
+              <a
+                href={`#${heading.slug}`}
+                class="resume-jump-pill shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium"
+              >
+                {heading.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
       <article
-        class="resume-content prose md:prose-sm dark:prose-invert custom-content">
+        class="resume-content prose md:prose-sm dark:prose-invert custom-content"
+      >
         <slot />
-        <CustomContentEnhancer client:idle config={defaultContentConfig} />
+        <CustomContentEnhancer client:idle config={resumeContentConfig} />
       </article>
     </div>
   </TwoColumnLayout>
 </Layout>
-
-<style is:global>
-  .resume-content h3 .resume-title-icon {
-    display: inline-block !important;
-    width: 1.375rem !important;
-    height: 1.375rem !important;
-    margin: 0 0.4rem 0 0 !important;
-    vertical-align: -0.22em !important;
-    object-fit: contain;
-  }
-</style>
