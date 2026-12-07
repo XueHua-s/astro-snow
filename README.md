@@ -1,5 +1,3 @@
-
-
 # snow-koharu
 
 “snow” 风格的 Astro 博客主题。
