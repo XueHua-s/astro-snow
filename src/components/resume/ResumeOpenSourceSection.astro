@@ -1,0 +1,194 @@
+---
+import type {
+  ResumeFeaturedOpenSource,
+  ResumePersonalProject,
+  ResumeUpstreamContribution,
+} from '@/types/resume';
+
+export interface ResumeOpenSourceSectionProps {
+  featuredOpenSource: ResumeFeaturedOpenSource;
+  upstreamContributions: ResumeUpstreamContribution[];
+  personalProjects: ResumePersonalProject[];
+}
+
+const { featuredOpenSource, upstreamContributions, personalProjects } =
+  Astro.props as ResumeOpenSourceSectionProps;
+---
+
+<section class="resume-section" aria-labelledby="open-source">
+  <div class="resume-section-header">
+    <h2 id="open-source" class="resume-section-title">开源与社区贡献</h2>
+    <span class="resume-section-hint">公开源码 &amp; 已合并外部 PR</span>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <div
+      class="resume-oss-featured resume-card glass-flat flex flex-col gap-3.5 rounded-2xl border border-border/65 p-5 md:p-4"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3
+              id={featuredOpenSource.id}
+              class="resume-subsection-title text-base font-bold text-foreground"
+            >
+              {featuredOpenSource.name}
+            </h3>
+            <span class="resume-badge-primary rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+              {featuredOpenSource.stars}
+            </span>
+            <span class="resume-category-chip">
+              {featuredOpenSource.roleBadge}
+            </span>
+            <span class="resume-category-chip">
+              {featuredOpenSource.releaseBadge}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            {
+              featuredOpenSource.kpis.map((kpi) => (
+                <span class="resume-impact-badge tabular-nums">{kpi}</span>
+              ))
+            }
+          </div>
+        </div>
+
+        <a
+          href={featuredOpenSource.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="resume-inline-link inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
+        >
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          <span>{featuredOpenSource.repoLabel}</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        {
+          featuredOpenSource.stack.map((tech) => (
+            <span class="resume-tech-pill">{tech}</span>
+          ))
+        }
+      </div>
+
+      <ul class="resume-highlights-list flex flex-col gap-2">
+        {
+          featuredOpenSource.highlights.map((item) => (
+            <li class="resume-highlight-item">
+              <strong class="text-sm font-semibold text-foreground">
+                {item.title}
+              </strong>
+              <p class="mt-0.5 text-sm/relaxed text-foreground/85 md:text-xs/relaxed">
+                {item.description}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3
+        id="oss-upstream-prs"
+        class="resume-subsection-title text-sm font-bold text-foreground"
+      >
+        已合并外部 PR
+      </h3>
+      <div class="resume-pr-grid grid grid-cols-2 gap-3 md:grid-cols-1">
+        {
+          upstreamContributions.map((item) => (
+            <div class="resume-card glass-flat flex flex-col gap-2 rounded-xl border border-border/60 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-foreground">
+                    {item.project}
+                  </p>
+                  {item.stars && (
+                    <span class="resume-star-chip tabular-nums">
+                      {item.stars}
+                    </span>
+                  )}
+                </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  {item.prs.map((pr) => (
+                    <a
+                      href={pr.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="resume-pr-badge"
+                    >
+                      {pr.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              {item.scale && (
+                <p class="text-[11px] font-medium tabular-nums text-muted-foreground">
+                  改动体量：{item.scale}
+                </p>
+              )}
+              <p class="text-xs/relaxed text-foreground/85">
+                {item.description}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="resume-section" aria-labelledby="personal-projects">
+  <div class="resume-section-header">
+    <h2 id="personal-projects" class="resume-section-title">个人全栈作品</h2>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    {
+      personalProjects.map((project) => (
+        <div class="resume-card glass-flat flex flex-col gap-3 rounded-2xl border border-border/65 p-5 md:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3
+                id={project.id}
+                class="resume-subsection-title text-base font-bold text-foreground"
+              >
+                {project.name}
+              </h3>
+              <span class="resume-category-chip">{project.roleBadge}</span>
+            </div>
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="resume-inline-link inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
+            >
+              <i class="fa-brands fa-github" aria-hidden="true" />
+              <span>{project.repoLabel}</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            {project.stack.map((tech) => (
+              <span class="resume-tech-pill">{tech}</span>
+            ))}
+          </div>
+
+          <ul class="resume-highlights-list flex flex-col gap-2">
+            {project.highlights.map((item) => (
+              <li class="resume-highlight-item">
+                <strong class="text-sm font-semibold text-foreground">
+                  {item.title}
+                </strong>
+                <p class="mt-0.5 text-sm/relaxed text-foreground/85 md:text-xs/relaxed">
+                  {item.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

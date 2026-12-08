@@ -1,0 +1,59 @@
+---
+import type { ResumeExperience } from '@/types/resume';
+
+export interface ResumeExperienceSectionProps {
+  experiences: ResumeExperience[];
+}
+
+const { experiences } = Astro.props as ResumeExperienceSectionProps;
+---
+
+<section class="resume-section" aria-labelledby="experience">
+  <div class="resume-section-header">
+    <h2 id="experience" class="resume-section-title">工作经历</h2>
+  </div>
+
+  <ol class="resume-timeline flex flex-col gap-4">
+    {
+      experiences.map((item, idx) => (
+        <li class="resume-timeline-item relative pl-6 md:pl-5">
+          <span
+            class:list={[
+              'resume-timeline-dot',
+              idx === 0 && 'resume-timeline-dot--current',
+            ]}
+            aria-hidden="true"
+          />
+          <div class="resume-card glass-flat flex flex-col gap-2.5 rounded-xl border border-border/60 p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <h3
+                  id={item.id}
+                  class="resume-subsection-title text-base font-bold text-foreground"
+                >
+                  {item.company}
+                </h3>
+                <span class="text-xs font-medium text-primary">
+                  {item.role}
+                </span>
+              </div>
+              <span class="resume-period-pill shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums">
+                {item.period}
+              </span>
+            </div>
+
+            <p class="text-sm/relaxed text-foreground/90 md:text-xs/relaxed">
+              {item.summary}
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              {item.scopes.map((scope) => (
+                <span class="resume-scope-chip">{scope}</span>
+              ))}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>

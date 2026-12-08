@@ -2,36 +2,29 @@
 import TwoColumnLayout from '@components/layout/TwoColumnLayout.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import ResumeHero from '@components/resume/ResumeHero.astro';
-import { CustomContentEnhancer } from '@components/common/CustomContentEnhancer';
 import { CONTENT_PADDING } from '@constants/layout';
-import { defaultContentConfig } from '@constants/content-config';
 import { blogSeoConfig } from '@/config/blogLayoutConfig';
 import { TableOfContents } from '@components/layout/TableOfContents';
 import { ScrollProgress } from '@components/layout/ScrollProgress';
 import { cn } from '@lib/utils';
 import type { MarkdownHeading } from '@/types/markdown';
+import type {
+  ResumeMetric,
+  ResumeProfile,
+  ResumeStrength,
+} from '@/types/resume';
 import Layout from './Layout.astro';
 
 export interface Props {
-  frontmatter: {
-    title?: string;
-    description?: string;
-    updated?: string;
-  };
+  profile: ResumeProfile;
+  metrics: ResumeMetric[];
+  strengths: ResumeStrength[];
   headings?: MarkdownHeading[];
 }
 
-const { frontmatter, headings = [] } = Astro.props;
-const title = frontmatter.title ?? 'snow Resume';
-const description =
-  frontmatter.description ??
-  'snow 的公开简历：前端 / 全栈工程师，React / TypeScript、Electron / Rust 跨端与 AI 文档工作流工程实践。';
-
-// FIXED: Suppress inline H1/H2/H3 debug labels on the public resume page.
-const resumeContentConfig = {
-  ...defaultContentConfig,
-  addHeadingLevel: false,
-};
+const { profile, metrics, strengths, headings = [] } = Astro.props;
+const title = profile.pageTitle;
+const description = profile.description;
 
 const sectionHeadings = headings.filter((heading) => heading.depth === 2);
 ---
@@ -83,7 +76,11 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
       )}
       data-glass-panel
     >
-      <ResumeHero updated={frontmatter.updated} />
+      <ResumeHero
+        profile={profile}
+        metrics={metrics}
+        strengths={strengths}
+      />
       {
         sectionHeadings.length > 0 && (
           <nav
@@ -101,11 +98,8 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
           </nav>
         )
       }
-      <article
-        class="resume-content prose md:prose-sm dark:prose-invert custom-content"
-      >
+      <article class="resume-article flex flex-col gap-7">
         <slot />
-        <CustomContentEnhancer client:idle config={resumeContentConfig} />
       </article>
     </div>
   </TwoColumnLayout>

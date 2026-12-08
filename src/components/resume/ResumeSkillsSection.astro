@@ -1,0 +1,54 @@
+---
+import { cn } from '@lib/utils';
+import type { ResumeSkillGroup } from '@/types/resume';
+
+export interface ResumeSkillsSectionProps {
+  skills: ResumeSkillGroup[];
+}
+
+const { skills } = Astro.props as ResumeSkillsSectionProps;
+---
+
+<section class="resume-section" aria-labelledby="skills">
+  <div class="resume-section-header">
+    <h2 id="skills" class="resume-section-title">专业技能</h2>
+    <span class="resume-section-hint resume-print-hide print:hidden">
+      <span class="resume-legend-dot resume-legend-core" aria-hidden="true"
+      ></span>
+      核心深耕
+      <span
+        class="resume-legend-dot resume-legend-eco ml-2.5"
+        aria-hidden="true"
+      ></span>
+      生态实战
+    </span>
+  </div>
+
+  <div class="resume-skills-grid grid grid-cols-2 gap-3.5 md:grid-cols-1">
+    {
+      skills.map((group) => (
+        <div class="resume-card glass-flat flex flex-col gap-3 rounded-xl border border-border/60 p-4">
+          <div class="flex items-center gap-2.5">
+            <span class="resume-icon-chip inline-flex size-7 shrink-0 items-center justify-center rounded-lg">
+              <i class={cn(group.icon, 'text-xs')} aria-hidden="true" />
+            </span>
+            <p class="text-sm font-bold text-foreground">{group.title}</p>
+          </div>
+          <p class="text-xs/relaxed text-muted-foreground">{group.summary}</p>
+          <div class="flex flex-wrap gap-1.5">
+            {group.coreSkills.map((skill) => (
+              <span class="resume-skill-pill resume-skill-pill--core">
+                {skill}
+              </span>
+            ))}
+            {group.ecosystemSkills.map((skill) => (
+              <span class="resume-skill-pill resume-skill-pill--eco">
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

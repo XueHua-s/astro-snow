@@ -1,0 +1,32 @@
+---
+import type { ResumeEducation } from '@/types/resume';
+
+export interface ResumeEducationSectionProps {
+  education: ResumeEducation[];
+}
+
+const { education } = Astro.props as ResumeEducationSectionProps;
+---
+
+<section class="resume-section" aria-labelledby="education">
+  <div class="resume-section-header">
+    <h2 id="education" class="resume-section-title">教育背景</h2>
+  </div>
+
+  <div class="resume-edu-grid grid grid-cols-2 gap-3.5 md:grid-cols-1">
+    {
+      education.map((item) => (
+        <div class="resume-card glass-flat flex flex-col gap-1.5 rounded-xl border border-border/60 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-bold text-foreground">{item.school}</p>
+            <span class="resume-category-chip">{item.status}</span>
+          </div>
+          <p class="text-xs font-medium text-foreground/85">{item.degree}</p>
+          <p class="text-xs tabular-nums text-muted-foreground">
+            {item.period}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</section>

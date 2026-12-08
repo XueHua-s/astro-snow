@@ -1,0 +1,192 @@
+/* Resume section primitives: tiered pills, timeline rail, project callouts, and OSS cards */
+
+.resume-skill-pill,
+.resume-tech-pill,
+.resume-scope-chip,
+.resume-category-chip,
+.resume-mini-chip,
+.resume-star-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.45rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.resume-skill-pill {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.resume-skill-pill--core {
+  background: hsl(var(--primary) / 0.1);
+  border: 1px solid hsl(var(--primary) / 0.28);
+  color: hsl(var(--foreground));
+}
+
+.resume-skill-pill--eco,
+.resume-tech-pill {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.75rem;
+  background: hsl(var(--shoka-blue) / 0.09);
+  border: 1px solid hsl(var(--shoka-blue) / 0.24);
+  color: hsl(var(--foreground));
+}
+
+.resume-scope-chip,
+.resume-category-chip {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.7rem;
+  background: hsl(var(--glass-surface-hsl) / 0.06);
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+.resume-mini-chip {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  background: hsl(var(--shoka-blue) / 0.08);
+  border: 1px solid hsl(var(--shoka-blue) / 0.2);
+  color: hsl(var(--foreground));
+}
+
+.resume-star-chip {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: hsl(var(--primary) / 0.1);
+  border: 1px solid hsl(var(--primary) / 0.24);
+  color: hsl(var(--primary));
+}
+
+.resume-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0.85rem;
+    bottom: 0.85rem;
+    width: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      180deg,
+      hsl(var(--primary) / 0.65),
+      hsl(var(--shoka-blue) / 0.45)
+    );
+  }
+}
+
+.resume-timeline-dot {
+  position: absolute;
+  left: 0.16rem;
+  top: 1.15rem;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 9999px;
+  border: 2px solid hsl(var(--shoka-blue));
+  background: hsl(var(--background));
+}
+
+.resume-timeline-dot--current {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+}
+
+.resume-index-badge {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary) / 0.16),
+    hsl(var(--shoka-blue) / 0.16)
+  );
+  border: 1px solid hsl(var(--primary) / 0.28);
+  color: hsl(var(--primary));
+}
+
+.resume-callout {
+  padding: 0.55rem 0.85rem;
+  border-left: 3px solid hsl(var(--shoka-blue) / 0.75);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: hsl(var(--glass-surface-hsl) / 0.04);
+}
+
+.resume-inline-link,
+.resume-pr-badge {
+  border: 1px solid hsl(var(--shoka-blue) / 0.3);
+  background: hsl(var(--shoka-blue) / 0.08);
+  color: hsl(var(--foreground));
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: hsl(var(--primary) / 0.5);
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+  }
+}
+
+.resume-pr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.resume-impact-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.48rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: hsl(var(--primary) / 0.12);
+  border: 1px solid hsl(var(--primary) / 0.26);
+  color: hsl(var(--primary));
+}
+
+.resume-highlights-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-highlight-item {
+  position: relative;
+  padding-left: 1.15rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.18rem;
+    top: 0.58rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--shoka-blue))
+    );
+  }
+}
+
+.resume-oss-featured {
+  background:
+    radial-gradient(
+      70% 100% at 100% 0%,
+      hsl(var(--primary) / 0.07),
+      transparent 60%
+    ),
+    hsl(var(--glass-surface-hsl) / 0.04);
+}

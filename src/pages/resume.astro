@@ -1,0 +1,29 @@
+---
+import ResumeLayout from '@layouts/ResumeLayout.astro';
+import ResumeSkillsSection from '@components/resume/ResumeSkillsSection.astro';
+import ResumeExperienceSection from '@components/resume/ResumeExperienceSection.astro';
+import ResumeProjectsSection from '@components/resume/ResumeProjectsSection.astro';
+import ResumeOpenSourceSection from '@components/resume/ResumeOpenSourceSection.astro';
+import ResumeEducationSection from '@components/resume/ResumeEducationSection.astro';
+import { resumeData } from '@config/resume';
+---
+
+<ResumeLayout
+  profile={resumeData.profile}
+  metrics={resumeData.metrics}
+  strengths={resumeData.strengths}
+  headings={resumeData.headings}
+>
+  <ResumeSkillsSection skills={resumeData.skills} />
+  <ResumeExperienceSection experiences={resumeData.experiences} />
+  <ResumeProjectsSection
+    featuredProjects={resumeData.featuredProjects}
+    enterprisePortfolio={resumeData.enterprisePortfolio}
+  />
+  <ResumeOpenSourceSection
+    featuredOpenSource={resumeData.featuredOpenSource}
+    upstreamContributions={resumeData.upstreamContributions}
+    personalProjects={resumeData.personalProjects}
+  />
+  <ResumeEducationSection education={resumeData.education} />
+</ResumeLayout>

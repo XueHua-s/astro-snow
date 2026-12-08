@@ -2,7 +2,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 11mm 13mm;
+    margin: 10mm 12mm;
   }
 
   /* FIXED: Force light semantic tokens in print so dark-mode printing never renders white-on-white. */
@@ -13,14 +13,15 @@
     --muted-foreground: 215 16% 35%;
     --border: 216 12% 84%;
     --primary: 345 83% 41%;
+    --shoka-blue: 214 75% 42%;
   }
 
   html,
   body {
     background: #fff !important;
     color: #111827 !important;
-    font-size: 9.5pt;
-    line-height: 1.5;
+    font-size: 9pt;
+    line-height: 1.48;
   }
 
   #site-header,
@@ -47,12 +48,23 @@
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    gap: 0.85rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .resume-article {
+    gap: 0.9rem !important;
+  }
+
+  .resume-hero-banner {
+    background: #fff !important;
+    border: 1px solid #d1d5db !important;
+    padding: 0.75rem !important;
+    border-radius: 0.5rem !important;
   }
 
   .resume-hero-top {
-    padding-bottom: 0.6rem;
-    border-bottom-color: #d1d5db;
+    padding-bottom: 0.55rem !important;
+    border-bottom-color: #d1d5db !important;
   }
 
   .resume-hero-name {
@@ -65,95 +77,129 @@
     color: #1f2937 !important;
   }
 
-  .resume-action-btn,
-  .resume-badge-muted,
-  .resume-content :not(pre) > code {
-    background: #f3f4f6 !important;
-    border: 1px solid #d1d5db !important;
-    color: #111827 !important;
-    font-size: 8pt !important;
-    text-decoration: none !important;
+  .resume-metrics-grid {
+    margin-top: 0.55rem !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
   }
 
   .resume-strengths-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.5rem !important;
+    gap: 0.45rem !important;
   }
 
+  .resume-skills-grid,
+  .resume-cases-grid,
+  .resume-pr-grid,
+  .resume-edu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.45rem !important;
+  }
+
+  .resume-metric-card,
   .resume-strength-card,
-  .resume-content blockquote {
+  .resume-card,
+  .resume-subcard,
+  .resume-callout {
     background: #f9fafb !important;
     border-color: #d1d5db !important;
     box-shadow: none !important;
-    color: #374151 !important;
+    color: #1f2937 !important;
     break-inside: avoid;
   }
 
-  .resume-strength-card {
-    padding: 0.5rem 0.6rem !important;
+  .resume-project-card,
+  .resume-oss-featured {
+    background: #fff !important;
+    padding: 0.65rem 0.75rem !important;
+    break-inside: auto;
   }
 
-  .resume-badge-primary {
+  .resume-metric-card,
+  .resume-strength-card,
+  .resume-card,
+  .resume-subcard {
+    padding: 0.45rem 0.6rem !important;
+  }
+
+  .resume-action-btn,
+  .resume-email-group,
+  .resume-badge-muted,
+  .resume-period-pill,
+  .resume-skill-pill--eco,
+  .resume-tech-pill,
+  .resume-scope-chip,
+  .resume-category-chip,
+  .resume-mini-chip {
+    background: #f3f4f6 !important;
+    border: 1px solid #d1d5db !important;
+    color: #111827 !important;
+    font-size: 7.5pt !important;
+    text-decoration: none !important;
+  }
+
+  .resume-email-group .resume-action-btn {
+    border: none !important;
+  }
+
+  .resume-badge-primary,
+  .resume-skill-pill--core,
+  .resume-impact-badge,
+  .resume-star-chip,
+  .resume-index-badge {
     color: #be123c !important;
     background: #fff1f2 !important;
     border-color: #fecdd3 !important;
   }
 
-  .resume-metric {
+  .resume-metric,
+  .resume-metric-value {
     color: #be123c !important;
-    background: transparent !important;
-    border: none !important;
   }
 
-  .resume-content {
-    --tw-prose-body: #111827;
-    --tw-prose-headings: #111827;
-    --tw-prose-bold: #111827;
-    --tw-prose-quotes: #374151;
-    --tw-prose-links: #1d4ed8;
-    font-size: 9pt;
-    line-height: 1.5;
+  .resume-inline-link,
+  .resume-pr-badge {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    color: #1d4ed8 !important;
+    text-decoration: none !important;
+  }
+
+  .resume-section {
+    gap: 0.5rem !important;
+  }
+
+  .resume-section-header {
+    padding-bottom: 0.25rem !important;
+    border-bottom-color: #d1d5db !important;
+    break-after: avoid;
+  }
+
+  .resume-section-title {
+    font-size: 11pt !important;
     color: #111827 !important;
+  }
 
-    :is(h2, h3) {
-      color: #111827 !important;
-      break-after: avoid;
-    }
+  .resume-subsection-title {
+    color: #111827 !important;
+    break-after: avoid;
+  }
 
-    strong {
-      color: #111827 !important;
-    }
+  .resume-highlight-item {
+    break-inside: avoid;
+  }
 
-    h2 {
-      margin: 1rem 0 0.45rem;
-      padding-bottom: 0.25rem;
-      border-bottom-color: #d1d5db;
-      font-size: 11.5pt;
-    }
+  .resume-timeline::before {
+    background: #d1d5db !important;
+  }
 
-    h3 {
-      margin: 0.7rem 0 0.25rem;
-      font-size: 10pt;
-    }
+  .resume-timeline-dot {
+    background: #fff !important;
+    border-color: #be123c !important;
+    box-shadow: none !important;
+  }
 
-    blockquote {
-      border-left-color: #6b7280 !important;
-      padding: 0.3rem 0.6rem;
-      font-size: 8.5pt;
-    }
-
-    ul > li {
-      margin: 0.2rem 0;
-      break-inside: avoid;
-
-      &:hover {
-        background: transparent !important;
-      }
-    }
-
-    a {
-      color: #1d4ed8 !important;
-      text-decoration: none !important;
-    }
+  .resume-timeline-dot--current {
+    background: #be123c !important;
   }
 }
