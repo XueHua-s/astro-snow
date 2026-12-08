@@ -2,7 +2,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 10mm 12mm;
+    margin: 8.5mm 11mm;
   }
 
   /* FIXED: Force light semantic tokens in print so dark-mode printing never renders white-on-white. */
@@ -20,8 +20,8 @@
   body {
     background: #fff !important;
     color: #111827 !important;
-    font-size: 9pt;
-    line-height: 1.48;
+    font-size: 8.75pt;
+    line-height: 1.42;
   }
 
   #site-header,
@@ -42,17 +42,41 @@
     -webkit-print-color-adjust: exact;
   }
 
+  /* FIXED: Switch vertical resume flow containers to block layout in print so Chromium honors break-after/break-inside without orphaning section headers. */
   .resume-panel {
+    display: block !important;
     background: #fff !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    gap: 0.75rem !important;
+  }
+
+  .resume-hero {
+    display: block !important;
+  }
+
+  .resume-strengths-section {
+    margin-top: 0.55rem !important;
   }
 
   .resume-article {
-    gap: 0.9rem !important;
+    display: block !important;
+    margin-top: 0.7rem !important;
+  }
+
+  .resume-projects-list {
+    display: block !important;
+  }
+
+  .resume-projects-list > .resume-project-card + .resume-project-card {
+    margin-top: 0.55rem !important;
+  }
+
+  .resume-section[aria-labelledby='projects'] {
+    break-before: page;
+    page-break-before: always;
+    margin-top: 0 !important;
   }
 
   .resume-hero-banner {
@@ -111,15 +135,21 @@
   .resume-project-card,
   .resume-oss-featured {
     background: #fff !important;
-    padding: 0.65rem 0.75rem !important;
+    padding: 0.52rem 0.68rem !important;
+    gap: 0.45rem !important;
     break-inside: auto;
+  }
+
+  .resume-enterprise-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .resume-metric-card,
   .resume-strength-card,
   .resume-card,
   .resume-subcard {
-    padding: 0.45rem 0.6rem !important;
+    padding: 0.4rem 0.55rem !important;
   }
 
   .resume-action-btn,
@@ -166,13 +196,19 @@
   }
 
   .resume-section {
-    gap: 0.5rem !important;
+    display: block !important;
+  }
+
+  .resume-section + .resume-section {
+    margin-top: 0.6rem !important;
   }
 
   .resume-section-header {
-    padding-bottom: 0.25rem !important;
+    padding-bottom: 0.2rem !important;
+    margin-bottom: 0.35rem !important;
     border-bottom-color: #d1d5db !important;
     break-after: avoid;
+    page-break-after: avoid;
   }
 
   .resume-section-title {

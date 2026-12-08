@@ -9,17 +9,22 @@ export interface ResumeContactActionsProps {
   className?: string;
 }
 
+type CopyState = 'idle' | 'copied' | 'failed';
+
 export function ResumeContactActions({
   email,
   githubUrl,
   githubHandle,
   className,
 }: ResumeContactActionsProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
   const timerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
@@ -28,13 +33,15 @@ export function ResumeContactActions({
 
   const handleCopyEmail = useCallback(async () => {
     const ok = await copyToClipboard(email);
-    setCopied(ok);
-    if (!ok) return;
+    // FIXED: Guard against state/timer updates if component unmounts during async clipboard write.
+    if (!mountedRef.current) return;
+    setCopyState(ok ? 'copied' : 'failed');
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
     timerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      if (!mountedRef.current) return;
+      setCopyState('idle');
       timerRef.current = null;
     }, 2000);
   }, [email]);
@@ -42,6 +49,31 @@ export function ResumeContactActions({
   const handlePrint = useCallback(() => {
     window.print();
   }, []);
+
+  const copyLabel =
+    copyState === 'copied'
+      ? '已复制'
+      : copyState === 'failed'
+        ? '复制失败'
+        : '复制';
+  const copyAriaLabel =
+    copyState === 'copied'
+      ? '邮箱已复制到剪贴板'
+      : copyState === 'failed'
+        ? '邮箱复制失败，请手动复制'
+        : '复制邮箱地址';
+  const copyIcon =
+    copyState === 'copied'
+      ? 'fa-solid fa-check'
+      : copyState === 'failed'
+        ? 'fa-solid fa-circle-exclamation'
+        : 'fa-regular fa-copy';
+  const liveMessage =
+    copyState === 'copied'
+      ? '邮箱地址已复制到剪贴板'
+      : copyState === 'failed'
+        ? '邮箱复制失败，请手动复制或点击邮件链接'
+        : '';
 
   return (
     <div
@@ -66,20 +98,16 @@ export function ResumeContactActions({
           }}
           className={cn(
             'resume-copy-btn resume-print-hide inline-flex items-center gap-1 rounded-r-lg border-l border-border/70 px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-1 print:hidden',
-            copied
+            copyState === 'copied'
               ? 'text-primary'
-              : 'text-muted-foreground hover:text-foreground',
+              : copyState === 'failed'
+                ? 'text-destructive'
+                : 'text-muted-foreground hover:text-foreground',
           )}
-          aria-label={copied ? '邮箱已复制到剪贴板' : '复制邮箱地址'}
-          title={copied ? '已复制' : '复制邮箱'}>
-          <i
-            className={cn(
-              copied ? 'fa-solid fa-check' : 'fa-regular fa-copy',
-              'text-[11px]',
-            )}
-            aria-hidden="true"
-          />
-          <span className="xs:hidden">{copied ? '已复制' : '复制'}</span>
+          aria-label={copyAriaLabel}
+          title={copyLabel}>
+          <i className={cn(copyIcon, 'text-[11px]')} aria-hidden="true" />
+          <span className="xs:hidden">{copyLabel}</span>
         </button>
       </div>
 
@@ -102,7 +130,7 @@ export function ResumeContactActions({
       </button>
 
       <span className="sr-only" aria-live="polite">
-        {copied ? '邮箱地址已复制到剪贴板' : ''}
+        {liveMessage}
       </span>
     </div>
   );

@@ -29,6 +29,7 @@ describe('resume data & privacy guardrails', () => {
       '微信号: secret_wx_99',
       '身份证 42060119990101123X',
       '年龄：26',
+      '意向城市：上海 · 随时到岗',
     ].join('\n');
 
     const violations = findResumePrivacyViolations(leakySample);
@@ -39,6 +40,7 @@ describe('resume data & privacy guardrails', () => {
     expect(rules).toContain('wechat-or-qq-contact');
     expect(rules).toContain('phone-or-address-label');
     expect(rules).toContain('birth-or-age-label');
+    expect(rules).toContain('availability-or-status-leak');
 
     expect(
       validateResumeContactKeys({
@@ -72,6 +74,33 @@ describe('resume data & privacy guardrails', () => {
       'open-source',
       'personal-projects',
       'education',
+    ]);
+
+    const h3Headings = resumeData.headings
+      .filter((heading) => heading.depth === 3)
+      .map(({ slug, text }) => ({ slug, text }));
+    expect(h3Headings).toEqual([
+      ...resumeData.experiences.map((item) => ({
+        slug: item.id,
+        text: item.company,
+      })),
+      ...resumeData.featuredProjects.map((project) => ({
+        slug: project.id,
+        text: project.title,
+      })),
+      {
+        slug: resumeData.enterprisePortfolio.id,
+        text: resumeData.enterprisePortfolio.title,
+      },
+      {
+        slug: resumeData.featuredOpenSource.id,
+        text: resumeData.featuredOpenSource.name,
+      },
+      { slug: 'oss-upstream-prs', text: '已合并外部 PR' },
+      ...resumeData.personalProjects.map((project) => ({
+        slug: project.id,
+        text: project.name,
+      })),
     ]);
 
     const allUrls = [

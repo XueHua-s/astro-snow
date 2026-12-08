@@ -61,6 +61,7 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
           enableNumbering={false}
           defaultExpanded={false}
           sourceHeadings={headings}
+          ariaLabel="简历目录导航"
         />
       </div>
       <ScrollProgress
@@ -85,7 +86,7 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
         sectionHeadings.length > 0 && (
           <nav
             aria-label="简历章节快速跳转"
-            class="resume-jump-bar hidden items-center gap-2 overflow-x-auto pb-1 tablet:flex print:hidden"
+            class="resume-jump-bar hidden flex-wrap items-center gap-2 tablet:flex print:hidden"
           >
             {sectionHeadings.map((heading) => (
               <a

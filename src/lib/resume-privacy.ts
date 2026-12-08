@@ -28,6 +28,10 @@ const SENSITIVE_TEXT_RULES: ReadonlyArray<{ name: string; pattern: RegExp }> = [
     name: 'birth-or-age-label',
     pattern: /(?:出生日期|出生年月|年龄)\s*[:：]\s*\d+/gi,
   },
+  {
+    name: 'availability-or-status-leak',
+    pattern: /(?:随时到岗|(?:到岗时间|求职状态)\s*[:：])/gi,
+  },
 ];
 
 const ALLOWED_CONTACT_KEYS = new Set<keyof ResumeContact>([

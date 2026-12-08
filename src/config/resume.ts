@@ -122,7 +122,7 @@ export const resumeData: ResumeData = {
         'OAuth 2.0 / PKCE',
         'PostgreSQL',
         'Redis / BullMQ',
-        'Supabase (Auth / RLS)',
+        'Supabase (Auth / RLS / Edge Functions)',
       ],
       ecosystemSkills: [
         'Drizzle',
@@ -146,7 +146,7 @@ export const resumeData: ResumeData = {
         'Nx / Turbo Monorepo',
       ],
       ecosystemSkills: [
-        'Claude Code / Codex / n8n',
+        'Claude Code / Codex / Antigravity / n8n',
         'Changesets',
         'Vitest / Playwright E2E',
         'Docker / CI/CD',
@@ -210,26 +210,29 @@ export const resumeData: ResumeData = {
     { depth: 3, slug: 'exp-doc2x', text: 'Doc2X / NoEdgeAI' },
     { depth: 3, slug: 'exp-enterprise', text: '政企 B 端与全栈项目交付' },
     { depth: 2, slug: 'projects', text: '核心商业项目' },
+    ...resumeFeaturedProjects.map((project) => ({
+      depth: 3 as const,
+      slug: project.id,
+      text: project.title,
+    })),
     {
       depth: 3,
-      slug: 'project-doc2x-web',
-      text: '01｜Doc2X C 端 Web / 国际站',
-    },
-    {
-      depth: 3,
-      slug: 'project-doc2x-desktop',
-      text: '02｜Doc2X 跨端桌面端与 CLI / MCP',
-    },
-    {
-      depth: 3,
-      slug: 'project-enterprise',
-      text: '03｜大型政企全栈与 B 端交付',
+      slug: resumeEnterprisePortfolio.id,
+      text: resumeEnterprisePortfolio.title,
     },
     { depth: 2, slug: 'open-source', text: '开源与社区贡献' },
-    { depth: 3, slug: 'oss-fast-md5-web', text: 'fast-md5-web' },
+    {
+      depth: 3,
+      slug: resumeFeaturedOpenSource.id,
+      text: resumeFeaturedOpenSource.name,
+    },
     { depth: 3, slug: 'oss-upstream-prs', text: '已合并外部 PR' },
     { depth: 2, slug: 'personal-projects', text: '个人全栈作品' },
-    { depth: 3, slug: 'project-raidenshinboot', text: 'RaidenShinBoot' },
+    ...resumePersonalProjects.map((project) => ({
+      depth: 3 as const,
+      slug: project.id,
+      text: project.name,
+    })),
     { depth: 2, slug: 'education', text: '教育背景' },
   ],
 };

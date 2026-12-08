@@ -24,6 +24,8 @@ interface TableOfContentsProps {
   enableNumbering?: boolean;
   /** Precomputed headings from content metadata (optional) */
   sourceHeadings?: MarkdownHeading[];
+  /** Accessible navigation label (default: '文章目录') */
+  ariaLabel?: string;
 }
 
 /**
@@ -36,6 +38,7 @@ export function TableOfContents({
   defaultExpanded = false,
   enableNumbering = true,
   sourceHeadings,
+  ariaLabel = '文章目录',
 }: TableOfContentsProps = {}) {
   // Use custom hooks for heading tree, active heading, and expand/collapse state
   const headings = useHeadingTree(sourceHeadings);
@@ -62,7 +65,7 @@ export function TableOfContents({
   return (
     <nav
       className={`toc-container ${enableNumbering ? '' : 'toc-no-numbering'}`}
-      aria-label="文章目录">
+      aria-label={ariaLabel}>
       <div className="space-y-1 pr-2">
         <HeadingList
           headings={headings}

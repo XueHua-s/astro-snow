@@ -116,15 +116,6 @@
   background: hsl(var(--glass-surface-hsl) / 0.03);
 }
 
-.resume-jump-bar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 .resume-jump-pill {
   background: hsl(var(--glass-surface-hsl) / 0.05);
   border: 1px solid hsl(var(--border));
