@@ -1,4 +1,4 @@
-/* Resume screen layout: hero wash, actions, metrics, cards, jump bar, and section headers */
+/* Resume screen layout: hero wash, actions, cards, jump bar, and section headers */
 
 .resume-shell {
   font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
@@ -67,33 +67,6 @@
   }
 }
 
-.resume-metric-card {
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      hsl(var(--primary) / 0.8),
-      hsl(var(--shoka-blue) / 0.8)
-    );
-    opacity: 0.7;
-  }
-
-  &:hover {
-    border-color: hsl(var(--primary) / 0.35);
-  }
-}
-
-.resume-metric-value {
-  color: hsl(var(--primary));
-}
-
 .resume-icon-chip {
   background: hsl(var(--primary) / 0.12);
   color: hsl(var(--primary));
@@ -101,7 +74,6 @@
 }
 
 .resume-card,
-.resume-strength-card,
 .resume-subcard {
   transition:
     border-color 0.2s ease,
@@ -114,6 +86,21 @@
 
 .resume-subcard {
   background: hsl(var(--glass-surface-hsl) / 0.03);
+}
+
+.resume-return-link {
+  display: none;
+}
+
+/* FIXED: When the floating toolbar overlaps the text, keep navigation in the document flow. */
+@media screen and (max-width: 85rem) {
+  body:has(.resume-shell) #floating-nav {
+    display: none;
+  }
+
+  .resume-return-link {
+    display: inline-block;
+  }
 }
 
 .resume-jump-pill {
@@ -149,34 +136,125 @@
   border-bottom: 1px solid hsl(var(--border));
 }
 
+.resume-label,
+.resume-section-title,
+.resume-subsection-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+}
+
+.resume-mark {
+  flex: none;
+  width: 1.18em;
+  height: 1.18em;
+  object-fit: contain;
+  color: hsl(var(--primary));
+}
+
+img.resume-mark {
+  border-radius: 0.25em;
+}
+
 .resume-section-title {
-  position: relative;
   margin: 0;
-  padding-left: 0.875rem;
   scroll-margin-top: 5.5rem;
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: hsl(var(--foreground));
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.15rem;
-    bottom: 0.15rem;
-    width: 0.25rem;
-    border-radius: 9999px;
-    background: linear-gradient(
-      180deg,
-      hsl(var(--primary)),
-      hsl(var(--shoka-blue))
-    );
-  }
 }
 
 .resume-subsection-title {
   scroll-margin-top: 5.5rem;
+  text-wrap: balance;
+}
+
+.resume-subsection-title .resume-mark {
+  color: hsl(var(--shoka-blue));
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/* FIXED: Let full employer names and project titles wrap in the narrow directory. */
+.resume-toc .heading-link[data-level='3'] {
+  font-size: 0.75rem;
+}
+
+.resume-toc .heading-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.resume-job-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resume-job-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.resume-job-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+}
+
+/* FIXED: Wrap between roles and hide the separator at the start of each line. */
+.resume-role {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+  overflow: hidden;
+}
+
+.resume-role-divider {
+  position: absolute;
+  right: 100%;
+  width: 1em;
+  text-align: center;
+}
+
+.resume-job-brand {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 22.5rem) {
+  .resume-timeline .resume-card {
+    padding-inline: 0.75rem;
+  }
+
+  .resume-job-info .resume-subsection-title {
+    font-size: 0.875rem;
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  .resume-subsection-title {
+    font-size: 0.9375rem;
+  }
+
+  .resume-job-info .resume-subsection-title,
+  .resume-project-card .resume-subsection-title {
+    align-items: flex-start;
+  }
+
+  .resume-jump-bar .resume-label {
+    gap: 0.22rem;
+  }
 }
 
 .resume-section-hint {

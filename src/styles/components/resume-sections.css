@@ -2,10 +2,8 @@
 
 .resume-skill-pill,
 .resume-tech-pill,
-.resume-scope-chip,
 .resume-category-chip,
-.resume-mini-chip,
-.resume-star-chip {
+.resume-mini-chip {
   display: inline-flex;
   align-items: center;
   border-radius: 0.45rem;
@@ -33,7 +31,6 @@
   color: hsl(var(--foreground));
 }
 
-.resume-scope-chip,
 .resume-category-chip {
   padding: 0.15rem 0.5rem;
   font-size: 0.7rem;
@@ -48,15 +45,6 @@
   background: hsl(var(--shoka-blue) / 0.08);
   border: 1px solid hsl(var(--shoka-blue) / 0.2);
   color: hsl(var(--foreground));
-}
-
-.resume-star-chip {
-  padding: 0.1rem 0.45rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  background: hsl(var(--primary) / 0.1);
-  border: 1px solid hsl(var(--primary) / 0.24);
-  color: hsl(var(--primary));
 }
 
 .resume-timeline {
@@ -98,14 +86,19 @@
   box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
 }
 
+.resume-index-badge::before {
+  content: attr(data-index);
+}
+
 .resume-index-badge {
-  background: linear-gradient(
-    135deg,
-    hsl(var(--primary) / 0.16),
-    hsl(var(--shoka-blue) / 0.16)
-  );
-  border: 1px solid hsl(var(--primary) / 0.28);
-  color: hsl(var(--primary));
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.8em;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  padding-right: 0.55em;
+  border-right: 1px solid hsl(var(--border));
+  font-variant-numeric: tabular-nums;
 }
 
 .resume-callout {
@@ -189,4 +182,34 @@
       transparent 60%
     ),
     hsl(var(--glass-surface-hsl) / 0.04);
+}
+
+/* Scope directory icons to the resume, keeping ordinary post numbering intact. */
+.resume-toc .heading-link[data-level='2']::before {
+  display: inline-block;
+  font: var(--fa-font-solid);
+  margin-right: 0.65rem;
+  width: 1.15em;
+  text-align: center;
+  font-size: 0.88em;
+  color: hsl(var(--primary));
+}
+
+.resume-toc .heading-link[href='#experience']::before {
+  content: '\f0b1';
+}
+.resume-toc .heading-link[href='#skills']::before {
+  content: '\f1de';
+}
+.resume-toc .heading-link[href='#projects']::before {
+  content: '\f07c';
+}
+.resume-toc .heading-link[href='#personal-projects']::before {
+  content: '\f121';
+}
+.resume-toc .heading-link[href='#open-source']::before {
+  content: '\f126';
+}
+.resume-toc .heading-link[href='#education']::before {
+  content: '\f19d';
 }

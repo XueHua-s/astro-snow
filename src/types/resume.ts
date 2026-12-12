@@ -1,5 +1,7 @@
 import type { MarkdownHeading } from '@/types/markdown';
 
+export type ResumeIconName = `ri:${string}` | `/img/resume/${string}`;
+
 export interface ResumeLink {
   label: string;
   href: string;
@@ -11,43 +13,33 @@ export interface ResumeContact {
   githubHandle: string;
 }
 
-export interface ResumeMetric {
-  value: string;
-  label: string;
-  detail: string;
-}
-
-export interface ResumeStrength {
-  icon: string;
-  title: string;
-  metric: string;
-  body: string;
-}
-
 export interface ResumeSkillGroup {
   title: string;
-  icon: string;
+  icon: ResumeIconName;
   summary: string;
   coreSkills: string[];
   ecosystemSkills: string[];
 }
 
 export interface ResumeExperience {
+  icon: ResumeIconName;
   id: string;
   company: string;
+  brand?: string;
   role: string;
   period: string;
   summary: string;
-  scopes: string[];
 }
 
 export interface ResumeHighlight {
   title: string;
   metric?: string;
+  link?: ResumeLink;
   description: string;
 }
 
 export interface ResumeFeaturedProject {
+  icon: ResumeIconName;
   id: string;
   index: string;
   title: string;
@@ -62,12 +54,13 @@ export interface ResumeFeaturedProject {
 export interface ResumeDeliveryCase {
   title: string;
   category: string;
-  icon: string;
+  icon: ResumeIconName;
   stack: string[];
   description: string;
 }
 
 export interface ResumeEnterprisePortfolio {
+  icon: ResumeIconName;
   id: string;
   index: string;
   title: string;
@@ -78,32 +71,30 @@ export interface ResumeEnterprisePortfolio {
 }
 
 export interface ResumeFeaturedOpenSource {
+  icon: ResumeIconName;
   id: string;
   name: string;
   roleBadge: string;
-  stars: string;
   releaseBadge: string;
   repoUrl: string;
   repoLabel: string;
-  kpis: string[];
   stack: string[];
   highlights: ResumeHighlight[];
 }
 
 export interface ResumeUpstreamContribution {
+  icon: ResumeIconName;
   project: string;
-  stars?: string;
-  scale?: string;
   prs: ResumeLink[];
   description: string;
 }
 
 export interface ResumePersonalProject {
+  icon: ResumeIconName;
   id: string;
   name: string;
   roleBadge: string;
-  repoUrl: string;
-  repoLabel: string;
+  repo?: ResumeLink;
   stack: string[];
   highlights: ResumeHighlight[];
 }
@@ -129,8 +120,6 @@ export interface ResumeProfile {
 
 export interface ResumeData {
   profile: ResumeProfile;
-  metrics: ResumeMetric[];
-  strengths: ResumeStrength[];
   skills: ResumeSkillGroup[];
   experiences: ResumeExperience[];
   featuredProjects: ResumeFeaturedProject[];

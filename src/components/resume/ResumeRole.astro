@@ -1,0 +1,21 @@
+---
+import { cn } from '@/lib/utils';
+
+interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<span class={cn('resume-role', className)}>
+  {
+    text.split(' · ').map((part, index) => (
+      <span class="relative whitespace-nowrap">
+        {index > 0 && <span class="resume-role-divider">{' · '}</span>}
+        {part}
+      </span>
+    ))
+  }
+</span>

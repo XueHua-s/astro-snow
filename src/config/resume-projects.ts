@@ -6,78 +6,96 @@ import type {
 export const resumeFeaturedProjects: ResumeFeaturedProject[] = [
   {
     id: 'project-doc2x-web',
+    icon: '/img/resume/doc2x.png',
     index: '01',
-    title: 'Doc2X C 端 Web / 国际站与 AI 文档工作流平台',
-    role: '核心前端研发',
+    title: 'Doc2X 智能文档处理与在线编辑',
+    role: 'C 端开发负责人 · AI Agent 后端与 Web 客户端开发',
     links: [
-      { label: '国际站 doc2x.com', href: 'https://doc2x.com/' },
+      { label: '产品官网 · 国际站', href: 'https://doc2x.com/' },
       {
-        label: '国内站 doc2x.noedgeai.com',
+        label: '产品官网 · 国内站',
         href: 'https://doc2x.noedgeai.com/',
       },
     ],
     stack: [
+      'Go',
+      'Gin',
+      'Rust',
+      'Actix Web',
+      'RAG',
       'React',
       'TypeScript',
-      'Vite',
-      'Ant Design',
-      'Zustand',
-      'unified / MathJax / Temml',
-      'OOXML / PDFium',
       'Canvas',
-      'Web Worker',
-      'Protobuf',
+      'Puppeteer',
+      'Docker',
     ],
     summary:
-      '面向科研与办公人群的商业化 AI 文档解析与双语翻译产品，用户上传 PDF / Office / 图片即可完成高精度版式还原、AI 对照翻译、画板图层精修与多格式可编辑导出，覆盖国内及海外市场。',
+      '负责文档问答、PPT 生成和图片「魔法消除」等功能的 AI Agent 后端开发。用 React 和 TypeScript 开发 Doc2X Web 客户端，实现双语预览和画板编辑，优化双语 PDF 导出。',
     highlights: [
       {
-        title: '高性能 Markdown 与数学公式渲染引擎',
-        metric: '大文档提速 160%+',
+        title: '文档问答与流式对话',
         description:
-          '针对长篇公式文档主线程解析卡顿痛点，基于 unified 兼容 MathJax / Temml 双引擎，通过 Web Worker Pool 将 AST 解析与公式渲染移出主线程；自研公式、表格、转义与 HTML 导出净化插件。',
+          '用 Go 和 Gin 开发流式对话微服务。用户提问后，服务从知识库检索相关原文，交给模型生成回答（RAG），再将回答逐段推送到页面。根据 Protobuf 接口定义生成 TypeScript RPC 客户端，在前端发送对话请求并管理会话。',
       },
       {
-        title: '双栏 PDF 导出体积优化',
-        metric: '1.78 GB → 108 MB（↓94%）',
+        title: '从主题生成可编辑的 PPT',
         description:
-          '定位双栏 PDF 合并时共享资源重复复制导致的体积膨胀问题，重构资源去重与合并链路；在 216 页真实样本中压降体积约 94%，同时完整保留版式、左右顺序与书签。',
+          '设计并实现 PPT 生成的后端流程，支持按主题生成大纲和批量配图。用户可以修改大纲、更换配图，在画板中编辑并导出 PPTX，也可以中途取消任务。后端限制同时生成的图片数量，失败重试时复用已解析的页面，减少重复处理。',
       },
       {
-        title: 'Office 文档本地虚拟化预览与双文档同步',
+        title: '图片「魔法消除」',
         description:
-          '基于 OOXML / PDFium / Web Worker 封装 DOCX / PPTX 渐进式分页与虚拟化预览；隔离双文档滚动协调器并合并状态更新，消除双向同步回环抖动；为旧版 DOC / PPT 提供文本 / HTML 提取式降级方案，保障历史格式可读性。',
+          '用 Rust 和 Actix Web 开发图像修复微服务，自动填补用户涂抹的区域。用户在画板上涂抹时，前端根据 Canvas 笔迹生成遮罩并提交给服务。等待修复结果时保留新增笔迹，防止旧结果覆盖后续修改。',
       },
       {
-        title: 'Canvas 图层画板与「魔法消除」状态机',
-        metric: 'IndexedDB 本地优先',
+        title: '对话服务部署',
         description:
-          '支持 OCR / 公式 / 文本编辑与多格式导出，落地 IndexedDB 本地优先 + 云端回退，保障异常刷新 / 中断后编辑进度可恢复；以 Canvas mask 驱动 idle / scheduled / inpainting 三态机，通过防抖调度、绘制追加与快照落盘消除连续涂抹竞态。',
+          '用 Docker 打包对话服务，部署到 Cloudflare，并接入团队已有的分布式网关。',
       },
       {
-        title: 'PPT AI Agent 多阶段编排与 LLM 对话',
+        title: '双栏 PDF 导出',
         description:
-          '打通主题大纲 AI 优化 → 批量生图 → 人工干预 → 解析入画板的完整链路，落地并发控流、重试取消、已解析复用与失效关系清理，降低重复调用开销并稳定导出可编辑 PPTX；基于 @bufbuild/protobuf/codegenv2 对接类型安全大模型对话 RPC 与会话管理。',
+          '合并原文和译文时，同一份资源会被重复写入。改为复用共享资源后，导出的 PDF 体积缩小，版式和书签保持不变。',
       },
       {
-        title: '海外国际站工程化与异步状态治理',
+        title: '长文档与双语预览',
         description:
-          '负责多语言路由 / hreflang SEO、global task API 迁移、账户隔离与上传队列 / 缓存 / 轮询清理及跨页恢复治理；落地 Google 登录兜底、401 token 无感刷新重试与 Playwright E2E / Lighthouse 回归校验，保障海外登录与核心转化链路稳定。',
+          '将 Markdown 解析和数学公式渲染移到 Web Worker，加快长文档的公式渲染，减少页面卡顿。按需加载 Word 和 PPT 页面，合并原文与译文的滚动更新，解决同步滚动时的抖动。',
+      },
+      {
+        title: '画板编辑与进度恢复',
+        description:
+          '支持编辑 OCR 识别出的文字和公式，撤销或重做修改。用 IndexedDB 保存画板编辑历史，刷新后优先恢复本地进度，记录缺失时再读取云端数据。',
+      },
+      {
+        title: '国际站与翻译进度恢复',
+        description:
+          '开发多语言页面，接入 Google 登录。用户切换页面后可以继续查看翻译进度，切换账号时清理上一位用户的缓存。',
+      },
+      {
+        title: '论文翻译与搜索引擎优化（SEO）',
+        description:
+          '用 Puppeteer 自动采集论文，调用翻译服务生成译文，再将结果发布为可供搜索引擎收录的静态页面。',
       },
     ],
   },
   {
     id: 'project-doc2x-desktop',
+    icon: '/img/resume/doc2x.png',
     index: '02',
-    title: 'Doc2X 跨端桌面端（Electron + Rust）与 CLI / MCP 工具链',
-    role: '跨端核心研发',
+    title: 'Doc2X 桌面客户端与开发者工具',
+    role: 'Electron 桌面客户端与 Rust 开发',
     links: [
       {
-        label: 'NoEdgeAI/doc2x-mcp',
+        label: 'API 文档',
+        href: 'https://doc2x.noedgeai.com/help/zh-cn/api/doc2x-api-interface.html',
+      },
+      {
+        label: '公开工具仓库 · doc2x-mcp',
         href: 'https://github.com/NoEdgeAI/doc2x-mcp',
       },
       {
-        label: 'NoEdgeAI/doc2x-cli-skills',
+        label: '公开工具仓库 · doc2x-cli-skills',
         href: 'https://github.com/NoEdgeAI/doc2x-cli-skills',
       },
     ],
@@ -97,38 +115,42 @@ export const resumeFeaturedProjects: ResumeFeaturedProject[] = [
     ],
     stack: [
       'Electron',
-      'Rust (N-API / WASM)',
-      'Nx / Turbo Monorepo',
-      'Changesets',
-      'OAuth 2.0 / PKCE',
-      'CLI / Agent Skills',
+      'Rust',
+      'N-API',
+      'WebAssembly',
+      'CLI',
       'MCP',
-      'Vitest',
+      'OAuth 2.0 / PKCE',
+      'Agent Skills',
     ],
     summary:
-      '面向高频本地批量文档处理的跨端客户端与开发者工具链，涵盖 Electron + Rust 原生桌面端、Zotero 7 学术插件及 CLI / Agent Skills / MCP 生态，打通本地批处理与 AI 自动化工作流。',
+      '面向批量处理论文的用户开发桌面客户端，并为命令行、Zotero 和 AI 工具提供文档解析与翻译功能。',
     highlights: [
       {
-        title: 'Rust 双端原生内核与防 OOM 治理',
-        metric: '批量扫描提速 5–10×',
+        title: '桌面端批量文件扫描',
         description:
-          '同一 Rust 核心分别编译适配浏览器 WASM 与桌面端 N-API；桌面端基于 N-API 实现跨平台批量文件扫描（较纯 Node.js 提速 5–10 倍），并承载原图提取、区域回退渲染与资源替换，通过并发互斥、背压与归档 / 像素上限控制峰值内存。',
+          '用 Rust 重写文件扫描模块，供 Electron 通过 N-API 调用。与原来的 Node.js 实现相比，批量扫描文件更快。',
       },
       {
-        title: 'Electron 桌面架构与系统工具闭环',
+        title: '网页与桌面端共用的 Rust 图像处理模块',
         description:
-          '维护 Main / Preload / Renderer 类型安全 IPC 桥接、本地文件系统与批量任务暂停恢复；集成截图层、取色器、划词翻译与本地服务，维护 macOS updater helper 与 electron-builder 打包及自动更新发布。',
+          '用 Rust 实现原图提取、局部渲染和导出时的图片替换。Electron 调用原生扩展，浏览器使用同一套代码编译出的 WebAssembly 模块。批量处理大图时限制同时处理的文件数和像素总量，控制峰值内存。',
       },
       {
-        title: 'CLI、Agent Skills 与 MCP 工具链',
-        metric: 'npm 已发布',
+        title: '命令行批量翻译',
+        metric: 'CLI 已发布到 npm',
         description:
-          '维护已发布至 npm 的 @noedgeai/doc2x-cli 与公开仓库 doc2x-cli-skills，支持 PDF / 图片解析与保留排版翻译、OAuth 2.0 / PKCE 浏览器登录、桌面端本地服务 session 复用及串行批处理控流；参与 stdio / Streamable HTTP MCP 服务的 submit / status / wait 异步任务模型、schema 契约单测与下载白名单安全边界建设。',
+          '维护 Doc2X CLI，支持通过浏览器登录或复用桌面端的登录状态。按服务端并发限制逐个提交文件，可跳过已有结果，也可在单项失败后继续处理，最后汇总失败项。',
       },
       {
-        title: '多端 Monorepo、共享库与 Zotero 7 插件',
+        title: 'Agent Skills 与 MCP 服务',
         description:
-          '基于 Nx + pnpm 治理 Web / 桌面 Monorepo，以 Turbo + Changesets + GitHub Packages 维护 doc2x-sdk、markdown-renderer、canvas-richtext、pdf-viewer-core 等核心共享包支撑多端复用；维护 Doc2X Zotero 7 插件，优化 SSE / Socket 连接稳定性及 IndexedDB / pdf-lib / async-mutex 本地解析链路。',
+          '编写 Agent Skills，让 Claude Code 和 Codex 调用 CLI 解析和翻译文档。参与开发 MCP 服务，支持提交任务、查询进度和获取结果。',
+      },
+      {
+        title: '桌面客户端与共享组件',
+        description:
+          '用 Nx 管理网页和桌面端工程，维护共享 SDK、文档渲染、画板和 PDF 预览组件。实现文件读写、任务暂停与恢复、截图、取色和划词翻译。维护进程间通信、应用打包和 macOS 自动更新。改善 Zotero 7 插件长时间解析论文时的连接稳定性。',
       },
     ],
   },
@@ -136,15 +158,16 @@ export const resumeFeaturedProjects: ResumeFeaturedProject[] = [
 
 export const resumeEnterprisePortfolio: ResumeEnterprisePortfolio = {
   id: 'project-enterprise',
+  icon: 'ri:building-4-line',
   index: '03',
-  title: '大型政企全栈与复杂 B 端交付',
-  role: '前端 / 全栈交付',
+  title: '智慧牧场与企业管理系统',
+  role: 'NestJS 后端与 Web 前端开发',
   period: '2022.03 – 2024.03',
   stack: [
-    'Vue 3',
-    'TypeScript',
     'NestJS',
     'Node.js',
+    'Vue 3',
+    'TypeScript',
     'TCP',
     'WebSocket / MQTT',
     'ECharts / Cesium',
@@ -152,36 +175,36 @@ export const resumeEnterprisePortfolio: ResumeEnterprisePortfolio = {
   ],
   cases: [
     {
-      title: '大型农牧企业智慧牧场',
-      category: '全栈交付',
-      icon: 'fa-solid fa-globe',
+      title: '智慧牧场定位系统',
+      category: '全栈开发',
+      icon: 'ri:global-line',
       stack: ['NestJS', 'TCP', 'Cesium / GIS'],
       description:
-        '负责核心前端与 NestJS 服务端中间层研发，完成与 Java SSO 微服务鉴权对接，并通过 TCP 实时接收处理海量地理坐标与三维路径数据，稳定支撑前端 GIS / Cesium 空间可视化大屏。',
+        '在 NestJS 中间层对接已有的 Java 单点登录服务，通过 TCP 接收并处理坐标和三维轨迹数据。用 Cesium 在地图上实时展示位置和移动路线。',
     },
     {
-      title: '大型车企车联网 / 营销 Portal',
+      title: '车联网与营销门户',
       category: '微前端门户',
-      icon: 'fa-solid fa-cubes',
+      icon: 'ri:car-line',
       stack: ['iframe 微前端', 'IDASS SSO', 'vue-i18n'],
       description:
-        '对接 IDASS 统一身份认证（SSO），基于 iframe 微前端整合多业务子系统，落地 :root 动态主题定制、可拖拽工作台布局与 vue-i18n 多语言切换。',
+        '接入统一登录，把多个业务系统整合到同一个工作台。用户可以拖动模块调整布局，切换主题和语言。',
     },
     {
-      title: '大型建材企业 PMIS 管理系统',
-      category: '复杂 B 端 + CI/CD',
-      icon: 'fa-solid fa-diagram-project',
+      title: '建材企业项目管理系统',
+      category: '业务开发与部署',
+      icon: 'ri:building-2-line',
       stack: ['Vue 3', 'Gantt', 'Node SFTP'],
       description:
-        '交付多条件审批流、开源甘特图二次开发与手写 DOM、ResizeObserver + ECharts 响应式适配、KeepAlive + Pinia 页签缓存及扫码登录；搭建 Node.js + node-sftp + Vite 多环境一键自动化部署流水线。',
+        '用 Vue 3 开发多条件审批、甘特图和扫码登录功能。用 Node.js 和 SFTP 编写部署脚本，将打包和上传合并为一步，支持多个环境。',
     },
     {
-      title: '工业 IoT 平台设备监控系统',
+      title: '工业设备监控平台',
       category: '实时监控',
-      icon: 'fa-solid fa-microchip',
+      icon: 'ri:cpu-line',
       stack: ['WebSocket', 'MQTT', 'ECharts'],
       description:
-        '基于 WebSocket / MQTT 实现设备运行状态实时监控与告警联动，交付 ECharts 可视化看板、工单巡检保养流程及前端导出 Excel，支撑设备日常运维与数据留痕。',
+        '用 WebSocket 和 MQTT 接收设备状态并展示告警。运维人员可以在看板查看异常、安排巡检和保养，并导出记录。',
     },
   ],
 };

@@ -1,0 +1,26 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { ResumeIconName } from '@/types/resume';
+
+interface Props {
+  name: ResumeIconName;
+}
+
+const { name } = Astro.props;
+---
+
+{
+  name.startsWith('/') ? (
+    <img
+      class="resume-mark"
+      src={name}
+      width="22"
+      height="22"
+      loading="eager"
+      alt=""
+      aria-hidden="true"
+    />
+  ) : (
+    <Icon name={name} class="resume-mark" aria-hidden="true" />
+  )
+}

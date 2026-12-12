@@ -2,7 +2,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 8.5mm 11mm;
+    margin: 8mm 9mm;
   }
 
   /* FIXED: Force light semantic tokens in print so dark-mode printing never renders white-on-white. */
@@ -52,17 +52,9 @@
     margin: 0 !important;
   }
 
-  .resume-hero {
-    display: block !important;
-  }
-
-  .resume-strengths-section {
-    margin-top: 0.55rem !important;
-  }
-
   .resume-article {
     display: block !important;
-    margin-top: 0.7rem !important;
+    margin-top: 0.75rem !important;
   }
 
   .resume-projects-list {
@@ -73,7 +65,8 @@
     margin-top: 0.55rem !important;
   }
 
-  .resume-section[aria-labelledby='projects'] {
+  /* FIXED: Start the second A4 page at the desktop project, keeping education on the same sheet. */
+  .resume-projects-list > .resume-project-card:has(#project-doc2x-desktop) {
     break-before: page;
     page-break-before: always;
     margin-top: 0 !important;
@@ -82,13 +75,42 @@
   .resume-hero-banner {
     background: #fff !important;
     border: 1px solid #d1d5db !important;
-    padding: 0.75rem !important;
     border-radius: 0.5rem !important;
   }
 
-  .resume-hero-top {
-    padding-bottom: 0.55rem !important;
-    border-bottom-color: #d1d5db !important;
+  .resume-hero-banner,
+  .resume-card,
+  .resume-subcard {
+    padding: 0.45rem 0.65rem !important;
+    gap: 0.32rem !important;
+  }
+
+  .resume-timeline,
+  .resume-section > div,
+  .resume-hero-banner > div,
+  .resume-section > div > div:has(> .resume-pr-grid) {
+    gap: 0.42rem !important;
+  }
+
+  .resume-icon-chip {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .resume-icon-chip .resume-mark {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .resume-hero-banner p,
+  .resume-timeline p,
+  .resume-skills-grid p {
+    font-size: 9pt;
+    line-height: 1.4;
+  }
+
+  .resume-section[aria-labelledby='projects'],
+  .resume-section[aria-labelledby='skills'] {
+    margin-top: 0.75rem !important;
   }
 
   .resume-hero-name {
@@ -97,31 +119,21 @@
   }
 
   .resume-hero-role {
-    font-size: 9.5pt !important;
+    font-size: 11pt !important;
     color: #1f2937 !important;
-  }
-
-  .resume-metrics-grid {
-    margin-top: 0.55rem !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 0.4rem !important;
-  }
-
-  .resume-strengths-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.45rem !important;
   }
 
   .resume-skills-grid,
   .resume-cases-grid,
-  .resume-pr-grid,
   .resume-edu-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.45rem !important;
   }
 
-  .resume-metric-card,
-  .resume-strength-card,
+  .resume-callout {
+    padding: 0.2rem 0.5rem;
+  }
+
   .resume-card,
   .resume-subcard,
   .resume-callout {
@@ -135,8 +147,6 @@
   .resume-project-card,
   .resume-oss-featured {
     background: #fff !important;
-    padding: 0.52rem 0.68rem !important;
-    gap: 0.45rem !important;
     break-inside: auto;
   }
 
@@ -145,22 +155,34 @@
     page-break-inside: avoid;
   }
 
-  .resume-metric-card,
-  .resume-strength-card,
-  .resume-card,
-  .resume-subcard {
-    padding: 0.4rem 0.55rem !important;
+  .resume-cases-grid .resume-subcard {
+    padding: 0.27rem 0.48rem !important;
+    gap: 0.22rem !important;
+  }
+
+  .resume-card > div:has(> .resume-tech-pill, > .resume-skill-pill) {
+    display: block;
+    line-height: 1.25;
+    padding: 0;
+  }
+  .resume-article :is(.resume-tech-pill, .resume-skill-pill) {
+    display: inline;
+    white-space: nowrap;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    font-size: 7.75pt !important;
+    &:not(:last-child)::after {
+      content: ' · ';
+      color: #64748b;
+    }
   }
 
   .resume-action-btn,
   .resume-email-group,
   .resume-badge-muted,
   .resume-period-pill,
-  .resume-skill-pill--eco,
-  .resume-tech-pill,
-  .resume-scope-chip,
-  .resume-category-chip,
-  .resume-mini-chip {
+  .resume-category-chip {
     background: #f3f4f6 !important;
     border: 1px solid #d1d5db !important;
     color: #111827 !important;
@@ -174,17 +196,10 @@
 
   .resume-badge-primary,
   .resume-skill-pill--core,
-  .resume-impact-badge,
-  .resume-star-chip,
-  .resume-index-badge {
+  .resume-impact-badge {
     color: #be123c !important;
     background: #fff1f2 !important;
     border-color: #fecdd3 !important;
-  }
-
-  .resume-metric,
-  .resume-metric-value {
-    color: #be123c !important;
   }
 
   .resume-inline-link,
@@ -193,6 +208,12 @@
     border-color: #bfdbfe !important;
     color: #1d4ed8 !important;
     text-decoration: none !important;
+  }
+
+  .resume-article .resume-inline-link,
+  .resume-category-chip,
+  .resume-impact-badge {
+    padding-block: 0.04rem;
   }
 
   .resume-section {
@@ -221,8 +242,31 @@
     break-after: avoid;
   }
 
+  .resume-highlights-list {
+    gap: 0.33rem !important;
+  }
   .resume-highlight-item {
     break-inside: avoid;
+  }
+  .resume-highlight-item::before {
+    top: 0.46rem;
+  }
+  .resume-highlight-item > div,
+  .resume-highlight-item > p {
+    display: inline;
+  }
+  .resume-highlight-item strong {
+    margin-right: 0.5em;
+  }
+  .resume-highlight-item,
+  .resume-highlight-item :is(strong, p),
+  .resume-subcard p,
+  .resume-callout {
+    font-size: 8.1pt;
+    line-height: 1.42;
+  }
+  .resume-project-card .resume-highlights-list :is(.resume-highlight-item, p) {
+    line-height: 1.36;
   }
 
   .resume-timeline::before {

@@ -8,14 +8,9 @@ import ResumeEducationSection from '@components/resume/ResumeEducationSection.as
 import { resumeData } from '@config/resume';
 ---
 
-<ResumeLayout
-  profile={resumeData.profile}
-  metrics={resumeData.metrics}
-  strengths={resumeData.strengths}
-  headings={resumeData.headings}
->
-  <ResumeSkillsSection skills={resumeData.skills} />
+<ResumeLayout profile={resumeData.profile} headings={resumeData.headings}>
   <ResumeExperienceSection experiences={resumeData.experiences} />
+  <ResumeSkillsSection skills={resumeData.skills} />
   <ResumeProjectsSection
     featuredProjects={resumeData.featuredProjects}
     enterprisePortfolio={resumeData.enterprisePortfolio}

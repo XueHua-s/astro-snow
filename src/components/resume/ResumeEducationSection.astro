@@ -1,4 +1,6 @@
 ---
+import ResumeIcon from './ResumeIcon.astro';
+import ResumeSectionTitle from './ResumeSectionTitle.astro';
 import type { ResumeEducation } from '@/types/resume';
 
 export interface ResumeEducationSectionProps {
@@ -9,16 +11,17 @@ const { education } = Astro.props as ResumeEducationSectionProps;
 ---
 
 <section class="resume-section" aria-labelledby="education">
-  <div class="resume-section-header">
-    <h2 id="education" class="resume-section-title">教育背景</h2>
-  </div>
+  <ResumeSectionTitle section="education" />
 
   <div class="resume-edu-grid grid grid-cols-2 gap-3.5 md:grid-cols-1">
     {
       education.map((item) => (
         <div class="resume-card glass-flat flex flex-col gap-1.5 rounded-xl border border-border/60 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm font-bold text-foreground">{item.school}</p>
+            <p class="resume-label text-sm font-bold text-foreground">
+              <ResumeIcon name="ri:school-line" />
+              {item.school}
+            </p>
             <span class="resume-category-chip">{item.status}</span>
           </div>
           <p class="text-xs font-medium text-foreground/85">{item.degree}</p>
@@ -30,3 +33,27 @@ const { education } = Astro.props as ResumeEducationSectionProps;
     }
   </div>
 </section>
+
+<style>
+  @media print {
+    .resume-section[aria-labelledby='education'] {
+      break-inside: avoid;
+    }
+    .resume-edu-grid .resume-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      row-gap: 0.25rem !important;
+    }
+    .resume-edu-grid .resume-card > div {
+      grid-column: 1/-1;
+      gap: 0.35rem;
+    }
+    .resume-edu-grid .resume-card p {
+      font-size: 8pt;
+    }
+    /* FIXED: Avoid invalid glyph bounds in the medium-weight degree text in Chromium PDFs. */
+    .resume-edu-grid .resume-card > p {
+      font-weight: 400;
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 import TwoColumnLayout from '@components/layout/TwoColumnLayout.astro';
 import Cover from '@components/ui/cover/Cover.astro';
+import ResumeIcon from '@components/resume/ResumeIcon.astro';
+import { resumeSections } from '@config/resume';
 import ResumeHero from '@components/resume/ResumeHero.astro';
 import { CONTENT_PADDING } from '@constants/layout';
 import { blogSeoConfig } from '@/config/blogLayoutConfig';
@@ -8,25 +10,19 @@ import { TableOfContents } from '@components/layout/TableOfContents';
 import { ScrollProgress } from '@components/layout/ScrollProgress';
 import { cn } from '@lib/utils';
 import type { MarkdownHeading } from '@/types/markdown';
-import type {
-  ResumeMetric,
-  ResumeProfile,
-  ResumeStrength,
-} from '@/types/resume';
+import type { ResumeProfile } from '@/types/resume';
 import Layout from './Layout.astro';
 
 export interface Props {
   profile: ResumeProfile;
-  metrics: ResumeMetric[];
-  strengths: ResumeStrength[];
   headings?: MarkdownHeading[];
 }
 
-const { profile, metrics, strengths, headings = [] } = Astro.props;
+const { profile, headings = [] } = Astro.props;
 const title = profile.pageTitle;
 const description = profile.description;
 
-const sectionHeadings = headings.filter((heading) => heading.depth === 2);
+const sections = Object.entries(resumeSections);
 ---
 
 <Layout
@@ -41,17 +37,17 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
       slot="cover"
       title={title}
       compact
-      className="min-h-[clamp(11rem,22dvh,15rem)]"
+      className="min-h-[clamp(9rem,18dvh,13rem)] md:[&_.blog-cover-title]:text-[clamp(1.1rem,5.5vw,1.5rem)]"
     />
     <aside
       slot="sider"
-      class="page-home-sider glass glass-sidebar desktop-sidebar sticky self-start flex min-h-0 min-w-64 max-w-64 flex-col overflow-hidden px-2 tablet:hidden"
+      class="resume-toc page-home-sider glass glass-sidebar desktop-sidebar sticky self-start flex min-h-0 min-w-64 max-w-64 flex-col overflow-hidden px-2 tablet:hidden"
       aria-label="简历目录"
     >
       <div
-        class="glass-tint my-3 rounded-sm px-3 py-2 text-center text-sm/6 font-semibold text-muted-foreground"
+        class="resume-label glass-tint my-3 justify-center rounded-sm px-3 py-2 text-center text-sm/6 font-semibold text-muted-foreground"
       >
-        简历目录
+        <ResumeIcon name="ri:list-check-2" />简历目录
       </div>
       <div
         class="vertical-scrollbar scroll-gutter-stable relative block min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto pt-2"
@@ -72,27 +68,24 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
     <div
       data-pagefind-ignore
       class={cn(
-        'resume-shell resume-panel glass glass-panel mx-0 flex w-full flex-col gap-6',
+        'resume-shell resume-panel glass glass-panel mx-0 flex w-full flex-col gap-6 md:gap-4',
         CONTENT_PADDING.standard,
       )}
       data-glass-panel
     >
-      <ResumeHero
-        profile={profile}
-        metrics={metrics}
-        strengths={strengths}
-      />
+      <ResumeHero profile={profile} />
       {
-        sectionHeadings.length > 0 && (
+        sections.length > 0 && (
           <nav
             aria-label="简历章节快速跳转"
             class="resume-jump-bar hidden flex-wrap items-center gap-2 tablet:flex print:hidden"
           >
-            {sectionHeadings.map((heading) => (
+            {sections.map(([slug, heading]) => (
               <a
-                href={`#${heading.slug}`}
-                class="resume-jump-pill shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium"
+                href={`#${slug}`}
+                class="resume-jump-pill resume-label shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium"
               >
+                <ResumeIcon name={heading.icon} />
                 {heading.text}
               </a>
             ))}
@@ -102,6 +95,12 @@ const sectionHeadings = headings.filter((heading) => heading.depth === 2);
       <article class="resume-article flex flex-col gap-7">
         <slot />
       </article>
+      <a
+        href="#resume-profile"
+        class="resume-return-link resume-print-hide resume-jump-pill self-center rounded-full px-4 py-2 text-sm"
+      >
+        返回简历开头
+      </a>
     </div>
   </TwoColumnLayout>
 </Layout>

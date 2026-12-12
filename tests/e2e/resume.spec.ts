@@ -3,23 +3,61 @@ import { resumeData } from '../../src/config/resume';
 import { findResumePrivacyViolations } from '../../src/lib/resume-privacy';
 import { setupRuntimeErrorCollector } from './helpers/runtime-errors';
 
-test('resume page exposes V5.0 sections, sanitized contacts, and interactive controls', async ({
+test('resume page exposes full-stack experience, sanitized contacts, and interactive controls', async ({
   context,
   page,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const runtime = setupRuntimeErrorCollector(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/resume/', { waitUntil: 'networkidle' });
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     /noindex/,
   );
-  await expect(page.locator('article.resume-article h2').first()).toBeVisible();
+  await expect(page.locator('.resume-hero-role')).toHaveText(
+    'AI 应用全栈工程师 · Go / Rust / TypeScript · React / Electron / Gin',
+  );
+  await expect(page.locator('article.resume-article h2')).toHaveText(
+    resumeData.headings
+      .filter((heading) => heading.depth === 2)
+      .map((heading) => heading.text),
+  );
+
+  await expect(page.locator('#exp-doc2x')).toBeInViewport();
+  await expect(
+    page.getByRole('link', { name: '查看基准测试' }),
+  ).toHaveAttribute('href', /fast-md5-web.*\.png$/);
 
   const bodyText = await page.locator('.resume-shell').innerText();
   expect(findResumePrivacyViolations(bodyText)).toEqual([]);
+  const jobs = page.locator('.resume-job-info');
+  await expect(jobs).toContainText(
+    resumeData.experiences.map(({ role }) => role),
+  );
+  const doc2xJob = page.locator('.resume-timeline-item').filter({
+    has: page.locator('#exp-doc2x'),
+  });
+  await expect(doc2xJob).toContainText('Doc2X / NoEdgeAI');
+  await expect(doc2xJob).not.toContainText(/\b(Go|Rust|RAG|Electron|React)\b/);
+  const doc2xWeb = page.locator('.resume-project-card').filter({
+    has: page.locator('#project-doc2x-web'),
+  });
+  await expect(doc2xWeb.locator('.resume-callout')).toContainText('React');
+  await expect(
+    page.locator('#project-agent-harness, a[href="#project-agent-harness"]'),
+  ).toHaveCount(0);
+  const bot = page.locator('.resume-card').filter({
+    has: page.locator('#project-raidenshinboot'),
+  });
+  await expect(bot).toContainText('Agent Harness');
+  await expect(bot.getByRole('link')).toHaveAttribute(
+    'href',
+    'https://github.com/XueHua-s/RaidenShinBoot',
+  );
+  expect(bodyText).not.toContain('Server-Status-Panel');
+  expect(bodyText).not.toContain('前端开发工程师');
   expect(bodyText).toContain(resumeData.profile.contact.email);
   expect(bodyText).toContain(resumeData.profile.contact.githubHandle);
 
@@ -125,6 +163,12 @@ test('resume print styles normalize dark mode and mobile jump pills stay wrapped
   expect(mobileLayout.overflow).toBe(0);
   expect(mobileLayout.allWithinViewport).toBe(true);
 
+  await expect(page.locator('#experience')).toBeInViewport();
+  await expect(page.locator('#floating-nav')).toBeHidden();
+  const returnLink = page.getByRole('link', { name: '返回简历开头' });
+  await returnLink.click();
+  await expect(page.locator('#resume-profile')).toBeInViewport();
+
   // Dark mode + print media normalization
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => {
@@ -171,4 +215,81 @@ test('resume print styles normalize dark mode and mobile jump pills stay wrapped
   });
 
   runtime.assertClean();
+});
+
+test('company, section and project icons render on mobile and in print without external images', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    return route.request().resourceType() === 'image' &&
+      url.origin !== new URL(page.url()).origin
+      ? route.abort()
+      : route.continue();
+  });
+  await page.goto('/resume/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.resume-jump-pill .resume-mark')).toHaveCount(6);
+  for (const { id, company } of resumeData.experiences) {
+    await expect(page.locator('#' + id)).toContainText(company);
+  }
+
+  const labels = page.locator(
+    '.resume-article :is(h2, h3, .resume-label, .resume-icon-chip)',
+  );
+  await expect(labels).toHaveCount(
+    resumeData.headings.length +
+      resumeData.skills.length +
+      resumeData.enterprisePortfolio.cases.length +
+      resumeData.upstreamContributions.length +
+      resumeData.education.length,
+  );
+  for (const media of ['screen', 'print'] as const) {
+    await page.emulateMedia({ media });
+    const broken = await labels.evaluateAll((nodes) =>
+      nodes
+        .filter((node) => {
+          const icon = node.querySelector('.resume-mark');
+          if (
+            !icon ||
+            icon.getAttribute('aria-hidden') !== 'true' ||
+            icon.getBoundingClientRect().width < 10
+          )
+            return true;
+          if (icon instanceof HTMLImageElement)
+            return !icon.complete || icon.naturalWidth === 0;
+          return !(icon instanceof SVGSVGElement) || icon.getBBox().width === 0;
+        })
+        .map((node) => node.textContent?.trim()),
+    );
+    expect(broken).toEqual([]);
+  }
+
+  await page.emulateMedia({ media: 'screen' });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    const wrapped = await page
+      .locator(
+        '.resume-index-badge, .resume-job-brand, .resume-job-name h3, .resume-hero-role > span',
+      )
+      .evaluateAll((nodes) =>
+        nodes.some(
+          (node) =>
+            node.getBoundingClientRect().height >
+            parseFloat(getComputedStyle(node).lineHeight) + 1,
+        ),
+      );
+    expect(wrapped).toBe(false);
+    const roles = page.locator('.resume-job-role').first();
+    await expect(roles).toHaveText(resumeData.experiences[0].role);
+    const roleLines = await roles.evaluate((node) =>
+      Math.round(
+        node.clientHeight / parseFloat(getComputedStyle(node).lineHeight),
+      ),
+    );
+    expect(roleLines).toBe(2);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
 });

@@ -1,0 +1,18 @@
+---
+import { resumeSections } from '@config/resume';
+import ResumeIcon from './ResumeIcon.astro';
+
+interface Props {
+  section: keyof typeof resumeSections;
+}
+const { section } = Astro.props;
+const { icon, text } = resumeSections[section];
+---
+
+<div class="resume-section-header">
+  <h2 id={section} class="resume-section-title">
+    <ResumeIcon name={icon} />
+    {text}
+  </h2>
+  <slot />
+</div>

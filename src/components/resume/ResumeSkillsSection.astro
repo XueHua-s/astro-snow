@@ -1,5 +1,6 @@
 ---
-import { cn } from '@lib/utils';
+import ResumeSectionTitle from './ResumeSectionTitle.astro';
+import ResumeIcon from './ResumeIcon.astro';
 import type { ResumeSkillGroup } from '@/types/resume';
 
 export interface ResumeSkillsSectionProps {
@@ -10,19 +11,17 @@ const { skills } = Astro.props as ResumeSkillsSectionProps;
 ---
 
 <section class="resume-section" aria-labelledby="skills">
-  <div class="resume-section-header">
-    <h2 id="skills" class="resume-section-title">专业技能</h2>
-    <span class="resume-section-hint resume-print-hide print:hidden">
+  <ResumeSectionTitle section="skills"
+    ><span class="resume-section-hint resume-print-hide print:hidden">
       <span class="resume-legend-dot resume-legend-core" aria-hidden="true"
       ></span>
-      核心深耕
+      主要技术
       <span
         class="resume-legend-dot resume-legend-eco ml-2.5"
-        aria-hidden="true"
-      ></span>
-      生态实战
-    </span>
-  </div>
+        aria-hidden="true"></span>
+      其他技术与工具
+    </span></ResumeSectionTitle
+  >
 
   <div class="resume-skills-grid grid grid-cols-2 gap-3.5 md:grid-cols-1">
     {
@@ -30,7 +29,7 @@ const { skills } = Astro.props as ResumeSkillsSectionProps;
         <div class="resume-card glass-flat flex flex-col gap-3 rounded-xl border border-border/60 p-4">
           <div class="flex items-center gap-2.5">
             <span class="resume-icon-chip inline-flex size-7 shrink-0 items-center justify-center rounded-lg">
-              <i class={cn(group.icon, 'text-xs')} aria-hidden="true" />
+              <ResumeIcon name={group.icon} />
             </span>
             <p class="text-sm font-bold text-foreground">{group.title}</p>
           </div>

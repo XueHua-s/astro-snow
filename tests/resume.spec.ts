@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resumeData } from '../src/config/resume';
+import { resumeData, resumeSections } from '../src/config/resume';
 import {
   findResumePrivacyViolations,
   validateResumeContactKeys,
@@ -53,26 +53,178 @@ describe('resume data & privacy guardrails', () => {
     ).toEqual(['phone', 'wechat']);
   });
 
-  it('keeps all V5.0 sections, headings, metrics, and external links intact', () => {
-    expect(resumeData.metrics).toHaveLength(4);
-    expect(resumeData.strengths).toHaveLength(3);
+  it('shows both employers and keeps section navigation in sync', () => {
+    expect(resumeData.experiences.map(({ company }) => company)).toEqual([
+      '武汉市智识无根科技有限公司',
+      '苏州奔雷云信息科技有限公司',
+    ]);
+    expect(resumeData.experiences.map(({ role }) => role)).toEqual([
+      'C 端开发负责人 · 后端开发 · Web 客户端开发 · 桌面客户端开发',
+      'Node.js 全栈工程师',
+    ]);
+    expect(resumeData.headings.filter(({ depth }) => depth === 2)).toEqual(
+      Object.entries(resumeSections).map(([slug, { text }]) => ({
+        depth: 2,
+        slug,
+        text,
+      })),
+    );
+  });
+
+  it('identifies the Doc2X development lead role consistently', () => {
+    const webProject = resumeData.featuredProjects.find(
+      ({ id }) => id === 'project-doc2x-web',
+    );
+    for (const text of [
+      resumeData.profile.positioning,
+      resumeData.profile.description,
+      webProject?.role,
+    ]) {
+      expect(text).toContain('C 端开发负责人');
+    }
+    expect(JSON.stringify(resumeData)).not.toMatch(
+      /产品(设计|规划|经理|(?:技术)?负责人)/,
+    );
+  });
+
+  it('describes Doc2X feature development and what users can do', () => {
+    const doc2x = resumeData.experiences.find(({ id }) => id === 'exp-doc2x');
+    expect(doc2x?.summary).toContain('用户');
+    expect(doc2x?.summary).toMatch(/论文|文档/);
+    expect(doc2x?.summary).not.toMatch(
+      /\b(Go|Gin|Rust|Actix|React|Electron|RAG|Docker|Agent|PPTX?|PDF)\b|微服务|分布式网关/i,
+    );
+  });
+
+  it('shows the scope of Doc2X Agent backend work in both the profile and the project', () => {
+    const project = resumeData.featuredProjects.find(
+      ({ id }) => id === 'project-doc2x-web',
+    );
+    for (const text of [
+      resumeData.profile.positioning,
+      resumeData.profile.description,
+      project?.summary,
+    ]) {
+      for (const term of [
+        'AI Agent 后端',
+        '文档问答',
+        'PPT 生成',
+        '魔法消除',
+      ]) {
+        expect(text).toContain(term);
+      }
+    }
+    const detail = (feature: string) =>
+      project?.highlights.find(({ title }) => title.includes(feature))
+        ?.description;
+    expect(detail('问答')).toMatch(/Go.*Gin/);
+    expect(detail('PPT')).toContain('后端');
+    expect(detail('魔法消除')).toMatch(/Rust.*Actix Web/);
+  });
+
+  it('distinguishes the React Web client from the earlier Vue 3 project', () => {
+    const web = resumeData.featuredProjects.find(
+      ({ id }) => id === 'project-doc2x-web',
+    );
+    expect(web?.summary).toContain('React');
+    expect(web?.summary).toContain('TypeScript');
+    expect(JSON.stringify(web)).not.toMatch(/\bVue\b/i);
+    const construction = resumeData.enterprisePortfolio.cases.find(
+      ({ title }) => title.includes('建材'),
+    );
+    expect(construction?.description).toContain('Vue 3');
+  });
+
+  it('describes the backend work in its actual projects', () => {
+    expect(resumeData.profile.role).toContain('全栈工程师');
+    const doc2x = resumeData.featuredProjects.find(
+      (project) => project.id === 'project-doc2x-web',
+    );
+    const doc2xWork = doc2x?.highlights
+      .map((item) => item.description)
+      .join(' ');
+    for (const term of [
+      'Go',
+      'Gin',
+      'RAG',
+      'Docker',
+      'Cloudflare',
+      '分布式网关',
+      'Puppeteer',
+      'PPT',
+      '图像修复',
+      'Actix Web',
+    ]) {
+      expect(doc2xWork).toContain(term);
+    }
+    const rendering = doc2x?.highlights.find(({ description }) =>
+      description.includes('公式渲染'),
+    );
+    expect(rendering?.description).toContain('Web Worker');
+    expect(JSON.stringify(rendering)).not.toMatch(/[%％]|[0-9]倍/);
+    const desktop = resumeData.featuredProjects.find(
+      (project) => project.id === 'project-doc2x-desktop',
+    );
+    expect(desktop?.stack).toEqual(
+      expect.arrayContaining(['Rust', 'N-API', 'WebAssembly']),
+    );
+    const cases = resumeData.enterprisePortfolio.cases;
+    expect(
+      cases.some(
+        ({ stack }) => stack.includes('NestJS') && stack.includes('TCP'),
+      ),
+    ).toBe(true);
+  });
+
+  it('attributes the custom Agent Harness to the Telegram bot', () => {
+    const bot = resumeData.personalProjects.find(
+      ({ id }) => id === 'project-raidenshinboot',
+    );
+    const details = JSON.stringify(bot?.highlights);
+    for (const term of [
+      'Agent Harness',
+      '工具',
+      '权限',
+      'pgvector',
+      'BullMQ',
+    ]) {
+      expect(details).toContain(term);
+    }
+    expect(JSON.stringify(resumeData)).not.toMatch(
+      /project-agent-harness|本地 Agent 运行框架|本机权限|子 Agent|server-status-panel/i,
+    );
+  });
+
+  it('keeps the resume sections, headings, and external links intact', () => {
     expect(resumeData.skills).toHaveLength(4);
     expect(resumeData.experiences).toHaveLength(2);
     expect(resumeData.featuredProjects).toHaveLength(2);
     expect(resumeData.enterprisePortfolio.cases).toHaveLength(4);
-    expect(resumeData.upstreamContributions.length).toBeGreaterThanOrEqual(4);
-    expect(resumeData.personalProjects).toHaveLength(1);
+    expect(
+      resumeData.upstreamContributions.map(({ project }) => project),
+    ).toEqual(
+      expect.arrayContaining([
+        'Cherry Studio',
+        'office-open-xml-viewer',
+        'Naive UI',
+        'moe-copy-ai',
+        'node-unzipper',
+      ]),
+    );
+    expect(resumeData.personalProjects.map(({ id }) => id)).toEqual([
+      'project-raidenshinboot',
+    ]);
     expect(resumeData.education).toHaveLength(2);
 
     const h2Slugs = resumeData.headings
       .filter((heading) => heading.depth === 2)
       .map((heading) => heading.slug);
     expect(h2Slugs).toEqual([
-      'skills',
       'experience',
+      'skills',
       'projects',
-      'open-source',
       'personal-projects',
+      'open-source',
       'education',
     ]);
 
@@ -92,20 +244,23 @@ describe('resume data & privacy guardrails', () => {
         slug: resumeData.enterprisePortfolio.id,
         text: resumeData.enterprisePortfolio.title,
       },
-      {
-        slug: resumeData.featuredOpenSource.id,
-        text: resumeData.featuredOpenSource.name,
-      },
-      { slug: 'oss-upstream-prs', text: '已合并外部 PR' },
       ...resumeData.personalProjects.map((project) => ({
         slug: project.id,
         text: project.name,
       })),
+      {
+        slug: resumeData.featuredOpenSource.id,
+        text: resumeData.featuredOpenSource.name,
+      },
+      { slug: 'oss-upstream-prs', text: '已合并的开源贡献' },
     ]);
 
     const allUrls = [
       resumeData.profile.contact.githubUrl,
       resumeData.featuredOpenSource.repoUrl,
+      ...resumeData.featuredOpenSource.highlights.flatMap((item) =>
+        item.link ? [item.link.href] : [],
+      ),
       ...resumeData.featuredProjects.flatMap((project) => [
         ...project.links.map((link) => link.href),
         ...(project.prLinks ?? []).map((pr) => pr.href),
@@ -113,7 +268,9 @@ describe('resume data & privacy guardrails', () => {
       ...resumeData.upstreamContributions.flatMap((item) =>
         item.prs.map((pr) => pr.href),
       ),
-      ...resumeData.personalProjects.map((project) => project.repoUrl),
+      ...resumeData.personalProjects.flatMap(({ repo }) =>
+        repo ? [repo.href] : [],
+      ),
     ];
 
     for (const url of allUrls) {

@@ -6,18 +6,12 @@ import type {
 
 export const resumeFeaturedOpenSource: ResumeFeaturedOpenSource = {
   id: 'oss-fast-md5-web',
+  icon: '/img/resume/fast-md5-web.jpeg',
   name: 'fast-md5-web',
-  roleBadge: '独立开源作者',
-  stars: '★98',
-  releaseBadge: 'npm 已发布性能库',
+  roleBadge: '独立开发',
+  releaseBadge: '已发布到 npm',
   repoUrl: 'https://github.com/XueHua-s/fast-md5-web',
   repoLabel: 'XueHua-s/fast-md5-web',
-  kpis: [
-    '单线程 8×',
-    '多线程 16×',
-    '200 MB+ 零拷贝流式',
-    'Browser / Node / Deno',
-  ],
   stack: [
     'Rust',
     'WebAssembly',
@@ -28,14 +22,18 @@ export const resumeFeaturedOpenSource: ResumeFeaturedOpenSource = {
   ],
   highlights: [
     {
-      title: '零拷贝并行流式哈希架构',
+      title: '在浏览器中计算大文件的 MD5',
       description:
-        '基于 Rust WASM 与 SharedArrayBuffer 零拷贝（受限环境自动回退消息传递）结合 Web Worker Pool，实现 200 MB+ 大文件流式并行 MD5 计算，消除大文件哈希对主线程阻塞。',
+        '用 Rust 和 WebAssembly 实现分块计算，让 Web Worker 在后台处理 200 MB 以上的文件。浏览器不支持共享内存时，自动改用消息传递。',
     },
     {
-      title: '量化性能基准与多运行时质量保障',
+      title: '174 个文件的批量计算测试',
       description:
-        '实测较主流 spark-md5 实现单线程快 8×、多线程快 16×，兼容 Browser / Node / Deno 多运行时，配套完整 Vitest 单元测试、Playwright E2E 校验与中英文规范文档并公开发布至 npm。',
+        '在同一批文件上，spark-md5 耗时 109.27 秒，fast-md5-web 使用多个 Web Worker 并行计算耗时 6.33 秒。174 个文件的 MD5 结果全部一致。',
+      link: {
+        label: '查看基准测试',
+        href: 'https://github.com/XueHua-s/fast-md5-web/blob/main/docs/a3d25c4789a9937d8a1fc76c12b61152.png',
+      },
     },
   ],
 };
@@ -43,8 +41,7 @@ export const resumeFeaturedOpenSource: ResumeFeaturedOpenSource = {
 export const resumeUpstreamContributions: ResumeUpstreamContribution[] = [
   {
     project: 'Cherry Studio',
-    stars: '★54k+',
-    scale: '33 files · +1.2k 行',
+    icon: '/img/resume/cherry.png',
     prs: [
       {
         label: '#23831',
@@ -52,12 +49,11 @@ export const resumeUpstreamContributions: ResumeUpstreamContribution[] = [
       },
     ],
     description:
-      '升级 Doc2X v3-2026 文档处理链，支持结构化版式输出、layout.blocks → Markdown 转换、模型与导出选项跨重启持久化及完整测试覆盖。',
+      '接入新版 Doc2X 接口，将文档版式数据转换为 Markdown。重启应用后保留用户选择的模型和导出设置。',
   },
   {
     project: 'office-open-xml-viewer',
-    stars: '★900+',
-    scale: '93 files · +8.8k 行',
+    icon: '/img/resume/ooxml.png',
     prs: [
       {
         label: '#1425',
@@ -69,12 +65,11 @@ export const resumeUpstreamContributions: ResumeUpstreamContribution[] = [
       },
     ],
     description:
-      '贡献 TIFF 与大图按显示分辨率有界解码、按绘制几何尺寸分配位图，并修复跨格式 Worker 图像交接与内存释放缺陷。',
+      '按实际显示尺寸解码 TIFF 和大图，减少内存占用。修复了后台线程传递图片时的内存释放问题。',
   },
   {
     project: 'Naive UI',
-    stars: '★18.6k',
-    scale: '17 files',
+    icon: '/img/resume/naive-ui.svg',
     prs: [
       {
         label: '#5582',
@@ -86,10 +81,11 @@ export const resumeUpstreamContributions: ResumeUpstreamContribution[] = [
       },
     ],
     description:
-      '为 NSplit 分割面板新增受控 size / on-update:size 属性；为 NFormItem 扩展表单校验反馈位置与对齐配置，补齐中英文文档与交互示例。',
+      '支持通过代码控制分割面板的大小，自定义表单校验提示的位置和对齐方式，并补充中英文文档与示例。',
   },
   {
     project: 'moe-copy-ai',
+    icon: '/img/resume/moe-copy-ai.png',
     prs: [
       {
         label: '#19',
@@ -97,18 +93,34 @@ export const resumeUpstreamContributions: ResumeUpstreamContribution[] = [
       },
     ],
     description:
-      '使用 unified / rehype / remark 重构 HTML → Markdown 转换管线，完善内容清理、链接规范化与异步处理。',
+      '重写网页转 Markdown 的处理流程，清理无关内容，统一链接格式，并支持异步转换。',
+  },
+  {
+    project: 'node-unzipper',
+    icon: 'ri:file-zip-line',
+    prs: [
+      {
+        label: '#350',
+        href: 'https://github.com/ZJONSSON/node-unzipper/pull/350',
+      },
+    ],
+    description: '修正文档中的解压示例，改用 close 事件判断解压完成。',
   },
 ];
 
 export const resumePersonalProjects: ResumePersonalProject[] = [
   {
     id: 'project-raidenshinboot',
+    icon: 'ri:sparkling-line',
     name: 'RaidenShinBoot',
-    roleBadge: '个人全栈项目',
-    repoUrl: 'https://github.com/XueHua-s/RaidenShinBoot',
-    repoLabel: 'XueHua-s/RaidenShinBoot',
+    roleBadge: 'Telegram 智能助手与管理后台',
+    repo: {
+      href: 'https://github.com/XueHua-s/RaidenShinBoot',
+      label: 'XueHua-s/RaidenShinBoot',
+    },
     stack: [
+      'TypeScript',
+      'grammY',
       'React',
       'Refine',
       'Hono',
@@ -121,14 +133,19 @@ export const resumePersonalProjects: ResumePersonalProject[] = [
     ],
     highlights: [
       {
-        title: '全栈架构与安全鉴权',
+        title: '消息处理与工具调用',
         description:
-          '基于 React / Refine 与 Hono 构建运营管理后台、类型化 API 与机器人服务，以 Drizzle 管理数据建模与迁移；落地角色权限、scrypt 密码哈希、HttpOnly 会话 Cookie、CSRF 校验、会话撤销与操作审计。',
+          '用 TypeScript 自行设计并实现机器人的核心调度逻辑（Agent Harness），不依赖现成的 Agent 框架。机器人直接回复普通消息，用规则识别“查一下天气”“帮我画一张夜景”等明确的搜索和生图请求。需要进一步判断时，才由模型决定是否调用工具。调用前校验参数和权限。',
       },
       {
-        title: 'AI 记忆检索与幂等异步队列',
+        title: '对话记忆与后台任务',
         description:
-          '基于 pgvector 实现长期记忆向量检索，通过 Redis / BullMQ 调度图片、提醒与记忆异步任务；按用户隔离缓存并以稳定任务标识幂等去重，避免消息重投导致重复创建，配套 Docker Compose 部署与核心链路测试。',
+          '用 pgvector 检索与当前问题相关的长期记忆，按用户隔离缓存。用 Redis 和 BullMQ 在后台处理图片生成和提醒。根据 Telegram 消息生成稳定的任务 ID，避免消息重投时任务重复入队。',
+      },
+      {
+        title: '机器人接入与后台管理',
+        description:
+          '用 grammY 接入 Telegram，用 Hono 和 React 搭建管理后台。设计 PostgreSQL 数据表和角色权限，支持撤销登录会话和查询操作记录。用 Docker Compose 部署服务。',
       },
     ],
   },
