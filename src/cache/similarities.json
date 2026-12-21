@@ -80,6 +80,60 @@
       "similarity": 0.497
     }
   ],
+  "最近用ai-agent折腾的其他几个奇奇怪怪的项目": [
+    {
+      "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
+      "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
+      "similarity": 0.488
+    },
+    {
+      "slug": "小米6强跑android17-pixelos移植踩坑记录",
+      "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
+      "similarity": 0.486
+    },
+    {
+      "slug": "droidxray-33小时用swarm搓出android调试sdk",
+      "title": "33 小时用 Swarm 搓了个 Android 调试 SDK，顺便现场抓了几次 AI 偷懒",
+      "similarity": 0.483
+    },
+    {
+      "slug": "表格拖拽方法手写",
+      "title": "表格拖拽方法手写",
+      "similarity": 0.474
+    },
+    {
+      "slug": "vue3笔记",
+      "title": "Vue3学习笔记",
+      "similarity": 0.44
+    }
+  ],
+  "小米6强跑android17-pixelos移植踩坑记录": [
+    {
+      "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
+      "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
+      "similarity": 0.486
+    },
+    {
+      "slug": "droidxray-33小时用swarm搓出android调试sdk",
+      "title": "33 小时用 Swarm 搓了个 Android 调试 SDK，顺便现场抓了几次 AI 偷懒",
+      "similarity": 0.472
+    },
+    {
+      "slug": "hermes-agent接入telegram使用体验",
+      "title": "把 Hermes Agent 接到 Telegram 上用了一周，比之前的 OpenClaw 靠谱多了",
+      "similarity": 0.402
+    },
+    {
+      "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
+      "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
+      "similarity": 0.399
+    },
+    {
+      "slug": "2025-个人年终总结",
+      "title": "写在 2025 年末：歪歪扭扭，但我还在往前走",
+      "similarity": 0.392
+    }
+  ],
   "周刊-2026-02-07": [
     {
       "slug": "前端链表运用场景",
@@ -146,6 +200,11 @@
       "similarity": 0.395
     },
     {
+      "slug": "小米6强跑android17-pixelos移植踩坑记录",
+      "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
+      "similarity": 0.375
+    },
+    {
       "slug": "2025-个人年终总结",
       "title": "写在 2025 年末：歪歪扭扭，但我还在往前走",
       "similarity": 0.354
@@ -154,11 +213,6 @@
       "slug": "关于前端数据库indexdb",
       "title": "关于前端数据库indexDB",
       "similarity": 0.338
-    },
-    {
-      "slug": "五一假期香港一日游记录",
-      "title": "五一假期香港一日游记录",
-      "similarity": 0.336
     }
   ],
   "博客迁移过程": [
@@ -402,6 +456,33 @@
       "slug": "配置 codex 自定义三方api",
       "title": "配置 Codex 自定义三方API",
       "similarity": 0.433
+    }
+  ],
+  "svg2lottie-用rust写svg转lottie编译器踩坑记录": [
+    {
+      "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
+      "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
+      "similarity": 0.488
+    },
+    {
+      "slug": "vue3笔记",
+      "title": "Vue3学习笔记",
+      "similarity": 0.44
+    },
+    {
+      "slug": "关于vue3如何判断父组件给子组件传了插槽",
+      "title": "关于Vue3如何判断父组件给子组件传了插槽",
+      "similarity": 0.418
+    },
+    {
+      "slug": "配置 codex 自定义三方api",
+      "title": "配置 Codex 自定义三方API",
+      "similarity": 0.413
+    },
+    {
+      "slug": "周刊-2026-02-07",
+      "title": "周刊：编辑器模型对齐与 RK3528 部署 OpenClaw 记录",
+      "similarity": 0.408
     }
   ],
   "rust-cow-learning-notes": [
@@ -1081,29 +1162,29 @@
   ],
   "hermes-agent接入telegram使用体验": [
     {
+      "slug": "droidxray-33小时用swarm搓出android调试sdk",
+      "title": "33 小时用 Swarm 搓了个 Android 调试 SDK，顺便现场抓了几次 AI 偷懒",
+      "similarity": 0.475
+    },
+    {
       "slug": "rk3528开发板部署openclaw-telegram-bot全记录",
       "title": "在 RK3528 ARM 开发板上部署 OpenClaw + Telegram Bot 全记录",
       "similarity": 0.45
     },
     {
+      "slug": "小米6强跑android17-pixelos移植踩坑记录",
+      "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
+      "similarity": 0.402
+    },
+    {
+      "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
+      "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
+      "similarity": 0.387
+    },
+    {
       "slug": "hexo博客github-actions自动部署配置",
       "title": "Hexo博客GitHub Actions自动部署配置",
       "similarity": 0.343
-    },
-    {
-      "slug": "不到半个月就要变猫了",
-      "title": "不到半个月就要变猫了",
-      "similarity": 0.322
-    },
-    {
-      "slug": "表格拖拽方法手写",
-      "title": "表格拖拽方法手写",
-      "similarity": 0.317
-    },
-    {
-      "slug": "electron热更新后启动性能优化-v8缓存与代码拆包实战",
-      "title": "Electron 热更新后启动性能优化：V8 缓存与代码拆包实战",
-      "similarity": 0.31
     }
   ],
   "feday2025参会笔记": [
@@ -1185,6 +1266,33 @@
       "slug": "react18学习笔记",
       "title": "React18学习笔记",
       "similarity": 0.512
+    }
+  ],
+  "droidxray-33小时用swarm搓出android调试sdk": [
+    {
+      "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
+      "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
+      "similarity": 0.483
+    },
+    {
+      "slug": "hermes-agent接入telegram使用体验",
+      "title": "把 Hermes Agent 接到 Telegram 上用了一周，比之前的 OpenClaw 靠谱多了",
+      "similarity": 0.475
+    },
+    {
+      "slug": "小米6强跑android17-pixelos移植踩坑记录",
+      "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
+      "similarity": 0.472
+    },
+    {
+      "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
+      "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
+      "similarity": 0.4
+    },
+    {
+      "slug": "electron热更新后启动性能优化-v8缓存与代码拆包实战",
+      "title": "Electron 热更新后启动性能优化：V8 缓存与代码拆包实战",
+      "similarity": 0.387
     }
   ],
   "cenos-7-6搭建pptp服务": [
