@@ -33,9 +33,10 @@ import {
 
 export type { DioramaLoader };
 
+const defaultLoadDiorama: DioramaLoader = () => import('./scene/DioramaCanvas');
+
 export interface ProjectsExperienceProps {
   data: ProjectsPageData;
-  // STAGE-2-WIRE: Default to `() => import('./scene/DioramaCanvas')` after merge.
   loadDiorama?: DioramaLoader;
   checkWebGL?: () => boolean;
 }
@@ -74,7 +75,7 @@ function StageLoadingFallback() {
 
 export default function ProjectsExperience({
   data,
-  loadDiorama,
+  loadDiorama = defaultLoadDiorama,
   checkWebGL,
 }: ProjectsExperienceProps) {
   const isSearchOpen = useStore(searchOpen);

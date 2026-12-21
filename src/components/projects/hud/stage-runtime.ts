@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { supportsWebGL2 } from '@/lib/projects/capability';
 import type { DioramaCanvasProps } from '@/types/projects';
 
 export type DioramaLoader = () => Promise<{
@@ -27,17 +28,7 @@ let cachedWebGLSupport: boolean | null = null;
 
 export function defaultCheckWebGL(): boolean {
   if (cachedWebGLSupport !== null) return cachedWebGLSupport;
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
-    if (gl && 'getExtension' in gl) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    }
-    cachedWebGLSupport = Boolean(gl);
-  } catch {
-    cachedWebGLSupport = false;
-  }
+  cachedWebGLSupport = supportsWebGL2();
   return cachedWebGLSupport;
 }
 

@@ -4,24 +4,10 @@ import { blogLayoutConfig } from '@/config/blogLayoutConfig';
 import Footer from '@/components/layout/Footer';
 import ProjectsExperience from '@/components/projects/ProjectsExperience';
 import Layout from '@/layouts/Layout.astro';
+import { getProjectsPageData } from '@/lib/projects/resolve';
 import { getSiteStats } from '@/lib/stats';
-import type { ProjectsPageData } from '@/types/projects';
 
-// STAGE-2-WIRE: Replace EMPTY_PROJECTS_DATA with resolveProjectsPageData() from '@/lib/projects/resolve'.
-const EMPTY_PROJECTS_DATA: ProjectsPageData = {
-  username: 'XueHua-s',
-  profileUrl: 'https://github.com/XueHua-s',
-  generatedAt: '',
-  totalStars: 0,
-  totalForks: 0,
-  hero: [],
-  showcase: [],
-  experiments: [],
-  allProjects: [],
-  upstream: [],
-};
-
-const pageData: ProjectsPageData = EMPTY_PROJECTS_DATA;
+const pageData = getProjectsPageData();
 const siteStats = await getSiteStats();
 
 const title = `项目 | ${blogLayoutConfig.title}`;
