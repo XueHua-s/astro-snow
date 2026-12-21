@@ -9,7 +9,7 @@ function setHeaderVisible(header: HTMLElement | null, visible: boolean) {
     header.style.transform = visible ? 'translateY(0)' : 'translateY(-100%)';
 }
 
-const useHeaderScroll = () => {
+const useHeaderScroll = (solidHeader = false) => {
   const firstScrollRef = useRef(true);
   const lastScrollYRef = useRef(0);
   const isHeaderPinnedRef = useRef(false);
@@ -24,6 +24,18 @@ const useHeaderScroll = () => {
     const currentScrollY = window.scrollY;
     const isDesktop = window.innerWidth > DESKTOP_BREAKPOINT;
     const height = window.innerHeight;
+
+    // FIXED: Opt-in solid headers (e.g., coverless light-mode pages) must stay
+    // frosted and visible across hydration, astro:page-load, and all scroll ranges.
+    if (solidHeader) {
+      siteHeader?.classList.add('with-background');
+      setHeaderVisible(siteHeader, true);
+      mobileMenuContainer?.classList.remove('-translate-y-full');
+      isHeaderPinnedRef.current = true;
+      firstScrollRef.current = false;
+      lastScrollYRef.current = currentScrollY;
+      return;
+    }
 
     if (siteHeader && !isDesktop) {
       siteHeader.classList.toggle(
@@ -68,7 +80,7 @@ const useHeaderScroll = () => {
       mobileMenuContainer?.classList.toggle('-translate-y-full', scrollingDown);
     }
     lastScrollYRef.current = currentScrollY;
-  }, []);
+  }, [solidHeader]);
 
   const { run: onScroll, cancel: cancelScroll } = useThrottleFn(
     handleScroll,
@@ -89,9 +101,16 @@ const useHeaderScroll = () => {
     siteHeaderRef.current = document.getElementById('site-header');
     mobileMenuRef.current = document.getElementById('mobile-menu-container');
 
+    if (solidHeader) {
+      siteHeaderRef.current?.classList.add('with-background');
+      setHeaderVisible(siteHeaderRef.current, true);
+      mobileMenuRef.current?.classList.remove('-translate-y-full');
+      isHeaderPinnedRef.current = true;
+    }
+
     isActiveRef.current = true;
     onScroll();
-  }, [cancelScroll, onScroll]);
+  }, [cancelScroll, onScroll, solidHeader]);
 
   const cleanupNavigator = useCallback(() => {
     isActiveRef.current = false;

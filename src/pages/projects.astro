@@ -1,0 +1,35 @@
+---
+import { blogLayoutConfig } from '@/config/blogLayoutConfig';
+import { Routes } from '@constants/router';
+import { getCanonicalUrl, SITE_LANGUAGE } from '@lib/seo';
+
+const site = Astro.site ?? new URL(blogLayoutConfig.site);
+const targetPath = Routes.Projects;
+const canonicalUrl = getCanonicalUrl(targetPath, site).href;
+---
+
+<!doctype html>
+<html lang={SITE_LANGUAGE} data-pagefind-ignore>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+    <title>正在跳转到开源项目展台…</title>
+    <script is:inline define:vars={{ targetPath }}>
+      (() => {
+        const suffix = `${window.location.search}${window.location.hash}`;
+        window.location.replace(`${targetPath}${suffix}`);
+      })();
+    </script>
+  </head>
+  <body
+    style="display:flex;min-height:100vh;align-items:center;justify-content:center;font-family:sans-serif;">
+    <main style="text-align:center;padding:1.5rem;">
+      <p>正在前往开源工坊项目展台…</p>
+      <p style="margin-top:0.75rem;">
+        <a href={targetPath}>如果没有自动跳转，请点击这里访问项目展台</a>
+      </p>
+    </main>
+  </body>
+</html>

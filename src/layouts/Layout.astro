@@ -10,6 +10,7 @@ interface Props {
   post?: BlogPost;
   tocHeadings?: MarkdownHeading[];
   hideMobileDrawer?: boolean;
+  solidHeader?: boolean;
   pagefindIgnore?: boolean;
   noIndex?: boolean;
   shareImage?: string;
@@ -43,6 +44,7 @@ const {
   post,
   tocHeadings,
   hideMobileDrawer = false,
+  solidHeader = false,
   pagefindIgnore = false,
   noIndex = false,
   shareImage,
@@ -122,6 +124,7 @@ const article = post && {
         client:idle
         isPostPage={isPostPage}
         hasMobileDrawer={!hideMobileDrawer}
+        solidHeader={solidHeader}
         currentPath={Astro.url.pathname}
         tocNumbering={post?.data.tocNumbering ?? true}
         tocHeadings={tocHeadings}

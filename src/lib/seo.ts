@@ -8,6 +8,7 @@ const postListFirstPage: string = Routes.Posts;
 const tagPathPrefix = `${Routes.Tags}/`;
 const nonIndexablePaths = new Set([
   '/404',
+  '/projects',
   '/resume',
   '/blog/test-markdown',
   `${Routes.Post}/${encodeURIComponent(RK3528_POST_SLUG)}`,
