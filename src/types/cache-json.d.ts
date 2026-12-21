@@ -14,4 +14,9 @@ declare module '@/cache/similarities.json' {
   export default value;
 }
 
+declare module '@/cache/github-projects.json' {
+  const value: import('@/types/projects').GitHubProjectsCache;
+  export default value;
+}
+
 declare module '@pagefind/default-ui';
