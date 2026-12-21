@@ -44,10 +44,13 @@ jobs:
           pnpm run generate:lqips
           pnpm run generate:summaries
           pnpm run generate:similarities
+          pnpm run generate:projects
         env:
           OPENAI_API_BASE_URL: https://proxy.xhblog.top/v1/
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
+          PROJECTS_SYNC_TOKEN: ${{ secrets.PROJECTS_SYNC_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit cache updates
         env:
@@ -76,4 +79,4 @@ jobs:
           publish_dir: ./dist
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
-          commit_message: ${{ github.event.head_commit.message }}
+          commit_message: "${{ github.event.head_commit.message || 'chore: scheduled rebuild' }}"
