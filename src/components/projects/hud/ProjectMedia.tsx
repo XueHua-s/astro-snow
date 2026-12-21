@@ -37,10 +37,8 @@ export function ProjectVisualBanner({
         />
       ) : (
         <ProjectEmblemSvg
-          id={project.id}
           shape={project.exhibitShape}
           accentColor={project.accentColor}
-          compact={compact}
         />
       )}
     </div>

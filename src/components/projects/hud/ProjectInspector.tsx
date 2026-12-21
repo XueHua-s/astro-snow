@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { PROJECT_DOMAIN_LABELS, type ResolvedProject } from '@/types/projects';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { cn } from '@/lib/utils';
+import { closeModal, openModal } from '@/store/ui';
 import { ProjectTinyIcon, ProjectVisualBanner } from './ProjectMedia';
 import { ProjectLanguageBar, ProjectMetaPills } from './ProjectMetaPills';
 import { TIER_LABELS, isExternalHref, sanitizeHref } from './project-meta';
@@ -20,6 +21,24 @@ export default function ProjectInspector({
 }: ProjectInspectorProps) {
   const isMobile = useIsMobile();
   const isVisible = Boolean(project) && !isBlocked;
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasVisibleRef = useRef(false);
+
+  useEffect(() => {
+    if (isVisible && !wasVisibleRef.current) {
+      const active = document.activeElement;
+      openerRef.current = active instanceof HTMLElement ? active : null;
+      closeButtonRef.current?.focus({ preventScroll: true });
+    } else if (!isVisible && wasVisibleRef.current) {
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (opener?.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    }
+    wasVisibleRef.current = isVisible;
+  }, [isVisible]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -48,9 +67,11 @@ export default function ProjectInspector({
 
   useEffect(() => {
     if (!isVisible || !isMobile) return;
+    openModal();
     const release = lockBodyScroll();
     return () => {
       release();
+      closeModal();
     };
   }, [isVisible, isMobile]);
 
@@ -82,7 +103,7 @@ export default function ProjectInspector({
         aria-hidden={!isVisible || undefined}
         inert={!isVisible}
         className={cn(
-          'glass glass-overlay fixed top-24 right-[4.75rem] bottom-6 z-30 flex w-[392px] max-w-[calc(100vw-6rem)] flex-col overflow-hidden transition-opacity duration-200 tablet:right-5 tablet:bottom-20 md:inset-x-3 md:top-auto md:right-3 md:bottom-3 md:max-h-[80svh] md:w-auto md:max-w-none',
+          'glass glass-overlay fixed top-24 right-[4.75rem] bottom-6 z-30 flex w-[392px] max-w-[calc(100vw-6rem)] flex-col overflow-hidden transition-opacity duration-200 tablet:right-[4.75rem] tablet:bottom-6 md:inset-x-3 md:top-auto md:right-3 md:bottom-3 md:max-h-[80svh] md:w-auto md:max-w-none',
           isVisible
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0',
@@ -115,6 +136,7 @@ export default function ProjectInspector({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="关闭项目详情"
@@ -170,7 +192,7 @@ export default function ProjectInspector({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-[hsl(var(--glass-surface-hsl)/0.12)] px-5 py-3.5 md:px-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[hsl(var(--glass-surface-hsl)/0.12)] px-5 py-3.5 md:px-4 md:pr-14">
           {repoHref && (
             <a
               href={repoHref}

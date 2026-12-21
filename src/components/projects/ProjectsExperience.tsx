@@ -243,7 +243,7 @@ export default function ProjectsExperience({
 
           <div
             data-pagefind-ignore
-            className="glass-tint pointer-events-none absolute bottom-3 left-3 z-10 rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground md:hidden">
+            className="glass-tint pointer-events-none absolute top-3 left-3 z-10 rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground md:hidden">
             拖拽旋转 · 滚轮缩放 · 点击展品查看详情
           </div>
 

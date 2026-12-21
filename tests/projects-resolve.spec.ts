@@ -203,6 +203,41 @@ describe('resolveProjectsData', () => {
     expect(unzipper?.source).toBe('resume');
   });
 
+  it('parses only exact github.com / www.github.com upstream PR URLs and rejects lookalike hosts', () => {
+    const result = resolveProjectsData(makeCache([]), projectsConfig, [
+      {
+        project: 'Spoofed Host',
+        icon: 'ri:alert-line',
+        prs: [
+          {
+            label: '#1',
+            href: 'https://evil-github.com/attacker/repo/pull/1',
+          },
+        ],
+        description: 'Should not parse as GitHub owner/repo.',
+      },
+      {
+        project: 'WWW GitHub',
+        icon: 'ri:git-pull-request-line',
+        prs: [
+          {
+            label: '#2',
+            href: 'https://www.github.com/org-name/real-repo/pull/2',
+          },
+        ],
+        description: 'Valid www.github.com PR link.',
+      },
+    ]);
+
+    const spoofed = result.upstream.find((u) => u.name === 'Spoofed Host');
+    expect(spoofed?.fullName).toBe('Spoofed Host');
+    expect(spoofed?.url).toBe('https://evil-github.com/attacker/repo/pull/1');
+
+    const valid = result.upstream.find((u) => u.name === 'WWW GitHub');
+    expect(valid?.fullName).toBe('org-name/real-repo');
+    expect(valid?.url).toBe('https://github.com/org-name/real-repo');
+  });
+
   it('computes accurate aggregate stats and sorted primary language counts', () => {
     const cache = makeCache([
       makeRepo('fast-md5-web', {

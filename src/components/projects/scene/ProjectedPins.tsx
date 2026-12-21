@@ -17,6 +17,7 @@ export type PinElementMap = Map<string, HTMLButtonElement>;
 
 interface PinProjectorProps {
   placements: ExhibitPlacement[];
+  activeDomain: ProjectDomain | 'all';
   pinElementsRef: RefObject<PinElementMap>;
   hidden: boolean;
 }
@@ -31,7 +32,7 @@ interface ProjectedPinsOverlayProps {
 }
 
 const PROJECTION_INTERVAL_SECONDS = 1 / 18;
-const MOBILE_QUERY = '(max-width: 767px)';
+const MOBILE_QUERY = '(max-width: 768px)';
 
 function subscribeMobileQuery(onChange: () => void): () => void {
   if (typeof window === 'undefined' || !window.matchMedia) return () => {};
@@ -66,6 +67,7 @@ export function useIsPinsSuppressed(selectedProjectId: string | null): boolean {
  */
 export function PinProjector({
   placements,
+  activeDomain,
   pinElementsRef,
   hidden,
 }: PinProjectorProps) {
@@ -78,7 +80,7 @@ export function PinProjector({
     if (hidden) return;
     accumulatorRef.current = PROJECTION_INTERVAL_SECONDS;
     invalidate();
-  }, [hidden, invalidate, placements]);
+  }, [activeDomain, hidden, invalidate, placements]);
 
   useFrame((_, delta) => {
     if (hidden || placements.length === 0) return;

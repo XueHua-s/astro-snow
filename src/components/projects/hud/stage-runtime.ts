@@ -42,7 +42,12 @@ export function getDioramaPromise(
 ): Promise<ComponentType<DioramaCanvasProps>> {
   const cached = dioramaPromiseCache.get(loader);
   if (cached) return cached;
-  const promise = loader().then((mod) => mod.default);
+  const promise = loader()
+    .then((mod) => mod.default)
+    .catch((error: unknown) => {
+      dioramaPromiseCache.delete(loader);
+      throw error;
+    });
   dioramaPromiseCache.set(loader, promise);
   return promise;
 }

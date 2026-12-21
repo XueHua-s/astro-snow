@@ -54,6 +54,9 @@ async function main() {
       }
     }
 
+    const pinnedOwnedNames = graphQL?.hasPinnedData
+      ? graphQL.pinnedOwnedNames
+      : null;
     const repos: Record<string, GitHubRepoSnapshot> = {};
     for (const restRepo of selectedRepos) {
       const enrichment = graphQL?.enrichmentByRepo.get(restRepo.name) ?? null;
@@ -62,7 +65,7 @@ async function main() {
         restRepo,
         enrichment,
         previous,
-        graphQL ? graphQL.pinnedOwnedNames : null,
+        pinnedOwnedNames,
       );
     }
 
@@ -71,8 +74,9 @@ async function main() {
       generatedAt: new Date().toISOString(),
       username,
       repos,
-      pinnedExternal:
-        graphQL?.pinnedExternal ?? existingCache?.pinnedExternal ?? [],
+      pinnedExternal: graphQL?.hasPinnedData
+        ? graphQL.pinnedExternal
+        : (existingCache?.pinnedExternal ?? []),
     };
 
     await saveProjectsCache(nextCache, PROJECTS_CACHE_FILE);

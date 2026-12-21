@@ -16,6 +16,7 @@ export interface GraphQLEnrichmentResult {
   enrichmentByRepo: Map<string, GraphQLRepoEnrichment>;
   pinnedOwnedNames: Set<string>;
   pinnedExternal: GitHubRepoSnapshot[];
+  hasPinnedData: boolean;
 }
 
 function buildHeaders(token: string | null): Record<string, string> {
@@ -196,7 +197,11 @@ export async function fetchGraphQLEnrichment(
   const pinnedOwnedNames = new Set<string>();
   const pinnedExternal: GitHubRepoSnapshot[] = [];
 
-  const pinnedNodes = data.user?.pinnedItems?.nodes ?? [];
+  const rawPinnedNodes = data.user?.pinnedItems?.nodes;
+  // FIXED: Partial GraphQL errors can return user: null alongside repo aliases;
+  // track pinnedItems availability explicitly so prior pinned data is not wiped.
+  const hasPinnedData = Array.isArray(rawPinnedNodes);
+  const pinnedNodes = hasPinnedData ? rawPinnedNodes : [];
   for (const node of pinnedNodes) {
     if (!node || typeof node.nameWithOwner !== 'string') continue;
     if (node.nameWithOwner.toLowerCase().startsWith(normalizedUser)) {
@@ -206,5 +211,5 @@ export async function fetchGraphQLEnrichment(
     }
   }
 
-  return { enrichmentByRepo, pinnedOwnedNames, pinnedExternal };
+  return { enrichmentByRepo, pinnedOwnedNames, pinnedExternal, hasPinnedData };
 }

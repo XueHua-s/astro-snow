@@ -1,11 +1,10 @@
+import { useId } from 'react';
 import type { ExhibitShape } from '@/types/projects';
 import { sanitizeAccentColor } from './project-meta';
 
 interface ProjectEmblemSvgProps {
-  id: string;
   shape: ExhibitShape;
   accentColor: string;
-  compact?: boolean;
 }
 
 function renderShapeGeometry(shape: ExhibitShape, gradId: string) {
@@ -180,15 +179,13 @@ function renderShapeGeometry(shape: ExhibitShape, gradId: string) {
 }
 
 export function ProjectEmblemSvg({
-  id,
   shape,
   accentColor,
-  compact = false,
 }: ProjectEmblemSvgProps) {
   const safeAccent = sanitizeAccentColor(accentColor);
-  const safeId = id.replace(/[^a-z0-9_-]/gi, '') || 'exhibit';
-  const gradId = `emblem-grad-${safeId}-${compact ? 'sm' : 'lg'}`;
-  const glowId = `emblem-glow-${safeId}-${compact ? 'sm' : 'lg'}`;
+  const uid = useId();
+  const gradId = `emblem-grad-${uid}`;
+  const glowId = `emblem-glow-${uid}`;
 
   return (
     <svg

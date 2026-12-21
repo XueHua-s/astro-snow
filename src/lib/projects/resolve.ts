@@ -137,8 +137,10 @@ const compareProjects = (a: ResolvedProject, b: ResolvedProject): number =>
 function parseGitHubRepoUrl(url: string) {
   try {
     const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
     const [owner, repo] = parsed.pathname.split('/').filter(Boolean);
-    if (!parsed.hostname.endsWith('github.com') || !owner || !repo) return null;
+    if ((host !== 'github.com' && host !== 'www.github.com') || !owner || !repo)
+      return null;
     const fullName = `${owner}/${repo}`;
     return { fullName, repoUrl: `https://github.com/${fullName}` };
   } catch {

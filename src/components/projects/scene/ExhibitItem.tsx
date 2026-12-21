@@ -15,6 +15,8 @@ import { useSceneThemeBridge } from './scene-context';
 import type { SculptureGeometrySet } from './sculpture-geometries';
 import SculptureShape from './SculptureShapes';
 
+const CLICK_DRAG_THRESHOLD_PX = 6;
+
 interface ExhibitItemProps {
   project: ResolvedProject;
   placement: ExhibitPlacement;
@@ -160,6 +162,7 @@ export default function ExhibitItem({
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
+    if (event.delta > CLICK_DRAG_THRESHOLD_PX) return;
     onSelect(project.id);
   };
 

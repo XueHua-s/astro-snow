@@ -180,6 +180,10 @@ export default function DioramaCanvas({
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
 
     disposeRef.current = createIdempotentDisposer(() => {
+      // FIXED: Stop R3F & Three.js animation loops before freeing GPU resources
+      // so no stray render tick runs between astro:before-swap and unmount.
+      state.set({ frameloop: 'never' });
+      gl.setAnimationLoop(null);
       canvas.removeEventListener('webglcontextlost', handleContextLost, false);
       disposeObjectTree(scene);
       gl.renderLists.dispose();
@@ -239,6 +243,7 @@ export default function DioramaCanvas({
           />
           <PinProjector
             placements={placements}
+            activeDomain={activeDomain}
             pinElementsRef={pinElementsRef}
             hidden={pinsSuppressed}
           />
