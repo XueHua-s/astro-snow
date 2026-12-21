@@ -33,6 +33,20 @@ interface ProjectedPinsOverlayProps {
 
 const PROJECTION_INTERVAL_SECONDS = 1 / 18;
 const MOBILE_QUERY = '(max-width: 768px)';
+const PIN_COLLISION_X = 138;
+const PIN_COLLISION_Y = 30;
+const PIN_MIN_Y = 34;
+const PIN_BOTTOM_CLEARANCE = 56;
+
+interface ProjectedPinCandidate {
+  button: HTMLButtonElement;
+  x: number;
+  y: number;
+  distance: number;
+  tier: 'near' | 'mid' | 'far';
+  scale: number;
+  opacity: number;
+}
 
 function subscribeMobileQuery(onChange: () => void): () => void {
   if (typeof window === 'undefined' || !window.matchMedia) return () => {};
@@ -92,6 +106,7 @@ export function PinProjector({
     const elements = pinElementsRef.current;
     const width = size.width;
     const height = size.height;
+    const visiblePins: ProjectedPinCandidate[] = [];
 
     for (let i = 0; i < placements.length; i += 1) {
       const placement = placements[i];
@@ -122,10 +137,43 @@ export function PinProjector({
       const baseOpacity = tier === 'near' ? 1 : tier === 'mid' ? 0.86 : 0.62;
       const dimmed = button.dataset.dimmed === 'true';
 
-      button.dataset.distance = tier;
-      button.style.visibility = 'visible';
-      button.style.opacity = String(dimmed ? baseOpacity * 0.42 : baseOpacity);
-      button.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${scale})`;
+      visiblePins.push({
+        button,
+        x,
+        y: Math.max(PIN_MIN_Y, Math.min(height - PIN_BOTTOM_CLEARANCE, y)),
+        distance,
+        tier,
+        scale,
+        opacity: dimmed ? baseOpacity * 0.42 : baseOpacity,
+      });
+    }
+
+    // FIXED: Screen-space de-collision keeps nearer/foreground pins anchored
+    // and nudges overlapping farther pins upward so labels never collide.
+    visiblePins.sort((a, b) => a.distance - b.distance);
+    const placed: ProjectedPinCandidate[] = [];
+    for (let i = 0; i < visiblePins.length; i += 1) {
+      const pin = visiblePins[i];
+      for (let pass = 0; pass < 4; pass += 1) {
+        let collided = false;
+        for (let j = 0; j < placed.length; j += 1) {
+          const other = placed[j];
+          if (
+            Math.abs(pin.x - other.x) < PIN_COLLISION_X &&
+            Math.abs(pin.y - other.y) < PIN_COLLISION_Y
+          ) {
+            pin.y = Math.max(PIN_MIN_Y, other.y - PIN_COLLISION_Y);
+            collided = true;
+          }
+        }
+        if (!collided) break;
+      }
+      placed.push(pin);
+
+      pin.button.dataset.distance = pin.tier;
+      pin.button.style.visibility = 'visible';
+      pin.button.style.opacity = String(pin.opacity);
+      pin.button.style.transform = `translate3d(${pin.x.toFixed(1)}px, ${pin.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${pin.scale})`;
     }
   });
 

@@ -41,7 +41,7 @@ export default function UpstreamStrip({ items }: UpstreamStripProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 tablet:grid-cols-2 md:grid-cols-1">
+      <div className="projects-grid-three gap-4">
         {items.map((item) => {
           const repoHref = sanitizeHref(item.url);
           const safePrs = (item.prs ?? [])

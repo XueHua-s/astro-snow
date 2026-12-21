@@ -103,7 +103,7 @@ export default function ProjectInspector({
         aria-hidden={!isVisible || undefined}
         inert={!isVisible}
         className={cn(
-          'glass glass-overlay fixed top-24 right-[4.75rem] bottom-6 z-30 flex w-[392px] max-w-[calc(100vw-6rem)] flex-col overflow-hidden transition-opacity duration-200 tablet:right-[4.75rem] tablet:bottom-6 md:inset-x-3 md:top-auto md:right-3 md:bottom-3 md:max-h-[80svh] md:w-auto md:max-w-none',
+          'glass glass-overlay fixed top-24 right-[4.75rem] bottom-6 z-30 flex w-[392px] max-w-[calc(100vw-6rem)] flex-col overflow-hidden transition-opacity duration-200 md:inset-x-3 md:top-auto md:right-3 md:bottom-3 md:max-h-[80svh] md:w-auto md:max-w-none',
           isVisible
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0',
@@ -192,13 +192,13 @@ export default function ProjectInspector({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-[hsl(var(--glass-surface-hsl)/0.12)] px-5 py-3.5 md:px-4 md:pr-14">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[hsl(var(--glass-surface-hsl)/0.12)] px-5 py-3.5 md:px-4">
           {repoHref && (
             <a
               href={repoHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="projects-cta-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold">
+              className="projects-cta-primary inline-flex shrink-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold">
               <i className="fa-brands fa-github text-sm" aria-hidden="true" />
               GitHub 仓库
             </a>
@@ -208,7 +208,7 @@ export default function ProjectInspector({
               href={demoHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="projects-cta-secondary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
+              className="projects-cta-secondary inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium">
               <i
                 className="fa-solid fa-arrow-up-right-from-square text-[11px]"
                 aria-hidden="true"
@@ -222,7 +222,7 @@ export default function ProjectInspector({
               {...(isExternalHref(blogPostHref)
                 ? { target: '_blank', rel: 'noopener noreferrer' }
                 : {})}
-              className="projects-cta-secondary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
+              className="projects-cta-secondary inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium">
               <i
                 className="fa-regular fa-file-lines text-xs"
                 aria-hidden="true"

@@ -67,28 +67,28 @@ export const SCENE_THEME_PALETTES: Readonly<
     skyPrimary: '#38a3db',
     skyIce: '#80dbff',
     crystalCore: '#ffffff',
-    crystalTint: '#eef4fc',
-    stageBase: '#f7f9fe',
-    stageEdge: '#d7e6f8',
-    floorInner: '#ffeef5',
-    floorOuter: '#dff1fd',
-    ambientColor: '#fff8fb',
-    ambientIntensity: 0.92,
-    hemiSkyColor: '#fff5f8',
-    hemiGroundColor: '#d9eefc',
-    hemiIntensity: 1.25,
+    crystalTint: '#dde9fa',
+    stageBase: '#f4f7fd',
+    stageEdge: '#bfd7f5',
+    floorInner: '#ffdbe9',
+    floorOuter: '#cde7fc',
+    ambientColor: '#fff6fa',
+    ambientIntensity: 0.86,
+    hemiSkyColor: '#eef6ff',
+    hemiGroundColor: '#cde4fa',
+    hemiIntensity: 1.18,
     keyLightColor: '#ffffff',
-    keyLightIntensity: 1.55,
-    sakuraFillColor: '#ffafd9',
-    sakuraFillIntensity: 0.85,
-    cyanFillColor: '#80dbff',
-    cyanFillIntensity: 0.8,
-    fogColor: '#f3f3f7',
+    keyLightIntensity: 1.5,
+    sakuraFillColor: '#ff9ec8',
+    sakuraFillIntensity: 0.96,
+    cyanFillColor: '#6ecfff',
+    cyanFillIntensity: 0.92,
+    fogColor: '#eef3fb',
     fogNear: 26,
     fogFar: 66,
     petalColors: ['#ffafd9', '#80dbff', '#ffffff'],
-    emissiveScale: 0.45,
-    fresnelOpacity: 0.62,
+    emissiveScale: 0.56,
+    fresnelOpacity: 0.76,
   },
   dark: {
     mode: 'dark',
@@ -174,7 +174,7 @@ function computeHeroPlacement(
   index: number,
   total: number,
 ): ExhibitPlacement {
-  const maxSpan = Math.min(Math.PI * 0.78, Math.max(0.56, (total - 1) * 0.42));
+  const maxSpan = Math.min(Math.PI * 0.88, Math.max(0.62, (total - 1) * 0.5));
   const t = total <= 1 ? 0.5 : index / (total - 1);
   const angle = total <= 1 ? 0 : -maxSpan / 2 + t * maxSpan;
   const crownBoost = total <= 1 ? 0.16 : 0.16 * Math.cos((t - 0.5) * Math.PI);
@@ -218,9 +218,10 @@ function computeOuterPlacement(
   index: number,
   total: number,
 ): ExhibitPlacement {
-  // Dynamic 2π * i / n spacing with a half-step offset so no monolith stands on
-  // the +Z centerline in front of the Hero sanctuary from the overview camera.
-  const angle = (Math.PI * 2 * index) / total + Math.PI / total;
+  // FIXED: Phase-shift odd counts off both 0 (+Z front) and π (-Z rear behind
+  // center Hero) so outer monoliths stay visible in open gaps from overview.
+  const oddShift = total % 2 === 1 ? Math.PI / (total * 3.2) : 0;
+  const angle = (Math.PI * 2 * index) / total + Math.PI / total + oddShift;
   const sinA = Math.sin(angle);
   const cosA = Math.cos(angle);
 

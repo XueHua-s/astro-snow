@@ -11,16 +11,21 @@
 .projects-stage-frame {
   background:
     radial-gradient(
-      75% 65% at 15% 15%,
-      hsl(345 85% 88% / 0.34),
+      78% 64% at 16% 14%,
+      hsl(345 86% 86% / 0.5),
       transparent 68%
     ),
     radial-gradient(
-      70% 60% at 88% 20%,
-      hsl(202 85% 88% / 0.32),
+      74% 62% at 86% 18%,
+      hsl(202 88% 85% / 0.52),
       transparent 68%
     ),
-    hsl(var(--glass-tint-hsl) / 0.82);
+    linear-gradient(
+      180deg,
+      hsl(206 72% 92% / 0.94) 0%,
+      hsl(338 58% 94% / 0.88) 54%,
+      hsl(220 38% 96% / 0.92) 100%
+    );
 }
 
 .dark .projects-stage-frame {
@@ -36,6 +41,45 @@
       transparent 68%
     ),
     hsl(var(--glass-tint-hsl) / 0.88);
+}
+
+/* FIXED: Scoped responsive grids declare max-width 992px before 768px because
+   tailwind.config.mjs orders md before tablet, causing tablet:* to override md:*. */
+.projects-grid-bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.projects-bento-hero {
+  grid-column: span 3 / span 3;
+}
+
+.projects-bento-standard {
+  grid-column: span 2 / span 2;
+}
+
+.projects-grid-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 992px) {
+  .projects-grid-bento,
+  .projects-grid-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .projects-bento-hero,
+  .projects-bento-standard {
+    grid-column: span 1 / span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-grid-bento,
+  .projects-grid-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Primary active chip/button matching liquid-glass contrast tokens (>= 4.5:1) */

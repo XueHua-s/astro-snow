@@ -209,13 +209,17 @@ describe('computeExhibitPlacements', () => {
       expect(normalized[i] - normalized[i - 1]).toBeCloseTo(expectedStep, 2);
     }
 
-    // Every outer exhibit stays on the outer crystal ring and off the +Z centerline
+    // Every outer exhibit stays on the outer crystal ring and off both +Z front
+    // and -Z rear centerlines so no monolith hides behind the center Hero.
     for (const item of outer) {
       const radius = Math.hypot(item.position[0], item.position[2]);
       expect(radius).toBeCloseTo(STAGE_RADII.outerOrbitRing, 2);
       const isFrontCenterline =
         Math.abs(item.position[0]) < 0.5 && item.position[2] > 0;
+      const isRearCenterline =
+        Math.abs(item.position[0]) < 1.0 && item.position[2] < 0;
       expect(isFrontCenterline).toBe(false);
+      expect(isRearCenterline).toBe(false);
     }
 
     // Unobstructed camera sightline guarantee: no other exhibit pedestal

@@ -17,7 +17,7 @@ export default function StageDock({
   return (
     <div
       data-pagefind-ignore
-      className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-16 md:px-3">
+      className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-16 md:justify-start md:pr-[4.5rem] md:pl-3">
       <nav
         aria-label="展台项目快速跳转"
         className="glass glass-panel pointer-events-auto max-w-full px-2 py-1.5">

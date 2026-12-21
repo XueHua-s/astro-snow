@@ -17,9 +17,9 @@ export interface ProjectsLiteGridProps {
 
 function getBentoSpanClass(project: ResolvedProject, index: number): string {
   if (project.tier === 'hero' && index < 2) {
-    return 'col-span-3 tablet:col-span-1';
+    return 'projects-bento-hero';
   }
-  return 'col-span-2 tablet:col-span-1';
+  return 'projects-bento-standard';
 }
 
 export default function ProjectsLiteGrid({
@@ -74,7 +74,7 @@ export default function ProjectsLiteGrid({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-6 gap-5 tablet:grid-cols-2 md:grid-cols-1">
+        <div className="projects-grid-bento gap-5">
           {projects.map((project, index) => (
             <ProjectBentoCard
               key={project.id}
@@ -103,7 +103,7 @@ export default function ProjectsLiteGrid({
             />
           </summary>
 
-          <div className="mt-4 grid grid-cols-3 gap-3 tablet:grid-cols-2 md:grid-cols-1">
+          <div className="projects-grid-three mt-4 gap-3">
             {experiments.map((item) => {
               const href = sanitizeHref(item.repoUrl);
               return (
