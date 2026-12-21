@@ -81,6 +81,8 @@ export function generateLinkPreviewHTML(ogData: OGData): string {
   const safeDomain = sanitizeText(domain);
   const safeLogo = logo ? sanitizeUrl(logo) : '';
   const safeImage = image ? sanitizeUrl(image) : '';
+  // FIXED: The visible origin used to be interpolated as raw HTML.
+  const safeOriginText = sanitizeText(originUrl);
 
   return `<div class="link-preview-block not-prose" data-state="success">
   <a href="${safeUrl}" target="_blank" class="glass glass-card glass-interactive group block overflow-hidden" aria-label="${safeTitle} - ${safeDomain}">
@@ -93,7 +95,7 @@ export function generateLinkPreviewHTML(ogData: OGData): string {
         <h3 class="text-foreground mb-2 line-clamp-2 font-semibold leading-tight">${safeTitle}</h3>
         ${safeDescription ? `<p class="text-muted-foreground mb-3 line-clamp-2 text-sm">${safeDescription}</p>` : ''}
         <div class="text-primary flex items-center gap-1 text-xs">
-          <span class="truncate">${originUrl}</span>
+          <span class="truncate">${safeOriginText}</span>
           <svg class="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" viewBox="0 0 12 12"><path fill="currentColor" d="M4 3.5a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-.25a.75.75 0 0 1 1.5 0V8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h.25a.75.75 0 0 1 0 1.5zm2.75 0a.75.75 0 0 1 0-1.5h2.5a.75.75 0 0 1 .75.75v2.5a.75.75 0 0 1-1.5 0v-.69L7.28 5.78a.75.75 0 0 1-1.06-1.06L7.44 3.5z"/></svg> 
         </div>
       </div>

@@ -41,10 +41,9 @@ export function getParentCategory(
   const queue: Array<{ node: Category; parent: Category | null }> =
     categories.map((node) => ({ node, parent: null }));
 
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (!current) continue;
-
+  // Walk by index: `shift()` re-indexes the array on every step (O(n²)).
+  for (let head = 0; head < queue.length; head++) {
+    const current = queue[head];
     if (current.node.name === category.name) return current.parent;
 
     for (const child of current.node.children ?? []) {

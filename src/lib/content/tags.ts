@@ -11,16 +11,21 @@ const tagAliases = new Map([
   ['Typescript', 'TypeScript'],
 ]);
 
+// Built once: canonical name -> every authored alias that routes to it.
+const aliasesByCanonical = new Map<string, string[]>();
+for (const [alias, canonical] of tagAliases) {
+  const aliases = aliasesByCanonical.get(canonical);
+  if (aliases) aliases.push(alias);
+  else aliasesByCanonical.set(canonical, [alias]);
+}
+
 export function getCanonicalTagName(tag: string): string {
   return tagAliases.get(tag) ?? tag;
 }
 
 export function getTagRouteNames(tag: string): string[] {
   const canonical = getCanonicalTagName(tag);
-  const aliases = [...tagAliases]
-    .filter(([, name]) => name === canonical)
-    .map(([alias]) => alias);
-  return [canonical, ...aliases];
+  return [canonical, ...(aliasesByCanonical.get(canonical) ?? [])];
 }
 
 /**

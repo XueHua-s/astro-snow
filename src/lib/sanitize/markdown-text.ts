@@ -1,3 +1,8 @@
+const MD_LINK_RE = /!?\[([^\]]*)\]\([^)]*\)/g;
+const INLINE_CODE_RE = /`[^`]*`/g;
+const EMPHASIS_RE = /[*_]{1,2}([^*_]+)[*_]{1,2}/g;
+const HTML_TAG_RE = /<[^>]*>/g;
+
 function processLine(line: string): string {
   let start = 0;
   const len = line.length;
@@ -44,16 +49,16 @@ function processLine(line: string): string {
 
   if (hasSpecialChars) {
     if (line.indexOf('[') >= 0) {
-      line = line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+      line = line.replace(MD_LINK_RE, '$1');
     }
     if (line.indexOf('`') >= 0) {
-      line = line.replace(/`[^`]*`/g, '');
+      line = line.replace(INLINE_CODE_RE, '');
     }
     if (line.indexOf('*') >= 0 || line.indexOf('_') >= 0) {
-      line = line.replace(/[*_]{1,2}([^*_]+)[*_]{1,2}/g, '$1');
+      line = line.replace(EMPHASIS_RE, '$1');
     }
     if (line.indexOf('<') >= 0) {
-      line = line.replace(/<[^>]*>/g, '');
+      line = line.replace(HTML_TAG_RE, '');
     }
   }
 

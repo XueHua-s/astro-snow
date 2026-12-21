@@ -21,12 +21,7 @@
  */
 
 import { useCallback } from 'react';
-import {
-  findHeadingById,
-  getParentIds,
-  getSiblingIds,
-  type Heading,
-} from './useHeadingTree';
+import { expandHeadingPath, type Heading } from './useHeadingTree';
 import { getArticleHeadings } from './useHeadingTree/dom-store';
 
 export interface UseHeadingClickHandlerOptions {
@@ -58,52 +53,9 @@ export function useHeadingClickHandler({
         history.pushState(null, '', `#${id}`);
       }
 
-      // 获取点击的标题节点
-      const clickedHeading = findHeadingById(headings, id);
-      if (!clickedHeading) return;
-
-      // 收集需要展开的父级 ID
-      const parentIds = getParentIds(clickedHeading);
-      // 如果点击的标题本身有子节点，也将其加入展开列表
-      if (clickedHeading.children.length > 0) {
-        parentIds.unshift(id);
-      }
-
-      if (parentIds.length === 0) return;
-
-      // Pre-compute the tree walks BEFORE the setState updater so the
-      // reconciliation phase stays synchronous and free of O(n) traversals.
-      const parentsByLevel: { [level: number]: string[] } = {};
-      const siblingsByParent: { parentId: string; siblingIds: string[] }[] = [];
-
-      parentIds.forEach((parentId) => {
-        const parentHeading = findHeadingById(headings, parentId);
-        if (!parentHeading) return;
-        if (!parentsByLevel[parentHeading.level]) {
-          parentsByLevel[parentHeading.level] = [];
-        }
-        parentsByLevel[parentHeading.level].push(parentId);
-        siblingsByParent.push({
-          parentId,
-          siblingIds: getSiblingIds(parentHeading, headings),
-        });
-      });
-
-      setExpandedIds((prev) => {
-        const newSet = new Set(prev);
-
-        // 对每个层级，关闭同级兄弟节点，展开当前路径上的节点
-        Object.values(parentsByLevel).forEach((parentsAtLevel) => {
-          parentsAtLevel.forEach((parentId) => {
-            const entry = siblingsByParent.find((s) => s.parentId === parentId);
-            if (!entry) return;
-            entry.siblingIds.forEach((siblingId) => newSet.delete(siblingId));
-            newSet.add(parentId);
-          });
-        });
-
-        return newSet;
-      });
+      // FIXED: Same accordion rule as useExpandedState; the pure helper returns
+      // `prev` untouched when nothing needs to expand, skipping a re-render.
+      setExpandedIds((prev) => expandHeadingPath(prev, headings, id));
     },
     [headings, setExpandedIds],
   );

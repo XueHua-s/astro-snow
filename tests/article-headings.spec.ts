@@ -214,6 +214,30 @@ describe('article heading observers', () => {
     ).toBeLessThan(headings.length);
   });
 
+  it('picks the topmost visible heading by document order, not stale entry tops', () => {
+    const first = heading('first', 'H2', 'First');
+    const second = heading('second', 'H2', 'Second');
+    const browser = mockBrowser([first, second]);
+    const active = getViewportHeadingStore(120, 'toc');
+    subscriptions.push(active.subscribe(vi.fn()));
+    const [observer] = browser.intersections;
+
+    // `first` was recorded deep in the band; `second` entered after a fast
+    // jump with a smaller snapshot top, although it sits below `first`.
+    first.bounds.top = 200;
+    observer.notify(first);
+    second.bounds.top = 130;
+    observer.notify(second);
+    expect(active.getSnapshot()?.id).toBe('first');
+
+    observer.notify(first, false);
+    expect(active.getSnapshot()?.id).toBe('second');
+
+    // Entries for elements that are not tracked headings are ignored.
+    observer.notify(heading('stray', 'H2', 'Stray'));
+    expect(active.getSnapshot()?.id).toBe('second');
+  });
+
   it('waits for a route event when the article is absent and cancels pending frames on unmount', () => {
     const browser = mockBrowser();
     const active = getViewportHeadingStore(120, 'toc');

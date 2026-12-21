@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { cn } from '@lib/utils';
-import { usePrefersReducedMotion } from '@hooks/index';
+import { usePrefersReducedMotion } from '@hooks/useMediaQuery';
 import { ErrorBoundary, InlineErrorFallback } from '@components/common';
 import { SOURCE_CONFIG } from './summary-panel/config';
 import { SummaryPanelContent } from './summary-panel/content';
@@ -31,12 +31,14 @@ export function SummaryPanel({
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const clearAnimation = useCallback(() => {
-    if (!animationRef.current) return;
+    if (animationRef.current === null) return;
     cancelAnimationFrame(animationRef.current);
     animationRef.current = null;
   }, []);
 
   const startTyping = useCallback(() => {
+    // FIXED: Re-entry must never leave two frame loops writing the same node.
+    clearAnimation();
     if (!textRef.current) return;
 
     if (prefersReducedMotion || hasAnimatedRef.current) {
@@ -49,15 +51,21 @@ export function SummaryPanel({
     setIsTyping(true);
     textRef.current.textContent = '';
     startTimeRef.current = performance.now();
+    let renderedLength = 0;
 
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTimeRef.current;
-      const charIndex = Math.floor(elapsed / typingSpeed);
+      const nextLength = Math.floor(elapsed / typingSpeed) + 1;
 
-      if (charIndex < summary.length && textRef.current) {
-        textRef.current.textContent = summary.slice(0, charIndex + 1);
+      if (nextLength <= summary.length && textRef.current) {
+        // FIXED: Frames outpace characters; only touch the DOM when text grows.
+        if (nextLength !== renderedLength) {
+          renderedLength = nextLength;
+          textRef.current.textContent = summary.slice(0, nextLength);
+        }
         animationRef.current = requestAnimationFrame(animate);
       } else {
+        animationRef.current = null;
         if (textRef.current) {
           textRef.current.textContent = summary;
         }
@@ -67,7 +75,7 @@ export function SummaryPanel({
     };
 
     animationRef.current = requestAnimationFrame(animate);
-  }, [summary, typingSpeed, prefersReducedMotion]);
+  }, [clearAnimation, summary, typingSpeed, prefersReducedMotion]);
 
   const handleToggle = useCallback(() => {
     if (isExpanded) {
@@ -89,6 +97,7 @@ export function SummaryPanel({
     <ErrorBoundary FallbackComponent={InlineErrorFallback}>
       <div className={cn('glass glass-flat overflow-hidden', className)}>
         <button
+          type="button"
           onClick={handleToggle}
           className={cn(
             'glass-tint flex w-full cursor-pointer items-center justify-between px-4 py-3 transition-colors duration-250',

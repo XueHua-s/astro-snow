@@ -33,7 +33,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import type { Heading } from './useHeadingTree';
-import { findHeadingById, getParentIds, getSiblingIds } from './useHeadingTree';
+import { expandHeadingPath } from './useHeadingTree';
 
 export interface UseExpandedStateOptions {
   /** Heading tree */
@@ -83,54 +83,13 @@ export function useExpandedState({
     return new Set();
   });
 
-  const expandedIds = useMemo(() => {
-    const newSet = new Set(manualExpandedIds);
-    if (!activeId || headings.length === 0) {
-      return newSet;
-    }
-
-    const activeHeading = findHeadingById(headings, activeId);
-    if (!activeHeading) {
-      return newSet;
-    }
-
-    const parentIds = getParentIds(activeHeading);
-    const allHeadingsToProcess = [...parentIds];
-    if (activeHeading.children.length > 0) {
-      allHeadingsToProcess.unshift(activeId);
-    }
-
-    if (allHeadingsToProcess.length === 0) {
-      return newSet;
-    }
-
-    const parentsByLevel: { [level: number]: string[] } = {};
-    allHeadingsToProcess.forEach((parentId) => {
-      const parentHeading = findHeadingById(headings, parentId);
-      if (parentHeading) {
-        if (!parentsByLevel[parentHeading.level]) {
-          parentsByLevel[parentHeading.level] = [];
-        }
-        parentsByLevel[parentHeading.level].push(parentId);
-      }
-    });
-
-    Object.keys(parentsByLevel).forEach((levelStr) => {
-      const level = parseInt(levelStr);
-      const parentsAtLevel = parentsByLevel[level];
-
-      parentsAtLevel.forEach((parentId) => {
-        const parentHeading = findHeadingById(headings, parentId);
-        if (parentHeading) {
-          const siblingIds = getSiblingIds(parentHeading, headings);
-          siblingIds.forEach((siblingId) => newSet.delete(siblingId));
-          newSet.add(parentId);
-        }
-      });
-    });
-
-    return newSet;
-  }, [activeId, headings, manualExpandedIds]);
+  // FIXED: The accordion rule lives in `expandHeadingPath`, shared with
+  // useHeadingClickHandler, instead of two diverging copies that re-walked
+  // the tree once per ancestor.
+  const expandedIds = useMemo(
+    () => expandHeadingPath(manualExpandedIds, headings, activeId),
+    [activeId, headings, manualExpandedIds],
+  );
 
   /**
    * Check if a heading is expanded

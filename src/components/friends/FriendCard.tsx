@@ -4,6 +4,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react';
@@ -12,7 +13,6 @@ import { DEFAULT_AVATAR, DEFAULT_COLOR } from './friend-card-defaults';
 
 interface FriendCardProps {
   friend: FriendLink;
-  index: number;
 }
 
 /** CSS 自定义属性类型扩展 */
@@ -20,8 +20,9 @@ interface CSSCustomProperties extends React.CSSProperties {
   '--card-color'?: string;
 }
 
-export default function FriendCard({ friend, index }: FriendCardProps) {
+export default function FriendCard({ friend }: FriendCardProps) {
   const cardRef = useRef<HTMLAnchorElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   // Motion values for magnetic hover
   const x = useMotionValue(0);
@@ -48,7 +49,8 @@ export default function FriendCard({ friend, index }: FriendCardProps) {
   )`;
 
   const handleMouseMove = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!cardRef.current) return;
+    // FIXED: The 15deg 3D tilt is vestibular motion; honour reduced motion.
+    if (!cardRef.current || shouldReduceMotion) return;
 
     const rect = cardRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -70,17 +72,13 @@ export default function FriendCard({ friend, index }: FriendCardProps) {
   const avatarImage = friend.image || DEFAULT_AVATAR;
 
   return (
-    <motion.a
+    <a
       href={friend.url}
       target="_blank"
+      rel="noopener noreferrer"
       ref={cardRef}
       className="friend-card ease-easeOut group relative block h-[200px] w-full cursor-pointer transition-transform duration-300 select-none"
       style={{ perspective: '1000px' }}
-      transition={{
-        duration: 0.5,
-        delay: index * 0.05,
-        ...microDampingPreset,
-      }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}>
       <motion.div
@@ -142,6 +140,6 @@ export default function FriendCard({ friend, index }: FriendCardProps) {
           style={{ background: cardColor }}
         />
       </motion.div>
-    </motion.a>
+    </a>
   );
 }

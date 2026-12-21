@@ -16,7 +16,7 @@ import {
 import { useControlledState } from '@hooks/useControlledState';
 import { useFloatingUI } from '@hooks/useFloatingUI';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, type ReactElement } from 'react';
+import { useCallback, type ReactElement } from 'react';
 import { animation } from '@constants/design-tokens';
 import { HeadingList } from '../TableOfContents/HeadingList';
 import type { Heading } from '@hooks/useHeadingTree';
@@ -75,20 +75,23 @@ export function MobileTOCDropdown({
     dismiss,
     role,
   ]);
-  const referenceRef = useRef<HTMLElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (referenceRef.current) {
-      refs.setReference(referenceRef.current);
-    }
-  }, [refs]);
-
-  useEffect(() => {
-    if (isOpen && floatingRef.current) {
-      refs.setFloating(floatingRef.current);
-    }
-  }, [isOpen, refs]);
+  // FIXED: FloatingPortal mounts its children one commit after `isOpen`, so the
+  // former effect never saw the panel node and left it unpositioned at the
+  // document top. Callback refs register both nodes whenever they mount.
+  const setReference = useCallback(
+    (node: HTMLSpanElement | null) => {
+      refs.setReference(node);
+      // The wrapper collapses around the absolutely positioned trigger; anchor
+      // the panel below the visible trigger instead of the wrapper's midline.
+      refs.setPositionReference(node?.firstElementChild ?? null);
+    },
+    [refs],
+  );
+  const setFloating = useCallback(
+    (node: HTMLDivElement | null) => refs.setFloating(node),
+    [refs],
+  );
 
   const handleHeadingClick = (id: string) => {
     onHeadingClick(id);
@@ -102,7 +105,7 @@ export function MobileTOCDropdown({
   return (
     <>
       <span
-        ref={referenceRef}
+        ref={setReference}
         className={cn(
           'inline-flex',
           typeof referenceClassName === 'string'
@@ -117,7 +120,7 @@ export function MobileTOCDropdown({
           <FloatingPortal>
             <FloatingFocusManager context={context} modal={false}>
               <motion.div
-                ref={floatingRef}
+                ref={setFloating}
                 style={{
                   ...floatingStyles,
                   left: '50%',

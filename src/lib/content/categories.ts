@@ -24,6 +24,13 @@ import {
 
 export { DEFAULT_CATEGORY_NAME, getCategoryNodeCount, getParentCategory };
 
+const EDGE_SLASHES_RE = /^\/+|\/+$/g;
+
+/** Split a category link into its non-empty path segments. */
+function toLinkSegments(link: string): string[] {
+  return link.replace(EDGE_SLASHES_RE, '').split('/').filter(Boolean);
+}
+
 export function getCategoryCountKey(categoryNames: string | string[]): string {
   return JSON.stringify(normalizeCategoryPathInput(categoryNames));
 }
@@ -91,12 +98,7 @@ export function getCategoryLinks(
 }
 
 export function getCategoryNameByLink(link: string): string {
-  if (!link) return '';
-
-  const cleanLink = link.replace(/^\/+|\/+$/g, '');
-  if (!cleanLink) return '';
-
-  const segments = cleanLink.split('/').filter(Boolean);
+  const segments = link ? toLinkSegments(link) : [];
   if (segments.length === 0) return '';
 
   const lastSegment = segments[segments.length - 1];
@@ -108,10 +110,9 @@ export function getCategoryByLink(
   link?: string,
 ): Category | null {
   if (!link || !categories?.length) return null;
-  const cleanLink = link.replace(/^\/+|\/+$/g, '');
-  if (!cleanLink) return null;
+  const segments = toLinkSegments(link);
+  if (segments.length === 0) return null;
 
-  const segments = cleanLink.split('/').filter(Boolean);
   let currentCategories = categories;
   let currentCategory: Category | null = null;
 

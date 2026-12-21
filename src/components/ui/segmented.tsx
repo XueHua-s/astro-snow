@@ -1,6 +1,11 @@
 import { cn } from '@lib/utils';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import React, { useCallback, useState } from 'react';
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  type Transition,
+} from 'motion/react';
+import React, { useId, useState } from 'react';
 
 export type OptionType<T extends string | number = string | number> = {
   label?: string;
@@ -20,6 +25,15 @@ type SegmentedProps<T extends string | number = string | number> = {
   value?: T; // 受控
 };
 
+const INSTANT: Transition = { duration: 0 };
+const SPRING: Transition = { type: 'spring', stiffness: 400, damping: 30 };
+const LABEL_TRANSITION: Transition = {
+  width: { duration: 0.2, ease: 'easeInOut' },
+  opacity: { duration: 0.15, ease: 'easeInOut' },
+};
+const LABEL_HIDDEN = { width: 0, opacity: 0 };
+const LABEL_SHOWN = { width: 'auto', opacity: 1 };
+
 export const Segmented = <T extends string | number = string | number>({
   options,
   defaultValue,
@@ -32,19 +46,22 @@ export const Segmented = <T extends string | number = string | number>({
   value,
 }: SegmentedProps<T>) => {
   const [uncontrolledValue, setUncontrolledValue] = useState<T>(
-    () => (value ?? defaultValue ?? options[0]?.value ?? '') as T,
+    // FIXED: `null` placeholders are allowed, so fall back to the first real option.
+    () => (value ?? defaultValue ?? options.find(Boolean)?.value ?? '') as T,
   );
   const shouldReduceMotion = useReducedMotion();
+  // FIXED: Two id-less instances shared one layoutId, so their indicators
+  // animated across the page. useId is stable between SSR and hydration.
+  const instanceId = useId();
+  const indicatorLayoutId = `segmented_selected_bg_${id ?? instanceId}`;
+  const transition = shouldReduceMotion ? INSTANT : SPRING;
 
-  const select = useCallback(
-    (nextValue: T) => {
-      if (value === undefined) {
-        setUncontrolledValue(nextValue);
-      }
-      onChange?.(nextValue);
-    },
-    [onChange, value],
-  );
+  const select = (nextValue: T) => {
+    if (value === undefined) {
+      setUncontrolledValue(nextValue);
+    }
+    onChange?.(nextValue);
+  };
   const currentValue = value ?? uncontrolledValue;
   return (
     <div
@@ -57,7 +74,7 @@ export const Segmented = <T extends string | number = string | number>({
       )}>
       {options.map((option) => {
         if (!option) return null;
-        const { label, value, icon } = option;
+        const { label, value, icon: Icon } = option;
         const selected = currentValue === value;
         return (
           <motion.button
@@ -72,59 +89,40 @@ export const Segmented = <T extends string | number = string | number>({
             onClick={() => select(value)}
             key={value}
             layout={!shouldReduceMotion}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 400, damping: 30 }
-            }>
+            transition={transition}>
             {/* 图标 */}
-            {icon && (
+            {Icon ? (
               <span className="flex-center shrink-0">
-                {React.createElement(icon, { className: 'w-4 h-4' })}
+                <Icon className="w-4 h-4" />
               </span>
-            )}
+            ) : null}
 
             {/* 文字标签 - 只在选中时显示 */}
             <AnimatePresence initial={false} mode="wait">
-              {selected && label && (
+              {selected && label ? (
                 <motion.span
-                  initial={
-                    shouldReduceMotion ? undefined : { width: 0, opacity: 0 }
-                  }
-                  animate={{ width: 'auto', opacity: 1 }}
-                  exit={
-                    shouldReduceMotion ? undefined : { width: 0, opacity: 0 }
-                  }
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : {
-                          width: { duration: 0.2, ease: 'easeInOut' },
-                          opacity: { duration: 0.15, ease: 'easeInOut' },
-                        }
-                  }
+                  initial={shouldReduceMotion ? undefined : LABEL_HIDDEN}
+                  animate={LABEL_SHOWN}
+                  exit={shouldReduceMotion ? undefined : LABEL_HIDDEN}
+                  transition={shouldReduceMotion ? INSTANT : LABEL_TRANSITION}
                   className="overflow-hidden whitespace-nowrap">
                   {label}
                 </motion.span>
-              )}
+              ) : null}
             </AnimatePresence>
 
             {/* 选中背景 */}
-            {selected && (
+            {selected ? (
               <motion.span
-                layoutId={`segmented_selected_bg_${id ?? 'default'}`}
+                layoutId={indicatorLayoutId}
                 className={cn(
                   'material-segment-indicator absolute inset-0 -z-10 rounded-full',
                   indicateClass,
                 )}
                 aria-hidden="true"
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : { type: 'spring', stiffness: 400, damping: 30 }
-                }
+                transition={transition}
               />
-            )}
+            ) : null}
           </motion.button>
         );
       })}

@@ -33,27 +33,39 @@ export function getPostStableKey(post: BlogPost): string {
 }
 
 /**
+ * 按日期排序（不修改入参）：无效日期排在有效日期之后，同日期或同为无效日期时按 key 升序保持严格全序。
+ */
+function sortPostsByDate(posts: BlogPost[], direction: 1 | -1): BlogPost[] {
+  // FIXED: Parse each date and key once instead of twice per comparison
+  // (O(n log n) Date allocations), and sink non-finite timestamps to the end
+  // in both directions so mixed valid/invalid dates preserve strict weak order.
+  const invalidTime = direction === 1 ? Infinity : -Infinity;
+  const keyed = posts.map((post) => {
+    const rawTime = new Date(post.data.date).getTime();
+    return {
+      post,
+      time: Number.isFinite(rawTime) ? rawTime : invalidTime,
+      key: getPostStableKey(post),
+    };
+  });
+  keyed.sort(
+    (a, b) => (a.time - b.time) * direction || a.key.localeCompare(b.key),
+  );
+  return keyed.map(({ post }) => post);
+}
+
+/**
  * 按日期降序，日期相同时按 key 保持稳定顺序。
  */
 export function sortPostsByDateDesc(posts: BlogPost[]): BlogPost[] {
-  return [...posts].sort((a, b) => {
-    const dateDiff =
-      new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-    if (dateDiff !== 0) return dateDiff;
-    return getPostStableKey(a).localeCompare(getPostStableKey(b));
-  });
+  return sortPostsByDate(posts, -1);
 }
 
 /**
  * 按日期升序，便于生成文章序号。
  */
 export function sortPostsByDateAsc(posts: BlogPost[]): BlogPost[] {
-  return [...posts].sort((a, b) => {
-    const dateDiff =
-      new Date(a.data.date).getTime() - new Date(b.data.date).getTime();
-    if (dateDiff !== 0) return dateDiff;
-    return getPostStableKey(a).localeCompare(getPostStableKey(b));
-  });
+  return sortPostsByDate(posts, 1);
 }
 
 /**

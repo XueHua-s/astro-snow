@@ -4,7 +4,7 @@
  */
 
 import { Tweet } from 'react-tweet';
-import { useIsDarkTheme } from '@hooks/index';
+import { useIsDarkTheme } from '@hooks/useIsDarkTheme';
 
 interface TweetEmbedProps {
   tweetId: string;

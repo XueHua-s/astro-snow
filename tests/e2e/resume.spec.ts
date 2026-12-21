@@ -1,7 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { resumeData } from '../../src/config/resume';
 import { findResumePrivacyViolations } from '../../src/lib/resume-privacy';
 import { setupRuntimeErrorCollector } from './helpers/runtime-errors';
+
+/**
+ * Root horizontal overflow in CSS px. FIXED: Chromium reserves the stable 8px
+ * scrollbar gutter even when headless `--hide-scrollbars` hides the bar, so the
+ * root lays out at viewport - 8 while clientWidth/innerWidth report the full
+ * viewport. Comparing against the root's own border box is gutter-agnostic.
+ */
+const measureRootOverflow = (page: Page) =>
+  page.evaluate(() => {
+    const root = document.documentElement;
+    return {
+      overflow: root.scrollWidth - root.offsetWidth,
+      rootWidth: root.offsetWidth,
+    };
+  });
 
 test('resume page exposes full-stack experience, sanitized contacts, and interactive controls', async ({
   context,
@@ -101,12 +116,7 @@ test('resume page exposes full-stack experience, sanitized contacts, and interac
     }),
   ).toBeVisible();
 
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  expect((await measureRootOverflow(page)).overflow).toBe(0);
 
   runtime.assertClean();
 });
@@ -148,20 +158,15 @@ test('resume print styles normalize dark mode and mobile jump pills stay wrapped
   const jumpLinks = jumpBar.locator('a');
   await expect(jumpLinks).toHaveCount(6);
 
-  const mobileLayout = await page.evaluate(() => {
+  const allWithinViewport = await page.evaluate(() => {
     const bar = document.querySelector('.resume-jump-bar');
-    const links = Array.from(bar?.querySelectorAll('a') ?? []);
-    return {
-      overflow:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-      allWithinViewport: links.every(
-        (link) => link.getBoundingClientRect().right <= window.innerWidth + 1,
-      ),
-    };
+    const rootRight = document.documentElement.getBoundingClientRect().right;
+    return Array.from(bar?.querySelectorAll('a') ?? []).every(
+      (link) => link.getBoundingClientRect().right <= rootRight + 1,
+    );
   });
-  expect(mobileLayout.overflow).toBe(0);
-  expect(mobileLayout.allWithinViewport).toBe(true);
+  expect((await measureRootOverflow(page)).overflow).toBe(0);
+  expect(allWithinViewport).toBe(true);
 
   await expect(page.locator('#experience')).toBeInViewport();
   await expect(page.locator('#floating-nav')).toBeHidden();
@@ -288,8 +293,8 @@ test('company, section and project icons render on mobile and in print without e
       ),
     );
     expect(roleLines).toBe(2);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(width);
+    const { overflow, rootWidth } = await measureRootOverflow(page);
+    expect(overflow).toBe(0);
+    expect(rootWidth).toBeLessThanOrEqual(width);
   }
 });

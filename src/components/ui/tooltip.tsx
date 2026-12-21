@@ -1,4 +1,4 @@
-import React, { cloneElement, useEffect, useRef, type JSX } from 'react';
+import React, { cloneElement, useCallback, useRef, type JSX } from 'react';
 import {
   FloatingPortal,
   useDismiss,
@@ -59,27 +59,25 @@ function Tooltip({
     useDismiss(context),
     useRole(context, { role: 'tooltip' }),
   ]);
-  const referenceRef = useRef<HTMLElement | null>(null);
-  const floatingRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (referenceRef.current) {
-      refs.setReference(referenceRef.current);
-    }
-  }, [refs]);
-
-  useEffect(() => {
-    if (open && floatingRef.current) {
-      refs.setFloating(floatingRef.current);
-    }
-  }, [open, refs]);
 
   const referenceProps = getReferenceProps();
   const floatingProps = getFloatingProps();
 
+  // FIXED: Callback refs track the live nodes; the old mount-only effects kept
+  // a stale reference when the child element was swapped. Wrapped because the
+  // react-hooks/refs rule rejects `refs.*` read directly during render.
+  const setReference = useCallback(
+    (node: HTMLElement | null) => refs.setReference(node),
+    [refs],
+  );
+  const setFloating = useCallback(
+    (node: HTMLDivElement | null) => refs.setFloating(node),
+    [refs],
+  );
+
   return (
     <>
-      {cloneElement(children, { ...referenceProps, ref: referenceRef })}
+      {cloneElement(children, { ...referenceProps, ref: setReference })}
       <FloatingPortal id="floating-tooltip">
         {open && (
           <div
@@ -87,7 +85,7 @@ function Tooltip({
               'glass glass-control text-card-foreground z-10 px-3 py-1 text-xs/3.5',
               className,
             )}
-            ref={floatingRef}
+            ref={setFloating}
             style={{
               position: strategy,
               zIndex: zIndex.tooltip,

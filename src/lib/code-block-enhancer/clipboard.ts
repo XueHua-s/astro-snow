@@ -1,3 +1,6 @@
+const COPY_FEEDBACK_MS = 2000;
+let checkmarkId = 0;
+
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -23,7 +26,9 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export function createCopyCheckmarkSvg(prefix: string): string {
-  const id = `${prefix}-${Date.now()}`;
+  // FIXED: `Date.now()` gave every block enhanced in the same millisecond the
+  // same `<mask id>`, so the document carried duplicate IDs.
+  const id = `${prefix}-${++checkmarkId}`;
   return `
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
       <mask id="${id}">
@@ -41,4 +46,57 @@ export function createCopyCheckmarkSvg(prefix: string): string {
       </mask>
       <rect width="24" height="24" fill="currentColor" mask="url(#${id})"/>
     </svg>`;
+}
+
+export interface CopyButtonOptions {
+  /** Prefix for the animated checkmark's mask id. */
+  checkmarkPrefix: string;
+  /** Called after a successful copy, before the feedback timer starts. */
+  onCopied?: (text: string) => void;
+  /** Removes the listener, cancels pending feedback and restores the icon. */
+  signal?: AbortSignal;
+}
+
+/**
+ * Make an inline toolbar button copy `text` and briefly show an animated
+ * checkmark. Shared by code blocks and Mermaid diagrams so both get the same
+ * re-click and teardown semantics.
+ */
+export function bindCopyButton(
+  button: Element,
+  text: string,
+  { checkmarkPrefix, onCopied, signal }: CopyButtonOptions,
+): void {
+  if (signal?.aborted) return;
+  const originalIcon = button.innerHTML;
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const reset = () => {
+    resetTimer = undefined;
+    button.classList.remove('copied');
+    button.innerHTML = originalIcon;
+  };
+
+  const copy = async () => {
+    const success = await copyToClipboard(text);
+    if (!success || signal?.aborted) return;
+    button.classList.add('copied');
+    button.innerHTML = createCopyCheckmarkSvg(checkmarkPrefix);
+    onCopied?.(text);
+    // FIXED: A second click restarts the window instead of letting the first
+    // click's timer restore the icon early.
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(reset, COPY_FEEDBACK_MS);
+  };
+
+  button.addEventListener('click', () => void copy(), { signal });
+  signal?.addEventListener(
+    'abort',
+    () => {
+      if (resetTimer === undefined) return;
+      clearTimeout(resetTimer);
+      reset();
+    },
+    { once: true },
+  );
 }

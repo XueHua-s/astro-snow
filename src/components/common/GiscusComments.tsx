@@ -1,5 +1,7 @@
 import Giscus from '@giscus/react';
-import { useIsDarkTheme } from '@hooks/index';
+// FIXED: Import the hook directly; the `@hooks/index` barrel drags every hook
+// module (and @floating-ui/react) into this island's module graph.
+import { useIsDarkTheme } from '@hooks/useIsDarkTheme';
 
 export default function GiscusComments() {
   const isDarkTheme = useIsDarkTheme();

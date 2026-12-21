@@ -1,9 +1,13 @@
 import { useCallback, useRef } from 'react';
 import { useIsDarkTheme } from '@hooks/useIsDarkTheme';
+import { runThemeTransition } from './theme-transition';
 
-function setTheme(isDark: boolean) {
+function flipTheme() {
+  // Resolve the direction when the update actually runs: a second click made
+  // before the first view transition applied its update must flip back.
+  const isDark = document.documentElement.classList.contains('dark');
   document.dispatchEvent(
-    new CustomEvent('site:theme-change', { detail: isDark ? 'dark' : 'light' }),
+    new CustomEvent('site:theme-change', { detail: isDark ? 'light' : 'dark' }),
   );
 }
 
@@ -12,67 +16,11 @@ export default function ThemeToggle() {
   const isDarkMode = useIsDarkTheme();
 
   const toggleTheme = useCallback(() => {
-    const rootElement = document.documentElement;
-    const willBeDark = !rootElement.classList.contains('dark');
-    const toggleElement = buttonRef.current;
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-
-    if (toggleElement) {
-      const rect = toggleElement.getBoundingClientRect();
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
-    }
-
-    rootElement.classList.add('theme-transition');
-
-    const startViewTransition = (
-      document as Document & {
-        startViewTransition?: (callback: () => void) => {
-          ready: Promise<void>;
-          finished: Promise<void>;
-        };
-      }
-    ).startViewTransition;
-
-    if (!startViewTransition) {
-      setTheme(willBeDark);
-      setTimeout(() => {
-        rootElement.classList.remove('theme-transition');
-      }, 100);
-      return;
-    }
-
-    let transition:
-      | { ready: Promise<void>; finished: Promise<void> }
-      | undefined;
-    try {
-      transition = startViewTransition.call(document, () => {
-        setTheme(willBeDark);
-      });
-    } catch (error) {
-      console.error('Theme transition error:', error);
-      setTheme(willBeDark);
-      rootElement.classList.remove('theme-transition');
-      return;
-    }
-
-    transition.ready
-      .then(() => {
-        rootElement.style.setProperty('--x', `${x}px`);
-        rootElement.style.setProperty('--y', `${y}px`);
-      })
-      .catch((error) => {
-        console.error('Theme transition setup error:', error);
-      });
-
-    transition.finished
-      .then(() => {
-        rootElement.classList.remove('theme-transition');
-      })
-      .catch(() => {
-        rootElement.classList.remove('theme-transition');
-      });
+    const rect = buttonRef.current?.getBoundingClientRect();
+    const origin = rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    runThemeTransition(flipTheme, origin);
   }, []);
 
   return (

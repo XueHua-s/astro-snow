@@ -82,19 +82,17 @@ function Popover({
   const referenceProps = getReferenceProps();
   const floatingProps = getFloatingProps();
 
+  // Kept as wrappers: passing `refs.*` straight into JSX trips the
+  // react-hooks/refs compiler rule (it reads `refs` as a ref object).
   const setReference = useCallback(
-    (node: HTMLElement | null) => {
-      refs.setReference(node);
-    },
+    (node: HTMLElement | null) => refs.setReference(node),
+    [refs],
+  );
+  const setFloating = useCallback(
+    (node: HTMLDivElement | null) => refs.setFloating(node),
     [refs],
   );
 
-  const setFloating = useCallback(
-    (node: HTMLDivElement | null) => {
-      refs.setFloating(node);
-    },
-    [refs],
-  );
   return (
     <>
       {cloneElement(children, { ...referenceProps, ref: setReference })}
@@ -115,7 +113,7 @@ function Popover({
                     ? { duration: 0 }
                     : animation.spring.popoverContent
                 }
-                style={{ ...floatingStyles }}
+                style={floatingStyles}
                 {...motionProps}
                 ref={setFloating}
                 {...floatingProps}>

@@ -1,4 +1,5 @@
 import { friendsIntro } from '@config/friends-config';
+import { cn } from '@lib/utils';
 import { useState } from 'react';
 import { useClipboard } from 'foxact/use-clipboard';
 import SakuraSVG from '../svg/SakuraSvg';
@@ -40,20 +41,35 @@ function Field({
   );
 }
 
-export default function FriendRequestForm() {
-  const [formData, setFormData] = useState<FormData>({
-    site: '',
-    owner: '',
-    url: '',
-    desc: '',
-    image: '',
-    color: '#ffc0cb',
-  });
+const INITIAL_FORM: FormData = {
+  site: '',
+  owner: '',
+  url: '',
+  desc: '',
+  image: '',
+  color: '#ffc0cb',
+};
 
-  const { copied, copy } = useClipboard({ timeout: 2000 });
+export default function FriendRequestForm() {
+  const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
+
+  // FIXED: Copy failures used to be swallowed; fall back to a manual prompt
+  // and surface the failure on the button instead.
+  const { copied, error, copy, reset } = useClipboard({
+    timeout: 2000,
+    usePromptAsFallback: true,
+    onCopyError: (copyError) =>
+      console.error('[FriendRequestForm] Copy failed:', copyError),
+  });
   const yaml = generateFriendYaml(formData);
+  const copyLabel = copied
+    ? '已复制!'
+    : error
+      ? '复制失败，请手动复制'
+      : '复制配置';
 
   const handleCopy = () => {
+    reset(); // Drop a stale failure from a previous attempt.
     void copy(yaml);
   };
 
@@ -122,7 +138,7 @@ export default function FriendRequestForm() {
                   value={formData.desc}
                   onChange={handleChange}
                   rows={2}
-                  className={`${INPUT_CLASS} resize-none`}
+                  className={cn(INPUT_CLASS, 'resize-none')}
                   placeholder="一句话描述..."
                 />
               </div>
@@ -155,15 +171,11 @@ export default function FriendRequestForm() {
                     <input
                       type="text"
                       id="friend-color-text"
+                      name="color"
                       value={formData.color}
                       aria-label="主题色值"
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          color: e.target.value,
-                        }))
-                      }
-                      className={`${INPUT_CLASS} flex-1`}
+                      onChange={handleChange}
+                      className={cn(INPUT_CLASS, 'flex-1')}
                     />
                   </div>
                 </div>
@@ -177,10 +189,11 @@ export default function FriendRequestForm() {
                 配置预览
               </h3>
               <button
+                type="button"
                 onClick={handleCopy}
                 className="group relative px-3 py-2 text-base font-bold transition-transform hover:-translate-y-1 dark:text-white">
                 <div className="border-foreground absolute inset-0 rotate-[1deg] rounded-lg border-2 border-dashed transition-all group-hover:rotate-0 dark:border-white" />
-                {copied ? '已复制!' : '复制配置'}
+                {copyLabel}
               </button>
             </div>
 

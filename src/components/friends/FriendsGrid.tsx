@@ -10,13 +10,13 @@ export default function FriendsGrid() {
       <div className="w-full">
         {/* Grid Container */}
         <div className="grid grid-cols-3 gap-6 md:grid-cols-2 md:gap-4">
-          {friendsData.map((friend, index) => (
-            <FriendCard key={friend.url} friend={friend} index={index} />
+          {friendsData.map((friend) => (
+            <FriendCard key={friend.url} friend={friend} />
           ))}
         </div>
 
         {/* Empty State */}
-        {friendsData.length === 0 && (
+        {friendsData.length === 0 ? (
           <motion.div
             className="flex min-h-[300px] flex-col items-center justify-center text-center"
             initial={{ opacity: 0, y: 20 }}
@@ -29,7 +29,7 @@ export default function FriendsGrid() {
               Be the first to connect!
             </p>
           </motion.div>
-        )}
+        ) : null}
       </div>
     </ErrorBoundary>
   );

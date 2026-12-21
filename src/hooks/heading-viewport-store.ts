@@ -51,10 +51,14 @@ function createViewportStore(offsetTop: number, mode: HeadingMode) {
     );
     if (!headings.length) return;
 
-    const headingByElement = new Map(
-      headings.map((heading) => [heading.element, heading]),
+    const indexByElement = new Map(
+      headings.map(({ element }, index) => [element, index]),
     );
-    const visible = new Map<ArticleHeading, number>();
+    // FIXED: Track visible headings by document order. An entry's
+    // boundingClientRect is a snapshot from the scroll position at which it
+    // fired, so comparing tops recorded at different times picks an arbitrary
+    // heading instead of the topmost one in the observer band.
+    const visible = new Set<number>();
 
     const scheduleGapCheck = () => {
       if (visible.size > 0 || frame !== null) return;
@@ -80,22 +84,15 @@ function createViewportStore(offsetTop: number, mode: HeadingMode) {
           // FIXED: Ignore callbacks already queued for a previous article.
           if (observer !== nextObserver) return;
           for (const entry of entries) {
-            const heading = headingByElement.get(entry.target as HTMLElement);
-            if (!heading) continue;
-            if (entry.isIntersecting)
-              visible.set(heading, entry.boundingClientRect.top);
-            else visible.delete(heading);
+            const index = indexByElement.get(entry.target as HTMLElement);
+            if (index === undefined) continue;
+            if (entry.isIntersecting) visible.add(index);
+            else visible.delete(index);
           }
 
-          let nearest: ArticleHeading | null = null;
-          let top = Infinity;
-          for (const [heading, position] of visible) {
-            if (position < top) {
-              nearest = heading;
-              top = position;
-            }
-          }
-          if (nearest) publish(nearest);
+          let topmost = Infinity;
+          for (const index of visible) topmost = Math.min(topmost, index);
+          if (topmost < headings.length) publish(headings[topmost]);
           else scheduleGapCheck();
         },
         { rootMargin: `-${offsetTop}px 0px -70% 0px`, threshold: 0 },

@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useEventListener, useLatest } from '@reactuses/core';
+import { useEventListener } from '@reactuses/core';
 import { closeSearch, openSearch, searchOpen } from '@store/ui';
 import { lockBodyScroll } from '@lib/body-scroll-lock';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,17 +21,9 @@ export default function SearchDialogPanel() {
   const focusPendingRef = useRef(false);
   const scrollReleaseRef = useRef<(() => void) | null>(null);
   const documentTarget = useCallback(() => document, []);
-  const {
-    selectedIndex,
-    setSelectedIndex,
-    clearSelection,
-    clearSelectionDom,
-    selectResult,
-    navigateToSelected,
-  } = useSearchSelection();
-
-  const clearSelectionRef = useLatest(clearSelection);
-  const clearSelectionDomRef = useLatest(clearSelectionDom);
+  // FIXED: Selection is a stable controller, not state; arrow keys no longer
+  // re-render the dialog and its result list.
+  const selection = useSearchSelection();
 
   const focusSearchInput = useCallback(() => {
     if (!searchOpen.get() || !focusPendingRef.current) return;
@@ -55,14 +47,14 @@ export default function SearchDialogPanel() {
     if (!container) return;
 
     const observer = new MutationObserver(() => {
-      clearSelectionRef.current();
+      selection.clear();
       // FIXED: Lazy Pagefind initialization may finish after the focus delay.
       focusSearchInput();
     });
 
     observer.observe(container, { childList: true, subtree: true });
     observerRef.current = observer;
-  }, [clearSelectionRef, focusSearchInput]);
+  }, [selection, focusSearchInput]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -77,20 +69,16 @@ export default function SearchDialogPanel() {
         closeSearch();
         return;
       }
-      if (event.key === 'ArrowDown') {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        return selectResult(selectedIndex + 1);
+        selection.move(event.key === 'ArrowDown' ? 1 : -1);
+        return;
       }
-      if (event.key === 'ArrowUp') {
+      if (event.key === 'Enter' && selection.activate()) {
         event.preventDefault();
-        return selectResult(selectedIndex - 1);
-      }
-      if (event.key === 'Enter' && selectedIndex >= 0) {
-        event.preventDefault();
-        navigateToSelected();
       }
     },
-    [navigateToSelected, selectResult, selectedIndex],
+    [selection],
   );
 
   const handleDialogClose = useCallback(() => {
@@ -177,7 +165,7 @@ export default function SearchDialogPanel() {
     }
 
     focusPendingRef.current = false;
-    clearSelectionDomRef.current();
+    selection.clear();
     observerRef.current?.disconnect();
     observerRef.current = null;
     if (!scrollReleaseRef.current) return cancelPending;
@@ -186,7 +174,6 @@ export default function SearchDialogPanel() {
       frameRef.current = null;
       setActive(false);
     });
-    setSelectedIndex(-1);
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
       if (searchOpen.get()) return;
@@ -205,11 +192,10 @@ export default function SearchDialogPanel() {
     }, CLOSE_ANIMATION_MS);
     return cancelPending;
   }, [
-    clearSelectionDomRef,
     focusSearchInput,
     isOpen,
     releaseScrollLock,
-    setSelectedIndex,
+    selection,
     setupResultsObserver,
   ]);
 

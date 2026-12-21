@@ -1,8 +1,14 @@
 import { ErrorBoundary, ErrorFallback } from '@components/common';
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import type { FallbackProps } from 'react-error-boundary';
 
 const TWEET_SELECTOR = '[data-tweet-embed][data-tweet-id]:not([data-hydrated])';
+
+// Hoisted: one fallback renderer shared by every tweet root.
+const renderTweetFallback = (props: FallbackProps) => (
+  <ErrorFallback {...props} title="TweetEmbed Error" />
+);
 
 /** Hydrate the tweet placeholders in this Markdown island only when needed. */
 export function EmbedHydrator() {
@@ -33,10 +39,7 @@ export function EmbedHydrator() {
           roots.set(element, root);
           element.dataset.hydrated = 'true';
           root.render(
-            <ErrorBoundary
-              fallbackRender={(props) => (
-                <ErrorFallback {...props} title="TweetEmbed Error" />
-              )}>
+            <ErrorBoundary fallbackRender={renderTweetFallback}>
               <TweetEmbed tweetId={tweetId} />
             </ErrorBoundary>,
           );

@@ -20,7 +20,12 @@
 
 import { useSyncExternalStore } from 'react';
 
-function getSnapshot(): boolean {
+const listeners = new Set<() => void>();
+let observer: MutationObserver | null = null;
+let lastIsDark = false;
+
+/** Reads the live theme class; safe to call without any subscription. */
+export function getIsDarkTheme(): boolean {
   return document.documentElement.classList.contains('dark');
 }
 
@@ -28,25 +33,38 @@ function getServerSnapshot(): boolean {
   return false;
 }
 
-function subscribe(callback: () => void): () => void {
-  const observer = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      if (
-        mutation.type === 'attributes' &&
-        mutation.attributeName === 'class'
-      ) {
-        callback();
-        break;
-      }
-    }
-  });
+function handleClassMutation() {
+  // `<html>` also toggles unrelated classes (theme-transition, scroll locks);
+  // only wake subscribers when the dark flag itself flips.
+  const isDark = getIsDarkTheme();
+  if (isDark === lastIsDark) return;
+  lastIsDark = isDark;
+  listeners.forEach((listener) => listener());
+}
 
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class'],
-  });
+/**
+ * Subscribes to dark-mode changes. All subscribers share one
+ * MutationObserver, which is disconnected when the last one leaves.
+ */
+export function subscribeToDarkTheme(listener: () => void): () => void {
+  // FIXED: Share one observer across every consumer (theme toggle, comments,
+  // each embedded tweet) instead of creating an observer per component.
+  const subscription = () => listener();
+  listeners.add(subscription);
+  if (!observer) {
+    lastIsDark = getIsDarkTheme();
+    observer = new MutationObserver(handleClassMutation);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  }
 
-  return () => observer.disconnect();
+  return () => {
+    if (!listeners.delete(subscription) || listeners.size > 0) return;
+    observer?.disconnect();
+    observer = null;
+  };
 }
 
 /**
@@ -55,5 +73,9 @@ function subscribe(callback: () => void): () => void {
  * @returns Whether the page is currently in dark mode
  */
 export function useIsDarkTheme(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(
+    subscribeToDarkTheme,
+    getIsDarkTheme,
+    getServerSnapshot,
+  );
 }
