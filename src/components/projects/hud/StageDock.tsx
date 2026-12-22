@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { cn } from '@/lib/utils';
 import type { StageExhibitItem } from '@/types/projects';
 import { ProjectTinyIcon } from './ProjectMedia';
 import { useScrollFade } from './useScrollFade';
@@ -95,7 +96,10 @@ export default function StageDock({
         <span>{exhibit.pinLabel}</span>
         {isUpstream && (
           <i
-            className="fa-solid fa-code-pull-request text-[9px] text-blue opacity-85"
+            className={cn(
+              'fa-solid fa-code-pull-request text-[9px] opacity-85',
+              isSelected ? 'text-current' : 'text-blue',
+            )}
             aria-hidden="true"
           />
         )}

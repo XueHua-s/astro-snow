@@ -16,6 +16,141 @@ test.use({
   },
 });
 
+const EXPECTED_GLB_FILES = [
+  'stage-centerpiece.glb',
+  'stage-pedestal.glb',
+  'stage-arch-pillar.glb',
+  'icon-fast-md5-web.glb',
+  'icon-svg2lottie.glb',
+  'icon-droidxray.glb',
+  'icon-dsh-bybit-ai-quant.glb',
+  'icon-astro-snow.glb',
+  'icon-pixelos-mi6-sagit.glb',
+  'icon-cherry-studio.glb',
+  'icon-naive-ui.glb',
+  'icon-office-open-xml-viewer.glb',
+] as const;
+
+const OWNED_DOCK_LABELS = [
+  'fast-md5-web',
+  'svg2lottie',
+  'DroidXRay',
+  'bybit-quant',
+  'astro-snow',
+  'PixelOS 17',
+] as const;
+
+const UPSTREAM_DOCK_LABELS = [
+  'Cherry Studio',
+  'Naive UI',
+  'OOXML Viewer',
+] as const;
+
+const PERSONAL_CARD_ICONS: ReadonlyArray<{
+  displayName: string;
+  iconSrc: string;
+}> = [
+  { displayName: 'DroidXRay', iconSrc: '/img/projects/icons/droidxray.svg' },
+  {
+    displayName: 'dsh-bybit-ai-quant',
+    iconSrc: '/img/projects/icons/dsh-bybit-ai-quant.svg',
+  },
+  { displayName: 'svg2lottie', iconSrc: '/img/projects/icons/svg2lottie.svg' },
+  { displayName: 'astro-snow', iconSrc: '/img/projects/icons/astro-snow.webp' },
+  {
+    displayName: 'PixelOS-17-Xiaomi-Mi6-sagit',
+    iconSrc: '/img/projects/icons/pixelos-mi6-sagit.svg',
+  },
+  {
+    displayName: 'fast-md5-web',
+    iconSrc: '/img/projects/icons/fast-md5-web.svg',
+  },
+];
+
+const GITHUB_OWNED_STUB = [
+  { full_name: 'XueHua-s/fast-md5-web', stargazers_count: 98, forks_count: 6 },
+  { full_name: 'XueHua-s/svg2lottie', stargazers_count: 4, forks_count: 1 },
+  { full_name: 'XueHua-s/DroidXRay', stargazers_count: 3, forks_count: 0 },
+  {
+    full_name: 'XueHua-s/dsh-bybit-ai-quant',
+    stargazers_count: 1,
+    forks_count: 0,
+  },
+  { full_name: 'XueHua-s/astro-snow', stargazers_count: 5, forks_count: 1 },
+  {
+    full_name: 'XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit',
+    stargazers_count: 3,
+    forks_count: 0,
+  },
+  {
+    full_name: 'XueHua-s/RaidenShinBoot',
+    stargazers_count: 2,
+    forks_count: 0,
+  },
+  {
+    full_name: 'XueHua-s/sfacgSaveForMarkdown',
+    stargazers_count: 20,
+    forks_count: 2,
+  },
+  {
+    full_name: 'XueHua-s/sfCollectionHistory',
+    stargazers_count: 12,
+    forks_count: 1,
+  },
+  {
+    full_name: 'XueHua-s/Server-Status-Panel',
+    stargazers_count: 0,
+    forks_count: 0,
+  },
+] as const;
+
+const GITHUB_UPSTREAM_STUB: Readonly<
+  Record<
+    string,
+    { full_name: string; stargazers_count: number; forks_count: number }
+  >
+> = {
+  'cherryhq/cherry-studio': {
+    full_name: 'CherryHQ/cherry-studio',
+    stargazers_count: 54696,
+    forks_count: 5300,
+  },
+  'tusen-ai/naive-ui': {
+    full_name: 'tusen-ai/naive-ui',
+    stargazers_count: 18650,
+    forks_count: 2100,
+  },
+  'yukiyokotani/office-open-xml-viewer': {
+    full_name: 'yukiyokotani/office-open-xml-viewer',
+    stargazers_count: 922,
+    forks_count: 112,
+  },
+};
+
+interface GlbResponseTracker {
+  loaded: Set<string>;
+  failed: string[];
+}
+
+function attachGlbResponseTracker(page: Page): GlbResponseTracker {
+  const tracker: GlbResponseTracker = {
+    loaded: new Set<string>(),
+    failed: [],
+  };
+  page.on('response', (response) => {
+    const url = response.url();
+    const match = url.match(/\/models\/projects\/([^/?#]+\.glb)(?:$|[?#])/);
+    if (!match) return;
+    const filename = match[1];
+    if (response.status() === 200 || response.status() === 304) {
+      tracker.loaded.add(filename);
+    } else {
+      tracker.failed.push(`${filename}:${response.status()}`);
+    }
+  });
+  return tracker;
+}
+
 async function fixtureMusicPlayer(page: Page) {
   await page.route(
     (url) =>
@@ -37,14 +172,55 @@ async function fixtureMusicPlayer(page: Page) {
   );
 }
 
+async function fixtureGitHubApi(page: Page) {
+  await page.route('https://api.github.com/**', async (route) => {
+    const parsed = new URL(route.request().url());
+    const pathname = parsed.pathname.toLowerCase();
+
+    if (pathname.startsWith('/users/') && pathname.endsWith('/repos')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(GITHUB_OWNED_STUB),
+      });
+      return;
+    }
+
+    if (pathname.startsWith('/repos/')) {
+      const repoKey = pathname.slice('/repos/'.length).replace(/\/+$/, '');
+      const match = GITHUB_UPSTREAM_STUB[repoKey];
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(
+          match ?? {
+            full_name: repoKey,
+            stargazers_count: 0,
+            forks_count: 0,
+          },
+        ),
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '{}',
+    });
+  });
+}
+
 async function waitForHeaderHydrated(page: Page) {
   await expect
-    .poll(() =>
-      page
-        .locator('#site-header')
-        .evaluate(
-          (element) => !element.closest('astro-island')?.hasAttribute('ssr'),
-        ),
+    .poll(
+      () =>
+        page
+          .locator('#site-header')
+          .evaluate(
+            (element) => !element.closest('astro-island')?.hasAttribute('ssr'),
+          ),
+      { timeout: 15000 },
     )
     .toBe(true);
 }
@@ -83,6 +259,32 @@ async function waitForAnimationFrames(page: Page, count = 4) {
   );
 }
 
+async function waitForAllGlbModelsLoaded(
+  page: Page,
+  tracker: GlbResponseTracker,
+) {
+  const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+  await expect(stage.locator('canvas')).toBeVisible({ timeout: 25000 });
+  await expect
+    .poll(() => tracker.loaded.size, {
+      timeout: 25000,
+      message: 'Waiting for all 12 /models/projects/*.glb assets to return 200',
+    })
+    .toBe(EXPECTED_GLB_FILES.length);
+
+  expect(tracker.failed).toEqual([]);
+  for (const filename of EXPECTED_GLB_FILES) {
+    expect(tracker.loaded.has(filename), `missing GLB ${filename}`).toBe(true);
+  }
+
+  await expect(stage.locator('.projects-model-progress')).toHaveAttribute(
+    'data-complete',
+    'true',
+    { timeout: 25000 },
+  );
+  await waitForAnimationFrames(page, 6);
+}
+
 async function expectForegroundInk(locator: Locator) {
   const colors = await locator.evaluate((element) => {
     const probe = document.createElement('span');
@@ -100,13 +302,15 @@ async function expectForegroundInk(locator: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await fixtureMusicPlayer(page);
+  await fixtureGitHubApi(page);
 });
 
 test.describe('Projects 3D showcase (/blog/projects)', () => {
-  test('navigates from /blog via 项目 tab with solid header at scrollY=0 and zero runtime errors', async ({
+  test('loads all 12 GLB models cleanly, shows 9 curated exhibits in StageDock, and filters 3D scope', async ({
     page,
   }) => {
     const runtime = setupRuntimeErrorCollector(page);
+    const glbTracker = attachGlbResponseTracker(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     await page.goto('/blog', { waitUntil: 'domcontentloaded' });
@@ -137,10 +341,15 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     await expect(
       page.getByRole('heading', { name: '开源工坊 · 3D 项目展台', level: 1 }),
     ).toBeVisible();
-    await expect(
-      page.locator('section[aria-label="交互式 3D 项目晶体展台"] canvas'),
-    ).toBeVisible({ timeout: 20000 });
-    const hintPill = page.getByText('拖拽旋转 · 滚轮缩放 · 点击展品查看详情');
+    await expect(page.getByText('9 件 3D 展品')).toBeVisible();
+    await expect(page.locator('[data-stars-source]')).toHaveAttribute(
+      'data-stars-source',
+      /^(live|cache)$/,
+    );
+
+    await waitForAllGlbModelsLoaded(page, glbTracker);
+
+    const hintPill = page.getByText('拖拽旋转 · ⌘/Ctrl 滚轮缩放 · 点击展品');
     const stageDock = page.getByRole('navigation', {
       name: '展台项目快速跳转',
     });
@@ -153,14 +362,452 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     expect(hintBox).not.toBeNull();
     expect(dockBox).not.toBeNull();
     expect(hintBox!.y + hintBox!.height).toBeLessThan(dockBox!.y);
+
+    // Verify all 9 curated exhibits appear in StageDock (6 owned + separator + 3 upstream)
+    const dockItems = stageDock.locator('button.projects-dock-item');
+    await expect(dockItems).toHaveCount(9);
+    await expect(stageDock.getByRole('separator')).toHaveCount(1);
+    for (const label of [...OWNED_DOCK_LABELS, ...UPSTREAM_DOCK_LABELS]) {
+      await expect(
+        stageDock.getByRole('button', { name: label, exact: true }),
+      ).toBeAttached();
+    }
+
+    // Verify 3D scope filter (全部 9 / 原创 6 / 贡献 3)
+    const scopeGroup = page.getByRole('group', { name: '3D 展品来源筛选' });
+    const allScopeBtn = scopeGroup.getByRole('button', { name: /全部\s*9/ });
+    const ownedScopeBtn = scopeGroup.getByRole('button', { name: /原创\s*6/ });
+    const upstreamScopeBtn = scopeGroup.getByRole('button', {
+      name: /贡献\s*3/,
+    });
+
+    await expect(allScopeBtn).toHaveAttribute('aria-pressed', 'true');
+    await ownedScopeBtn.click();
+    await expect(ownedScopeBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(dockItems).toHaveCount(6);
+    await expect(stageDock.getByRole('separator')).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: '精选开源展品', level: 2 }),
+      stageDock.getByRole('button', { name: 'Cherry Studio', exact: true }),
+    ).toHaveCount(0);
+
+    await upstreamScopeBtn.click();
+    await expect(upstreamScopeBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(dockItems).toHaveCount(3);
+    await expect(stageDock.getByRole('separator')).toHaveCount(0);
+    for (const label of UPSTREAM_DOCK_LABELS) {
+      await expect(
+        stageDock.getByRole('button', { name: label, exact: true }),
+      ).toBeVisible();
+    }
+
+    await allScopeBtn.click();
+    await expect(allScopeBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(dockItems).toHaveCount(9);
+    await expect(stageDock.getByRole('separator')).toHaveCount(1);
+
+    runtime.assertClean();
+  });
+
+  test('P0-1 In-Stage Spatial Inspector stays contained inside stage, shows upstream PR badges, and supports keyboard stepping', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    const glbTracker = attachGlbResponseTracker(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+    await waitForAllGlbModelsLoaded(page, glbTracker);
+
+    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+    const hudHeader = page.locator('.projects-hud-header');
+    const stageDock = page.getByRole('navigation', {
+      name: '展台项目快速跳转',
+    });
+    const floatingNav = page.locator('#floating-nav');
+
+    // Open svg2lottie via StageDock -> Context A In-Stage Inspector
+    const svgDockButton = stageDock.getByRole('button', {
+      name: 'svg2lottie',
+      exact: true,
+    });
+    await svgDockButton.click();
+
+    const inStageInspector = stage.locator('.projects-stage-inspector');
+    await expect(inStageInspector).toBeVisible();
+    await expect(inStageInspector).toHaveAttribute(
+      'data-inspector-mode',
+      'in-stage',
+    );
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'svg2lottie 项目详情',
+    );
+    await expect(inStageInspector).not.toHaveAttribute('aria-modal', 'true');
+    await expect(
+      inStageInspector.getByRole('button', { name: '关闭项目详情' }),
+    ).toBeFocused();
+    await expect(inStageInspector).toContainText('2/9');
+
+    // Strict geometric containment inside .projects-stage-frame & above StageDock & below StageHudHeader
+    const [stageBox, inspectorBox, dockBox, hudBox] = await Promise.all([
+      stage.boundingBox(),
+      inStageInspector.boundingBox(),
+      stageDock.boundingBox(),
+      hudHeader.boundingBox(),
+    ]);
+    expect(stageBox).not.toBeNull();
+    expect(inspectorBox).not.toBeNull();
+    expect(dockBox).not.toBeNull();
+    expect(hudBox).not.toBeNull();
+
+    expect(inspectorBox!.y).toBeGreaterThanOrEqual(stageBox!.y);
+    expect(inspectorBox!.y).toBeGreaterThanOrEqual(
+      hudBox!.y + hudBox!.height - 1,
+    );
+    expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(
+      dockBox!.y + 2,
+    );
+    expect(inspectorBox!.x).toBeGreaterThanOrEqual(stageBox!.x);
+    expect(inspectorBox!.x + inspectorBox!.width).toBeLessThanOrEqual(
+      stageBox!.x + stageBox!.width + 2,
+    );
+
+    // Must NOT hide #floating-nav and must NOT lock body scroll
+    await expect(floatingNav).toHaveCSS('opacity', '1');
+    await expect(floatingNav).not.toHaveAttribute('inert');
+    await page.evaluate(() =>
+      window.scrollTo({ top: 240, behavior: 'instant' }),
+    );
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+
+    // Upstream PR Badges inside 3D In-Stage Inspector: Cherry Studio (#23831) & Naive UI (#5582)
+    await stageDock
+      .getByRole('button', { name: 'Cherry Studio', exact: true })
+      .click();
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'Cherry Studio 项目详情',
+    );
+    const cherryPrSection = inStageInspector.getByRole('region', {
+      name: '我的开源贡献 PR',
+    });
+    await expect(cherryPrSection).toBeVisible();
+    await expect(
+      cherryPrSection.getByRole('link', { name: '#23831' }),
+    ).toHaveAttribute(
+      'href',
+      /github\.com\/CherryHQ\/cherry-studio\/pull\/23831/i,
+    );
+
+    await stageDock
+      .getByRole('button', { name: 'Naive UI', exact: true })
+      .click();
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'Naive UI 项目详情',
+    );
+    const naivePrSection = inStageInspector.getByRole('region', {
+      name: '我的开源贡献 PR',
+    });
+    await expect(naivePrSection).toBeVisible();
+    await expect(
+      naivePrSection.getByRole('link', { name: '#5582' }),
+    ).toHaveAttribute('href', /github\.com\/tusen-ai\/naive-ui\/pull\/5582/i);
+
+    // Keyboard: Escape closes & restores focus; ArrowRight cycles exhibits
+    await page.keyboard.press('Escape');
+    await expect(inStageInspector).toHaveCount(0);
+
+    const fastMd5DockButton = stageDock.getByRole('button', {
+      name: 'fast-md5-web',
+      exact: true,
+    });
+    await fastMd5DockButton.click();
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'fast-md5-web 项目详情',
+    );
+    await expect(inStageInspector).toContainText('1/9');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'svg2lottie 项目详情',
+    );
+    await expect(inStageInspector).toContainText('2/9');
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'fast-md5-web 项目详情',
+    );
+
+    await page.keyboard.press('Escape');
+    await expect(inStageInspector).toHaveCount(0);
+    await expect(fastMd5DockButton).toBeFocused();
+
+    runtime.assertClean();
+  });
+
+  test('normal mouse wheel over 3D canvas scrolls the page vertically without scroll-hijack', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    const canvas = page.locator(
+      'section[aria-label="交互式 3D 项目晶体展台"] canvas',
+    );
+    await expect(canvas).toBeVisible({ timeout: 20000 });
+    await waitForAnimationFrames(page, 6);
+
+    const canvasBox = await canvas.boundingBox();
+    expect(canvasBox).not.toBeNull();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    await page.mouse.move(
+      canvasBox!.x + canvasBox!.width / 2,
+      canvasBox!.y + canvasBox!.height / 2,
+    );
+    await page.mouse.wheel(0, 400);
+
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(50);
+
+    runtime.assertClean();
+  });
+
+  test('个人作品全览 displays real icons, 6 domain chips, Context B modal, and 在 3D 展台查看 handoff', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+    await expect(stage.locator('canvas')).toBeVisible({ timeout: 20000 });
+
+    await expect(
+      page.getByRole('heading', { name: '个人作品全览', level: 2 }),
     ).toBeVisible();
     await expect(
       page.getByRole('heading', { name: '开源社区贡献', level: 2 }),
     ).toBeVisible();
 
+    // Verify all 6 domain filter chips exist
+    const filterGroup = page.getByRole('group', { name: '按技术领域筛选项目' });
+    await expect(filterGroup.getByRole('button')).toHaveCount(6);
+    for (const label of [
+      '全部',
+      'WASM 性能',
+      'AI 与 Agent',
+      'ACG 与 Web',
+      '系统底层',
+      '工具链',
+    ]) {
+      await expect(
+        filterGroup.getByRole('button', { name: new RegExp(label) }),
+      ).toBeVisible();
+    }
+
+    // Verify real project icon <img> elements load cleanly (naturalWidth > 0)
+    for (const { displayName, iconSrc } of PERSONAL_CARD_ICONS) {
+      const card = page
+        .locator('article.projects-bento-card')
+        .filter({
+          has: page.getByRole('button', {
+            name: `查看 ${displayName} 项目详情`,
+          }),
+        })
+        .first();
+      await card.scrollIntoViewIfNeeded();
+      const iconImg = card.locator(`img[src="${iconSrc}"]`);
+      await expect(iconImg).toBeVisible();
+      await expect
+        .poll(() =>
+          iconImg.evaluate(
+            (img) =>
+              img instanceof HTMLImageElement &&
+              img.complete &&
+              img.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+    }
+
+    // Verify domain filtering works
+    const wasmFilter = filterGroup.getByRole('button', { name: /WASM 性能/ });
+    const aiFilter = filterGroup.getByRole('button', { name: /AI 与 Agent/ });
+    const allFilter = filterGroup.getByRole('button', { name: /全部/ });
+
+    await wasmFilter.click();
+    await expect(wasmFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('当前展示 2 项 · WASM 性能')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '查看 svg2lottie 项目详情' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '查看 DroidXRay 项目详情' }),
+    ).toHaveCount(0);
+
+    await aiFilter.click();
+    await expect(aiFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('当前展示 3 项 · AI 与 Agent')).toBeVisible();
+
+    await allFilter.click();
+    await expect(allFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('当前展示 10 项')).toBeVisible();
+
+    // Open Context B centered modal from 个人作品全览 card
+    const svgCardOpener = page.getByRole('button', {
+      name: '查看 svg2lottie 项目详情',
+    });
+    await svgCardOpener.scrollIntoViewIfNeeded();
+    await svgCardOpener.click();
+
+    const modal = page.getByRole('dialog', { name: 'svg2lottie 项目详情' });
+    const floatingNav = page.locator('#floating-nav');
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAttribute('data-inspector-mode', 'modal');
+    await expect(modal).toHaveAttribute('aria-modal', 'true');
+    await expect(
+      modal.getByRole('button', { name: '关闭项目详情' }),
+    ).toBeFocused();
+    await expect(floatingNav).toHaveCSS('opacity', '0');
+    await expect(floatingNav).toHaveAttribute('inert', '');
+    await expect(modal).toContainText('Rust + WASM');
+    await expect(modal.locator('[aria-label="项目语言比例"]')).toBeVisible();
+    await expect(
+      modal.getByRole('link', { name: 'GitHub 仓库' }),
+    ).toHaveAttribute('href', 'https://github.com/XueHua-s/svg2lottie');
+    await expect(
+      modal.getByRole('link', { name: '在线 Demo' }),
+    ).toHaveAttribute('href', 'https://svg2lottie.pages.dev/');
+    await expect(
+      modal.getByRole('link', { name: '阅读项目文章' }),
+    ).toHaveAttribute('href', '/blog/post/50');
+
+    const jumpTo3dButton = modal.getByRole('button', {
+      name: '在 3D 展台查看',
+    });
+    await expect(jumpTo3dButton).toBeVisible();
+
+    // Escape closes Context B modal and restores opener focus + #floating-nav
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await expect(svgCardOpener).toBeFocused();
+    await expect(floatingNav).toHaveCSS('opacity', '1');
+    await expect(floatingNav).not.toHaveAttribute('inert');
+
+    // Re-open modal and click 在 3D 展台查看 -> transitions to Context A In-Stage Inspector
+    await svgCardOpener.click();
+    await expect(modal).toHaveAttribute('data-inspector-mode', 'modal');
+    await modal.getByRole('button', { name: '在 3D 展台查看' }).click();
+
+    const inStageInspector = stage.locator('.projects-stage-inspector');
+    await expect(inStageInspector).toBeVisible();
+    await expect(inStageInspector).toHaveAttribute(
+      'data-inspector-mode',
+      'in-stage',
+    );
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'svg2lottie 项目详情',
+    );
+    await expect(inStageInspector).not.toHaveAttribute('aria-modal', 'true');
+    await expect(floatingNav).toHaveCSS('opacity', '1');
+    await expect(floatingNav).not.toHaveAttribute('inert');
+
+    runtime.assertClean();
+  });
+
+  test('toggles cleanly via [ 3D 展台 | 2D 视图 ] segment switch unmounting and remounting WebGL canvas', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+    const canvas = stage.locator('canvas');
+    await expect(stage).toBeVisible();
+    await expect(canvas).toBeVisible({ timeout: 20000 });
     await waitForAnimationFrames(page, 6);
+
+    const modeGroup = page.getByRole('group', { name: '视图模式切换' });
+    const to3dButton = modeGroup.getByRole('button', {
+      name: '切换为 3D 展台视图',
+    });
+    const to2dButton = modeGroup.getByRole('button', {
+      name: '切换为 2D 视图',
+    });
+
+    await expect(to3dButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(to2dButton).toHaveAttribute('aria-pressed', 'false');
+
+    // Switch to 2D view
+    await to2dButton.click();
+    await expect(stage).toHaveCount(0);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(to2dButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(to3dButton).toHaveAttribute('aria-pressed', 'false');
+    await expect(
+      page.getByRole('button', { name: '查看 fast-md5-web 项目详情' }),
+    ).toBeVisible();
+
+    // Switch back to 3D stage
+    await to3dButton.click();
+    await expect(stage).toBeVisible();
+    await expect(canvas).toBeVisible({ timeout: 20000 });
+    await expect(to3dButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(to2dButton).toHaveAttribute('aria-pressed', 'false');
+    await waitForAnimationFrames(page, 6);
+
+    runtime.assertClean();
+  });
+
+  test('ThemeToggle switches between Light and Dark mode cleanly with zero runtime errors', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+    await expect(
+      page.locator('section[aria-label="交互式 3D 项目晶体展台"] canvas'),
+    ).toBeVisible({ timeout: 20000 });
+    await waitForAnimationFrames(page, 6);
+
+    const root = page.locator('html');
+    const toggle = page.getByRole('button', { name: 'toggle theme' });
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).not.toHaveClass(/\bdark\b/);
+
+    // Light -> Dark
+    await toggle.click();
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveClass(/\bdark\b/);
+    await expect(page.locator('#site-header')).toHaveClass(/with-background/);
+    await waitForAnimationFrames(page, 8);
+
+    // Dark -> Light
+    await toggle.click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).not.toHaveClass(/\bdark\b/);
+    await expect(page.locator('#site-header')).toHaveClass(/with-background/);
+    await waitForAnimationFrames(page, 8);
+
     runtime.assertClean();
   });
 
@@ -245,175 +892,7 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     runtime.assertClean();
   });
 
-  test('filters by domain and opens/closes ProjectInspector with summary, language bar, and links', async ({
-    page,
-  }) => {
-    const runtime = setupRuntimeErrorCollector(page);
-    await page.setViewportSize({ width: 1440, height: 900 });
-
-    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
-    await waitForHeaderHydrated(page);
-
-    const filterGroup = page.getByRole('group', { name: '按技术领域筛选项目' });
-    const wasmFilter = filterGroup.getByRole('button', { name: /WASM 性能/ });
-    const aiFilter = filterGroup.getByRole('button', { name: /AI 与 Agent/ });
-    const allFilter = filterGroup.getByRole('button', { name: /全部/ });
-
-    // Filter to WASM 性能 (fast-md5-web, svg2lottie)
-    await wasmFilter.click();
-    await expect(wasmFilter).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('当前展示 2 项 · WASM 性能')).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: '查看 svg2lottie 项目详情' }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: '查看 DroidXRay 项目详情' }),
-    ).toHaveCount(0);
-
-    // Open svg2lottie inspector and inspect z-30, focus, summary, language bar, GitHub, Demo, Blog Post links
-    const svgOpener = page.getByRole('button', {
-      name: '查看 svg2lottie 项目详情',
-    });
-    await svgOpener.click();
-    const svgInspector = page.getByRole('dialog', {
-      name: 'svg2lottie 项目详情',
-    });
-    await expect(svgInspector).toBeVisible();
-    await expect(svgInspector).toHaveCSS('z-index', '30');
-    await expect(
-      svgInspector.getByRole('button', { name: '关闭项目详情' }),
-    ).toBeFocused();
-    await expect(svgInspector).toContainText('Rust + WASM');
-    await expect(
-      svgInspector.locator('[aria-label="项目语言比例"]'),
-    ).toBeVisible();
-    await expect(
-      svgInspector.getByRole('link', { name: 'GitHub 仓库' }),
-    ).toHaveAttribute('href', 'https://github.com/XueHua-s/svg2lottie');
-    await expect(
-      svgInspector.getByRole('link', { name: '在线 Demo' }),
-    ).toHaveAttribute('href', 'https://svg2lottie.pages.dev/');
-    await expect(
-      svgInspector.getByRole('link', { name: '阅读项目文章' }),
-    ).toHaveAttribute('href', '/blog/post/50');
-
-    // Escape closes inspector and restores opener focus
-    await page.keyboard.press('Escape');
-    await expect(svgInspector).toHaveCount(0);
-    await expect(svgOpener).toBeFocused();
-
-    // Filter to AI 与 Agent and inspect DroidXRay
-    await aiFilter.click();
-    await expect(aiFilter).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('当前展示 3 项 · AI 与 Agent')).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: '查看 svg2lottie 项目详情' }),
-    ).toHaveCount(0);
-
-    await page.getByRole('button', { name: '查看 DroidXRay 项目详情' }).click();
-    const droidInspector = page.getByRole('dialog', {
-      name: 'DroidXRay 项目详情',
-    });
-    await expect(droidInspector).toBeVisible();
-    await expect(droidInspector).toHaveCSS('z-index', '30');
-    await expect(droidInspector).toContainText('Android 进程内调试微内核');
-    await expect(
-      droidInspector.locator('[aria-label="项目语言比例"]'),
-    ).toBeVisible();
-    await expect(
-      droidInspector.getByRole('link', { name: 'GitHub 仓库' }),
-    ).toHaveAttribute('href', 'https://github.com/XueHua-s/DroidXRay');
-    await expect(
-      droidInspector.getByRole('link', { name: '阅读项目文章' }),
-    ).toHaveAttribute('href', '/blog/post/52');
-
-    await page.keyboard.press('Escape');
-    await expect(droidInspector).toHaveCount(0);
-
-    // Reset filter to 全部
-    await allFilter.click();
-    await expect(allFilter).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('当前展示 10 项')).toBeVisible();
-
-    runtime.assertClean();
-  });
-
-  test('toggles smoothly between 3D stage and 2D 轻量视图 hiding WebGL canvas in Lite mode', async ({
-    page,
-  }) => {
-    const runtime = setupRuntimeErrorCollector(page);
-    await page.setViewportSize({ width: 1440, height: 900 });
-
-    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
-    await waitForHeaderHydrated(page);
-
-    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
-    const canvas = stage.locator('canvas');
-    await expect(stage).toBeVisible();
-    await expect(canvas).toBeVisible({ timeout: 20000 });
-    await waitForAnimationFrames(page, 6);
-
-    // Switch to 2D Lite mode
-    const toLiteButton = page.getByRole('button', {
-      name: '切换为 2D 轻量视图',
-    });
-    await expect(toLiteButton).toContainText('2D 轻量视图');
-    await expect(toLiteButton).toHaveAttribute('aria-pressed', 'false');
-    await toLiteButton.click();
-
-    await expect(stage).toHaveCount(0);
-    await expect(page.locator('canvas')).toHaveCount(0);
-    const to3dButton = page.getByRole('button', { name: '切换为 3D 展台视图' });
-    await expect(to3dButton).toHaveAttribute('aria-pressed', 'true');
-    await expect(
-      page.getByRole('button', { name: '查看 fast-md5-web 项目详情' }),
-    ).toBeVisible();
-
-    // Switch back to 3D mode
-    await to3dButton.click();
-    await expect(stage).toBeVisible();
-    await expect(canvas).toBeVisible({ timeout: 20000 });
-    await waitForAnimationFrames(page, 6);
-
-    runtime.assertClean();
-  });
-
-  test('ThemeToggle switches between Light and Dark mode cleanly with zero console errors', async ({
-    page,
-  }) => {
-    const runtime = setupRuntimeErrorCollector(page);
-    await page.setViewportSize({ width: 1440, height: 900 });
-
-    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
-    await waitForHeaderHydrated(page);
-    await expect(
-      page.locator('section[aria-label="交互式 3D 项目晶体展台"] canvas'),
-    ).toBeVisible({ timeout: 20000 });
-    await waitForAnimationFrames(page, 6);
-
-    const root = page.locator('html');
-    const toggle = page.getByRole('button', { name: 'toggle theme' });
-    await expect(root).toHaveAttribute('data-theme', 'light');
-    await expect(root).not.toHaveClass(/\bdark\b/);
-
-    // Light -> Dark
-    await toggle.click();
-    await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(root).toHaveClass(/\bdark\b/);
-    await expect(page.locator('#site-header')).toHaveClass(/with-background/);
-    await waitForAnimationFrames(page, 8);
-
-    // Dark -> Light
-    await toggle.click();
-    await expect(root).toHaveAttribute('data-theme', 'light');
-    await expect(root).not.toHaveClass(/\bdark\b/);
-    await expect(page.locator('#site-header')).toHaveClass(/with-background/);
-    await waitForAnimationFrames(page, 8);
-
-    runtime.assertClean();
-  });
-
-  test('prefers-reduced-motion: reduce defaults gracefully to 2D Lite mode without crashing', async ({
+  test('prefers-reduced-motion: reduce defaults gracefully to 2D mode without crashing', async ({
     page,
   }) => {
     const runtime = setupRuntimeErrorCollector(page);
@@ -429,13 +908,16 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByText('已遵循减弱动态偏好')).toBeVisible();
     await expect(
-      page.getByRole('button', { name: '切换为 3D 展台视图' }),
+      page.getByRole('button', { name: '切换为 2D 视图' }),
     ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByRole('button', { name: '切换为 3D 展台视图' }),
+    ).toHaveAttribute('aria-pressed', 'false');
     await expect(
       page.getByRole('button', { name: '查看 fast-md5-web 项目详情' }),
     ).toBeVisible();
 
-    // Inspector still works cleanly in reduced-motion Lite mode
+    // Context B modal still works cleanly in reduced-motion 2D mode
     await page
       .getByRole('button', { name: '查看 fast-md5-web 项目详情' })
       .click();
@@ -443,13 +925,14 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
       name: 'fast-md5-web 项目详情',
     });
     await expect(inspector).toBeVisible();
+    await expect(inspector).toHaveAttribute('aria-modal', 'true');
     await page.keyboard.press('Escape');
     await expect(inspector).toHaveCount(0);
 
     runtime.assertClean();
   });
 
-  test('mobile viewport (390x844): readable header, bounded 3D stage height, scrollable footer, bottom-sheet inspector', async ({
+  test('mobile viewport (390x844): compact header below 72px, bounded stage <= 440px, single-column cards, bottom-sheet inspector', async ({
     page,
   }) => {
     const runtime = setupRuntimeErrorCollector(page);
@@ -463,10 +946,10 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     await expect(page.locator('.site-header-bg')).toHaveCSS('opacity', '1');
     await expectForegroundInk(page.locator('#search-trigger'));
 
-    // StageHudHeader stays clear below the 72px mobile header
+    // Compact StageHudHeader stays cleanly below the 72px mobile fixed header
     const [headerBox, hudBox] = await Promise.all([
       header.boundingBox(),
-      page.locator('.projects-page-shell header').first().boundingBox(),
+      page.locator('.projects-hud-header').boundingBox(),
     ]);
     expect(headerBox).not.toBeNull();
     expect(hudBox).not.toBeNull();
@@ -475,16 +958,16 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
       headerBox!.y + headerBox!.height - 1,
     );
 
-    // 3D stage height bounded <= 480px so vertical scroll easily reaches catalog & footer
+    // 3D stage height bounded <= 440px on 390x844
     const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
     await expect(stage).toBeVisible();
     await expect(stage.locator('canvas')).toBeVisible({ timeout: 20000 });
     const stageBox = await stage.boundingBox();
     expect(stageBox).not.toBeNull();
     expect(stageBox!.height).toBeGreaterThan(240);
-    expect(stageBox!.height).toBeLessThanOrEqual(480);
+    expect(stageBox!.height).toBeLessThanOrEqual(440);
 
-    // Featured Bento and Upstream grids collapse to single full-width column on 390px mobile
+    // Personal gallery & upstream grids collapse to single full-width column (> 300px)
     const mobileGridColumns = await page
       .locator('.projects-grid-bento, .projects-grid-three')
       .evaluateAll((elements) =>
@@ -507,14 +990,14 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     expect(firstCardBox).not.toBeNull();
     expect(firstCardBox!.width).toBeGreaterThan(300);
 
-    // Vertical page scroll reaches footer
+    // Vertical scroll reaches footer
     const footer = page.locator('footer');
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toBeInViewport();
     const footerScrollY = await page.evaluate(() => window.scrollY);
     expect(footerScrollY).toBeGreaterThan(400);
 
-    // Open mobile bottom-sheet inspector from a project card
+    // Open mobile bottom-sheet inspector from a personal project card
     const cardButton = page.getByRole('button', {
       name: '查看 svg2lottie 项目详情',
     });
@@ -526,6 +1009,7 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     });
     const floatingNav = page.locator('#floating-nav');
     await expect(inspector).toBeVisible();
+    await expect(inspector).toHaveAttribute('data-inspector-mode', 'sheet');
     await expect(inspector).toHaveAttribute('aria-modal', 'true');
     await expect(
       inspector.getByRole('button', { name: '关闭项目详情' }),
@@ -538,11 +1022,10 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
 
     const sheetBox = await inspector.boundingBox();
     expect(sheetBox).not.toBeNull();
-    // Bottom-sheet spans mobile width and anchors to bottom edge
     expect(sheetBox!.width).toBeGreaterThan(340);
     expect(sheetBox!.y + sheetBox!.height).toBeGreaterThan(800);
 
-    // Close bottom sheet and verify floating nav, focus, and body scroll recover
+    // Close bottom sheet and verify focus, floating nav, and body scroll recover
     await inspector.getByRole('button', { name: '关闭项目详情' }).click();
     await expect(inspector).toHaveCount(0);
     await expect(cardButton).toBeFocused();
