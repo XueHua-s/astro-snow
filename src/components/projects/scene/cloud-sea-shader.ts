@@ -65,6 +65,7 @@ const CLOUD_SEA_FRAGMENT = /* glsl */ `
 
     float distSq = dot(vPlanePos, vPlanePos);
     float islandShadow = exp(-distSq * 0.019);
+    float spireVeil = exp(-distSq * 0.036);
 
     // Light Mode: Makoto Shinkai sky-azure troughs + pearl cumulus + sakura rim
     vec3 dayTrough = vec3(0.71, 0.85, 0.97);
@@ -72,7 +73,8 @@ const CLOUD_SEA_FRAGMENT = /* glsl */ `
     vec3 daySakuraRim = vec3(1.0, 0.84, 0.92);
     vec3 dayCol = mix(dayTrough, dayBody, billow);
     dayCol = mix(dayCol, daySakuraRim, crest * 0.35);
-    dayCol = mix(dayCol, vec3(0.67, 0.79, 0.93), islandShadow * 0.28);
+    dayCol = mix(dayCol, vec3(0.74, 0.86, 0.97), islandShadow * 0.22);
+    dayCol += vec3(0.06, 0.05, 0.04) * spireVeil;
 
     // Dark Mode: Starlit deep indigo nebula mist + rose-cyan ridge highlights
     vec3 nightTrough = vec3(0.08, 0.11, 0.22);
@@ -81,7 +83,9 @@ const CLOUD_SEA_FRAGMENT = /* glsl */ `
     vec3 nightCyan = vec3(0.34, 0.64, 0.88);
     vec3 nightCol = mix(nightTrough, nightNebula, billow);
     nightCol = mix(nightCol, mix(nightCyan, nightSakura, cloudB), crest * 0.4);
-    nightCol += vec3(0.18, 0.48, 0.72) * islandShadow * 0.22;
+    // Soft sapphire-gold Celestia cloud-veil glow cradling the inverted spire
+    nightCol += vec3(0.20, 0.52, 0.78) * islandShadow * 0.24;
+    nightCol += vec3(0.26, 0.22, 0.14) * spireVeil * 0.22;
 
     if (uThemeMix > 0.05) {
       vec2 starCell = floor(vPlanePos * 1.35);

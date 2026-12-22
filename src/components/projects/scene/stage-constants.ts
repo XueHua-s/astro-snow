@@ -29,17 +29,17 @@ export const STAGE_CAMERA_FOV = {
   mobile: 40,
 } as const;
 
-// Calibrated against exact world-island.glb + world-flora.glb bounds
-// (Y in [-2.58, 4.55], X in [-9.60, 9.68]) so cliffs stay above StageDock
-// and the Torii + billowing sakura crowns retain balanced sky margin.
+// Calibrated against exact Celestia world-island.glb + world-flora.glb bounds
+// (Y in [-2.68, 4.70], X in [-9.84, 9.93]) so the inverted spire & twin golden
+// rings clear StageDock and the 4-point Celestia star halo retains sky margin.
 export const OVERVIEW_CAMERA_PRESET: CameraPreset = {
-  position: [0, 7.1, 16.4],
-  target: [0, 0.52, -0.45],
+  position: [0, 7.1, 16.8],
+  target: [0, 0.56, -0.45],
 };
 
 export const MOBILE_OVERVIEW_CAMERA_PRESET: CameraPreset = {
   position: [0, 9.0, 22.4],
-  target: [0, 0.52, -0.45],
+  target: [0, 0.56, -0.45],
 };
 
 export const STAGE_RADII = {

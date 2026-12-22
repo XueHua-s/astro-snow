@@ -248,17 +248,18 @@ describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
       worldPalette: true,
     });
 
-    // 11 specialized dual-theme world slots + 2 brushed metallic trims = 13 total
+    // 12 specialized dual-theme world slots (including champagne gold) + 1 brushed silver = 13 total
     expect(bindings.worldSlots).toHaveLength(
       Object.keys(WORLD_SLOT_PROFILES).length,
     );
-    expect(bindings.metals).toHaveLength(2);
+    expect(bindings.metals).toHaveLength(1);
     expect(bindings.allCloned).toHaveLength(allWorldSlots.length);
 
     const bySlot = new Map(bindings.worldSlots.map((b) => [b.slot, b]));
     const porcelain = bySlot.get('MAT_COURTYARD_PORCELAIN')!.material;
     const stone = bySlot.get('MAT_ISLAND_STONE')!.material;
     const cliff = bySlot.get('MAT_ISLAND_CLIFF')!.material;
+    const gold = bySlot.get('MAT_STAGE_TRIM_GOLD')!.material;
     const lantern = bySlot.get('MAT_LANTERN_GLOW')!.material;
     const sakuraLight = bySlot.get('MAT_SAKURA_BLOSSOM_LIGHT')!.material;
     const water = bySlot.get('MAT_WATER_MIRROR')!.material;
@@ -272,11 +273,14 @@ describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
     );
     const dayLanternGlow = lantern.emissiveIntensity;
     const daySakuraGlow = sakuraLight.emissiveIntensity;
+    const dayGoldGlow = gold.emissiveIntensity;
     expect(water.transparent).toBe(true);
+    expect(gold).toBeInstanceOf(THREE.MeshPhysicalMaterial);
 
-    // Dark Mode: radiant lantern glow + moonlit rose-pink blossom luminosity
+    // Dark Mode: radiant lantern glow, gleaming champagne gold, moonlit sakura
     syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
     expect(lantern.emissiveIntensity).toBeGreaterThan(dayLanternGlow * 2);
+    expect(gold.emissiveIntensity).toBeGreaterThan(dayGoldGlow * 2);
     expect(sakuraLight.emissiveIntensity).toBeGreaterThan(daySakuraGlow);
     expect(porcelain).toBeInstanceOf(THREE.MeshPhysicalMaterial);
     expect(cliff).toBeInstanceOf(THREE.MeshStandardMaterial);

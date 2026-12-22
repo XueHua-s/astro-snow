@@ -58,10 +58,10 @@ export const SANCTUARY_POINT_LIGHTS: readonly AccentPointLightSpec[] = [
   },
   {
     key: 'torii',
-    position: [0, 3.0, -6.4],
-    colors: ['#fff2e2', '#ffc580'],
-    intensities: [0.28, 2.35],
-    distance: 18,
+    position: [0, 3.3, -7.2],
+    colors: ['#fff4e4', '#ffd08e'],
+    intensities: [0.32, 2.55],
+    distance: 20,
     decay: 1.45,
   },
 ];

@@ -277,13 +277,13 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
       }
     }
 
-    // Sanctuary sky-island framing presets & cloud-sea / reflecting-pool constants
+    // Celestia sky-island framing presets & cloud-sea / reflecting-pool constants
     expect(STAGE_CAMERA_FOV.desktop).toBe(35);
     expect(STAGE_CAMERA_FOV.mobile).toBe(40);
-    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.1, 16.4]);
-    expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 0.52, -0.45]);
+    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.1, 16.8]);
+    expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 0.56, -0.45]);
     expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 9.0, 22.4]);
-    expect(STAGE_RADII.cloudSeaY).toBeLessThan(-2.58);
+    expect(STAGE_RADII.cloudSeaY).toBeLessThan(-2.68);
     expect(STAGE_RADII.waterDaisRadius).toBeLessThan(
       STAGE_RADII.waterOuterRadius,
     );

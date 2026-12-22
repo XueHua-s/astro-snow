@@ -58,12 +58,23 @@ export const WORLD_SLOT_PROFILES: Readonly<Record<string, WorldSlotProfile>> = {
     metalness: 0.05,
   },
   MAT_ISLAND_CLIFF: {
-    color: ['#4f628a', '#10182d'],
-    emissive: ['#3e527a', '#0b1224'],
+    color: ['#4f628a', '#0e172c'],
+    emissive: ['#3e527a', '#0a1122'],
     emissiveIntensity: [0.02, 0.03],
-    envIntensity: [0.58, 0.5],
+    envIntensity: [0.58, 0.48],
     roughness: 0.8,
     metalness: 0.06,
+  },
+  MAT_STAGE_TRIM_GOLD: {
+    physical: true,
+    color: ['#f4d198', '#f8d89c'],
+    emissive: ['#e8ba6b', '#e8b25c'],
+    emissiveIntensity: [0.06, 0.24],
+    envIntensity: [1.38, 1.55],
+    roughness: 0.19,
+    metalness: 0.88,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.12,
   },
   MAT_TREE_BARK: {
     color: ['#52364c', '#432b46'],
@@ -149,7 +160,10 @@ export function resolveWorldSlotKey(
   const upper = rawName.trim().toUpperCase();
   if (!upper) return null;
   const base = upper.replace(/\.\d+$/, '');
-  if (base === 'MAT_EMISSIVE_TRIM' && !worldPalette) {
+  if (
+    (base === 'MAT_EMISSIVE_TRIM' || base === 'MAT_STAGE_TRIM_GOLD') &&
+    !worldPalette
+  ) {
     return null;
   }
   return base in WORLD_SLOT_PROFILES ? base : null;
