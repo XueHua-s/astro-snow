@@ -35,6 +35,13 @@
     hsl(var(--glass-surface-hsl) / 0.04);
 }
 
+.resume-summary-box {
+  padding: 0.5rem 0.85rem;
+  border-left: 3px solid hsl(var(--primary) / 0.72);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: hsl(var(--glass-surface-hsl) / 0.04);
+}
+
 .resume-badge-primary,
 .resume-print-btn {
   background: hsl(var(--primary) / 0.12);
@@ -74,7 +81,8 @@
 }
 
 .resume-card,
-.resume-subcard {
+.resume-subcard,
+.resume-deliverable-block {
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease;
@@ -84,7 +92,8 @@
   }
 }
 
-.resume-subcard {
+.resume-subcard,
+.resume-deliverable-block {
   background: hsl(var(--glass-surface-hsl) / 0.03);
 }
 
@@ -177,7 +186,7 @@ img.resume-mark {
   height: 1.3em;
 }
 
-/* FIXED: Let full employer names and project titles wrap in the narrow directory. */
+/* FIXED: Let full employer names and deliverable headings wrap in the narrow directory. */
 .resume-toc .heading-link[data-level='3'] {
   font-size: 0.75rem;
 }
@@ -248,7 +257,7 @@ img.resume-mark {
   }
 
   .resume-job-info .resume-subsection-title,
-  .resume-project-card .resume-subsection-title {
+  .resume-deliverable-block .resume-subsection-title {
     align-items: flex-start;
   }
 

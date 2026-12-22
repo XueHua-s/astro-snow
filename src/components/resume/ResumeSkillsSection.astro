@@ -15,15 +15,15 @@ const { skills } = Astro.props as ResumeSkillsSectionProps;
     ><span class="resume-section-hint resume-print-hide print:hidden">
       <span class="resume-legend-dot resume-legend-core" aria-hidden="true"
       ></span>
-      主要技术
+      核心主栈
       <span
         class="resume-legend-dot resume-legend-eco ml-2.5"
         aria-hidden="true"></span>
-      其他技术与工具
+      生产生态
     </span></ResumeSectionTitle
   >
 
-  <div class="resume-skills-grid grid grid-cols-2 gap-3.5 md:grid-cols-1">
+  <div class="resume-skills-grid grid grid-cols-3 gap-3.5 md:grid-cols-1">
     {
       skills.map((group) => (
         <div class="resume-card glass-flat flex flex-col gap-3 rounded-xl border border-border/60 p-4">
@@ -33,7 +33,9 @@ const { skills } = Astro.props as ResumeSkillsSectionProps;
             </span>
             <p class="text-sm font-bold text-foreground">{group.title}</p>
           </div>
-          <p class="text-xs/relaxed text-muted-foreground">{group.summary}</p>
+          <p class="resume-skill-summary text-xs/relaxed text-muted-foreground">
+            {group.summary}
+          </p>
           <div class="flex flex-wrap gap-1.5">
             {group.coreSkills.map((skill) => (
               <span class="resume-skill-pill resume-skill-pill--core">
@@ -51,3 +53,32 @@ const { skills } = Astro.props as ResumeSkillsSectionProps;
     }
   </div>
 </section>
+
+<style>
+  @media print {
+    .resume-skills-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.25rem !important;
+    }
+
+    .resume-skills-grid .resume-card {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0.45rem !important;
+      padding: 0.24rem 0.54rem !important;
+    }
+
+    .resume-skills-grid .resume-card > div:first-child {
+      flex: none;
+      min-width: 6.5rem;
+    }
+
+    .resume-skills-grid .resume-card > div:last-child {
+      gap: 0.08rem 0.2rem;
+    }
+
+    .resume-skills-grid .resume-skill-pill {
+      font-size: 7.45pt !important;
+    }
+  }
+</style>

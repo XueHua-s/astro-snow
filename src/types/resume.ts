@@ -21,33 +21,20 @@ export interface ResumeSkillGroup {
   ecosystemSkills: string[];
 }
 
-export interface ResumeExperience {
-  icon: ResumeIconName;
-  id: string;
-  company: string;
-  brand?: string;
-  role: string;
-  period: string;
-  summary: string;
-}
-
 export interface ResumeHighlight {
   title: string;
   metric?: string;
   link?: ResumeLink;
+  prLinks?: ResumeLink[];
   description: string;
 }
 
-export interface ResumeFeaturedProject {
-  icon: ResumeIconName;
+export interface ResumeDeliverableGroup {
   id: string;
   index: string;
+  icon: ResumeIconName;
   title: string;
-  role: string;
-  links: ResumeLink[];
-  prLinks?: ResumeLink[];
   stack: string[];
-  summary: string;
   highlights: ResumeHighlight[];
 }
 
@@ -55,19 +42,21 @@ export interface ResumeDeliveryCase {
   title: string;
   category: string;
   icon: ResumeIconName;
-  stack: string[];
   description: string;
 }
 
-export interface ResumeEnterprisePortfolio {
+export interface ResumeExperience {
   icon: ResumeIconName;
   id: string;
-  index: string;
-  title: string;
+  company: string;
+  brand?: string;
   role: string;
   period: string;
-  stack: string[];
-  cases: ResumeDeliveryCase[];
+  links?: ResumeLink[];
+  summary: string;
+  stack?: string[];
+  deliverableGroups?: ResumeDeliverableGroup[];
+  cases?: ResumeDeliveryCase[];
 }
 
 export interface ResumeFeaturedOpenSource {
@@ -85,6 +74,7 @@ export interface ResumeFeaturedOpenSource {
 export interface ResumeUpstreamContribution {
   icon: ResumeIconName;
   project: string;
+  scaleBadge?: string;
   prs: ResumeLink[];
   description: string;
 }
@@ -95,8 +85,7 @@ export interface ResumePersonalProject {
   name: string;
   roleBadge: string;
   repo?: ResumeLink;
-  stack: string[];
-  highlights: ResumeHighlight[];
+  summary: string;
 }
 
 export interface ResumeEducation {
@@ -122,8 +111,6 @@ export interface ResumeData {
   profile: ResumeProfile;
   skills: ResumeSkillGroup[];
   experiences: ResumeExperience[];
-  featuredProjects: ResumeFeaturedProject[];
-  enterprisePortfolio: ResumeEnterprisePortfolio;
   featuredOpenSource: ResumeFeaturedOpenSource;
   upstreamContributions: ResumeUpstreamContribution[];
   personalProjects: ResumePersonalProject[];

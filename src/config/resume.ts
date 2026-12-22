@@ -4,42 +4,12 @@ import {
   resumePersonalProjects,
   resumeUpstreamContributions,
 } from './resume-community';
-import {
-  resumeEnterprisePortfolio,
-  resumeFeaturedProjects,
-} from './resume-projects';
-
-const experiences: ResumeData['experiences'] = [
-  {
-    id: 'exp-doc2x',
-    company: '武汉市智识无根科技有限公司',
-    brand: 'Doc2X / NoEdgeAI',
-    icon: '/img/resume/doc2x.png',
-    role: 'C 端开发负责人 · 后端开发 · Web 客户端开发 · 桌面客户端开发',
-    period: '2024.04 – 2026.10',
-    summary:
-      '负责 Doc2X 面向个人用户的国内站、国际站和桌面客户端开发。用户可以对照阅读论文原文和译文，边读边提问，按大纲生成可编辑的演示文稿，也能擦除图片中的多余内容。',
-  },
-  {
-    id: 'exp-enterprise',
-    company: '苏州奔雷云信息科技有限公司',
-    icon: 'ri:building-4-line',
-    role: 'Node.js 全栈工程师',
-    period: '2022.03 – 2024.03',
-    summary:
-      '开发智慧牧场定位系统，让管理人员能在地图上实时查看位置和移动轨迹。为车企、建材企业和工业客户开发业务门户、项目管理系统和设备监控看板。',
-  },
-];
+import { resumeExperiences } from './resume-experience';
 
 export const resumeSections = {
-  experience: { text: '工作经历', icon: 'ri:briefcase-4-line' },
   skills: { text: '专业技能', icon: 'ri:equalizer-line' },
-  projects: { text: '核心商业项目', icon: 'ri:folder-3-line' },
-  'personal-projects': {
-    text: '个人全栈项目',
-    icon: 'ri:sparkling-line',
-  },
-  'open-source': { text: '开源与社区贡献', icon: 'ri:git-branch-line' },
+  experience: { text: '工作经历与核心交付', icon: 'ri:briefcase-4-line' },
+  'open-source': { text: '开源贡献与个人项目', icon: 'ri:git-branch-line' },
   education: { text: '教育背景', icon: 'ri:graduation-cap-line' },
 } as const;
 
@@ -51,11 +21,11 @@ export const resumeData: ResumeData = {
   profile: {
     pageTitle: 'snow · AI 应用全栈工程师',
     description:
-      'snow 的 AI 应用全栈工程师简历。曾任 Doc2X C 端开发负责人，负责文档问答、PPT 生成、图片「魔法消除」等功能的 AI Agent 后端开发，以及 React 网页端和桌面客户端开发。此前在苏州奔雷云担任 Node.js 全栈工程师。',
+      'snow 的 AI 应用全栈工程师简历。4 年+ 全栈研发经验，主攻 TypeScript / React / Node.js 与 AI 产品交付，兼具 Go / Rust 服务端与 Electron 跨端能力。曾任 Doc2X（武汉智识无垠）全栈工程师 · C 端开发负责人（平台累计处理数十亿页文档，C 端日活 5 万），2024 年带 2 人小组搭建多端共享架构，2025 年起借共享组件与 AI 工具提效独立负责全端及 AI 后端交付，先后上线 RAG 问答、PPT 生成、图片「魔法消除」等核心功能；此前为上汽集团、现代牧业、上海城建交付企业级系统。',
     displayName: 'snow',
-    role: 'AI 应用全栈工程师 · Go / Rust / TypeScript · React / Electron / Gin',
+    role: 'AI 应用全栈工程师 · 主攻 TypeScript / React · Node.js 全栈与 AI 交付 · 纵深 Go / Rust / Electron',
     positioning:
-      '我曾任 Doc2X C 端开发负责人，负责 AI Agent 后端开发，涵盖文档问答、PPT 生成和图片「魔法消除」等功能。我还用 React 开发了 Web 客户端，并在桌面端实现了论文批量处理。',
+      '4 年+ AI 应用全栈工程师，主攻 TypeScript / React / Node.js，兼具 Go / Rust 后端与 Electron 跨端能力。任 Doc2X C 端开发负责人（平台累计处理数十亿页文档，C 端日活 5 万），2024 年带 2 人小组搭建多端共享架构，2025 年起借共享组件与 AI 工具提效独立负责全端及 AI 后端交付，先后上线 RAG 问答、PPT 生成、魔法消除，并将长文档 PDF 体积减重 94%、桌面冷启动提速 80%；此前为上汽、现代牧业、上海城建交付企业级全栈系统。',
     experienceBadge: '4 年以上经验',
     updated: '2026-12',
     privacyNote: '这是公开版简历。如需完整 PDF，欢迎邮件联系。',
@@ -67,67 +37,47 @@ export const resumeData: ResumeData = {
   },
   skills: [
     {
-      title: '后端与 AI 应用',
-      icon: 'ri:server-line',
-      summary:
-        '开发 AI Agent 后端服务，将知识库检索接入流式对话，处理 PPT 批量配图和图像修复任务。为 Telegram 机器人实现工具调用、权限校验和长期记忆检索。',
-      coreSkills: ['Go', 'Gin', 'Rust', 'Actix Web', 'Node.js', 'NestJS'],
-      ecosystemSkills: [
-        'RAG',
-        'Hono',
-        'Protobuf',
-        'MCP',
-        'Agent Skills',
-        'n8n',
-      ],
-    },
-    {
-      title: '数据与部署',
-      icon: 'ri:database-2-line',
-      summary:
-        '设计数据表与角色权限，用队列处理后台任务并去重，部署容器化服务。',
-      coreSkills: ['PostgreSQL', 'MySQL', 'Redis', 'BullMQ', 'Docker'],
-      ecosystemSkills: [
-        'pgvector',
-        'Drizzle',
-        'SQLx',
-        'Supabase',
-        'Cloudflare',
-      ],
-    },
-    {
-      title: 'Web 前端',
+      title: 'Web 全栈主栈',
       icon: 'ri:code-s-slash-line',
       summary:
-        '在 Doc2X 主要用 React 和 TypeScript 优化原文与译文的同步滚动，开发画板编辑和进度恢复功能。此前在奔雷云用 Vue 3 开发建材企业项目管理系统。',
-      coreSkills: ['React', 'TypeScript', 'Canvas'],
+        '主用 React 与 TypeScript 构建高密度文档编辑与多语言国际站，基于 NestJS 与 Vue 3 交付企业级系统，以 Monorepo 治理多端共享架构。',
+      coreSkills: ['TypeScript', 'React', 'Node.js (NestJS)', 'Vue 3'],
       ecosystemSkills: [
-        'Vue 3',
-        'Web Worker',
-        'IndexedDB',
-        'Puppeteer',
-        'Playwright',
+        'Canvas / Web Worker / IndexedDB',
+        'i18n / SEO',
+        'Nx / Turborepo',
       ],
     },
     {
-      title: '桌面客户端与开发工具',
-      icon: 'ri:computer-line',
+      title: 'AI 应用与后端',
+      icon: 'ri:server-line',
       summary:
-        '用 Rust 加速桌面端文件扫描，让网页和桌面端共用图像处理代码。开发批量翻译工具。',
-      coreSkills: ['Electron', 'Rust', 'N-API', 'WebAssembly'],
-      ecosystemSkills: ['IPC', 'CLI', 'OAuth 2.0', 'Vitest', 'Nx', 'Turborepo'],
+        '独立开发流式 RAG 对话、PPT 编排与 Rust 图像修复微服务，落地前后端协议契约、安全授权及 MCP / Agent Skills 开发者生态。',
+      coreSkills: [
+        'RAG / 流式对话',
+        'AI Agent (MCP / Skills)',
+        'Go (Gin)',
+        'Rust (Actix / N-API / WASM)',
+      ],
+      ecosystemSkills: ['Protobuf', 'OAuth 2.0 / PKCE'],
+    },
+    {
+      title: '跨端、数据与工程',
+      icon: 'ri:database-2-line',
+      summary:
+        '主导 Electron 桌面端启动优化与发版交付，负责关系型/缓存数据建模、容器化上线以及自动化回归测试门禁。',
+      coreSkills: ['Electron', 'PostgreSQL', 'Redis', 'Docker'],
+      ecosystemSkills: ['MySQL', 'CI/CD', 'Playwright / Vitest'],
     },
   ],
-  experiences,
-  featuredProjects: resumeFeaturedProjects,
-  enterprisePortfolio: resumeEnterprisePortfolio,
+  experiences: resumeExperiences,
   featuredOpenSource: resumeFeaturedOpenSource,
   upstreamContributions: resumeUpstreamContributions,
   personalProjects: resumePersonalProjects,
   education: [
     {
       school: '国家开放大学',
-      degree: '非全日制本科',
+      degree: '计算机科学与技术 · 非全日制本科',
       period: '2025.09 – 2028.01（预计）',
       status: '在读',
     },
@@ -139,37 +89,28 @@ export const resumeData: ResumeData = {
     },
   ],
   headings: [
-    sectionHeading('experience'),
-    ...experiences.map(({ id, company }) => ({
-      depth: 3,
-      slug: id,
-      text: company,
-    })),
     sectionHeading('skills'),
-    sectionHeading('projects'),
-    ...resumeFeaturedProjects.map((project) => ({
-      depth: 3 as const,
-      slug: project.id,
-      text: project.title,
-    })),
-    {
-      depth: 3,
-      slug: resumeEnterprisePortfolio.id,
-      text: resumeEnterprisePortfolio.title,
-    },
-    sectionHeading('personal-projects'),
-    ...resumePersonalProjects.map((project) => ({
-      depth: 3 as const,
-      slug: project.id,
-      text: project.name,
-    })),
+    sectionHeading('experience'),
+    ...resumeExperiences.flatMap((experience) => [
+      { depth: 3 as const, slug: experience.id, text: experience.company },
+      ...(experience.deliverableGroups ?? []).map((group) => ({
+        depth: 3 as const,
+        slug: group.id,
+        text: group.title,
+      })),
+    ]),
     sectionHeading('open-source'),
+    { depth: 3, slug: 'oss-upstream-prs', text: '已合并的主流开源贡献' },
     {
       depth: 3,
       slug: resumeFeaturedOpenSource.id,
       text: resumeFeaturedOpenSource.name,
     },
-    { depth: 3, slug: 'oss-upstream-prs', text: '已合并的开源贡献' },
+    ...resumePersonalProjects.map((project) => ({
+      depth: 3 as const,
+      slug: project.id,
+      text: project.name,
+    })),
     sectionHeading('education'),
   ],
 };

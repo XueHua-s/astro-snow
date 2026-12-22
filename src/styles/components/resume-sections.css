@@ -1,9 +1,9 @@
-/* Resume section primitives: tiered pills, timeline rail, project callouts, and OSS cards */
+/* Resume section primitives: tiered pills, timeline rail, callouts, and OSS cards */
 
 .resume-skill-pill,
 .resume-tech-pill,
 .resume-category-chip,
-.resume-mini-chip {
+.resume-scale-badge {
   display: inline-flex;
   align-items: center;
   border-radius: 0.45rem;
@@ -39,12 +39,20 @@
   color: hsl(var(--muted-foreground));
 }
 
-.resume-mini-chip {
-  padding: 0.1rem 0.4rem;
-  font-size: 0.6875rem;
-  background: hsl(var(--shoka-blue) / 0.08);
-  border: 1px solid hsl(var(--shoka-blue) / 0.2);
-  color: hsl(var(--foreground));
+.resume-scale-badge {
+  padding: 0.12rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: hsl(var(--primary) / 0.08);
+  border: 1px solid hsl(var(--primary) / 0.24);
+  color: hsl(var(--primary));
+}
+
+/* FIXED: Frame upstream project marks so letterform logos read cleanly beside owner/repo labels. */
+.resume-pr-card img.resume-mark {
+  padding: 2px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
 }
 
 .resume-timeline {
@@ -195,17 +203,11 @@
   color: hsl(var(--primary));
 }
 
-.resume-toc .heading-link[href='#experience']::before {
-  content: '\f0b1';
-}
 .resume-toc .heading-link[href='#skills']::before {
   content: '\f1de';
 }
-.resume-toc .heading-link[href='#projects']::before {
-  content: '\f07c';
-}
-.resume-toc .heading-link[href='#personal-projects']::before {
-  content: '\f121';
+.resume-toc .heading-link[href='#experience']::before {
+  content: '\f0b1';
 }
 .resume-toc .heading-link[href='#open-source']::before {
   content: '\f126';

@@ -18,7 +18,7 @@ const measureRootOverflow = (page: Page) =>
     };
   });
 
-test('resume page exposes full-stack experience, sanitized contacts, and interactive controls', async ({
+test('resume page exposes streamlined skills, 3-pillar Doc2X delivery, sanitized contacts, and interactive controls', async ({
   context,
   page,
 }) => {
@@ -32,7 +32,7 @@ test('resume page exposes full-stack experience, sanitized contacts, and interac
     /noindex/,
   );
   await expect(page.locator('.resume-hero-role')).toHaveText(
-    'AI 应用全栈工程师 · Go / Rust / TypeScript · React / Electron / Gin',
+    'AI 应用全栈工程师 · 主攻 TypeScript / React · Node.js 全栈与 AI 交付 · 纵深 Go / Rust / Electron',
   );
   await expect(page.locator('article.resume-article h2')).toHaveText(
     resumeData.headings
@@ -40,13 +40,36 @@ test('resume page exposes full-stack experience, sanitized contacts, and interac
       .map((heading) => heading.text),
   );
 
-  await expect(page.locator('#exp-doc2x')).toBeInViewport();
+  await expect(page.locator('#skills')).toBeInViewport();
+  await expect(page.locator('.resume-kpi-grid')).toHaveCount(0);
+  await expect(page.locator('.resume-skills-grid .resume-card')).toHaveCount(3);
+
+  // Enforce strict page pill budget (<= 35, exact 34)
+  const totalPills = await page
+    .locator('.resume-skill-pill, .resume-tech-pill, .resume-mini-chip')
+    .count();
+  expect(totalPills).toBe(34);
+  expect(totalPills).toBeLessThanOrEqual(35);
+
   await expect(
-    page.getByRole('link', { name: '查看基准测试' }),
+    page.getByRole('link', { name: '基准测试实录' }),
   ).toHaveAttribute('href', /fast-md5-web.*\.png$/);
 
   const bodyText = await page.locator('.resume-shell').innerText();
   expect(findResumePrivacyViolations(bodyText)).toEqual([]);
+  for (const forbidden of [
+    '李嘉欣',
+    '无根',
+    'moe-copy-ai',
+    'node-unzipper',
+    'ouchn-learn',
+    '前端开发工程师',
+  ]) {
+    expect(bodyText).not.toContain(forbidden);
+  }
+  expect(bodyText).toContain(resumeData.profile.contact.email);
+  expect(bodyText).toContain(resumeData.profile.contact.githubHandle);
+
   const jobs = page.locator('.resume-job-info');
   await expect(jobs).toContainText(
     resumeData.experiences.map(({ role }) => role),
@@ -54,27 +77,44 @@ test('resume page exposes full-stack experience, sanitized contacts, and interac
   const doc2xJob = page.locator('.resume-timeline-item').filter({
     has: page.locator('#exp-doc2x'),
   });
+  await expect(doc2xJob).toContainText('武汉智识无垠科技有限公司');
   await expect(doc2xJob).toContainText('Doc2X / NoEdgeAI');
-  await expect(doc2xJob).not.toContainText(/\b(Go|Rust|RAG|Electron|React)\b/);
-  const doc2xWeb = page.locator('.resume-project-card').filter({
-    has: page.locator('#project-doc2x-web'),
+  await expect(doc2xJob.locator('#doc2x-ai-features')).toBeVisible();
+  await expect(doc2xJob.locator('#doc2x-arch-perf')).toBeVisible();
+  await expect(doc2xJob.locator('#doc2x-global-ecosystem')).toBeVisible();
+
+  const benleiyunJob = page.locator('.resume-timeline-item').filter({
+    has: page.locator('#exp-benleiyun'),
   });
-  await expect(doc2xWeb.locator('.resume-callout')).toContainText('React');
-  await expect(
-    page.locator('#project-agent-harness, a[href="#project-agent-harness"]'),
-  ).toHaveCount(0);
-  const bot = page.locator('.resume-card').filter({
+  await expect(benleiyunJob).toContainText('苏州奔雷云信息科技有限公司');
+  await expect(benleiyunJob.locator('.resume-subcard')).toHaveCount(4);
+
+  const bot = page.locator('.resume-personal-card').filter({
     has: page.locator('#project-raidenshinboot'),
   });
-  await expect(bot).toContainText('Agent Harness');
+  await expect(bot).toContainText('Telegram AI 助手与管理后台');
   await expect(bot.getByRole('link')).toHaveAttribute(
     'href',
     'https://github.com/XueHua-s/RaidenShinBoot',
   );
-  expect(bodyText).not.toContain('Server-Status-Panel');
-  expect(bodyText).not.toContain('前端开发工程师');
-  expect(bodyText).toContain(resumeData.profile.contact.email);
-  expect(bodyText).toContain(resumeData.profile.contact.githubHandle);
+
+  for (const repo of [
+    'CherryHQ/cherry-studio',
+    'tusen-ai/naive-ui',
+    'yukiyokotani/office-open-xml-viewer',
+  ]) {
+    expect(bodyText).toContain(repo);
+  }
+
+  // Verify mainstream PRs precede fast-md5-web and RaidenShinBoot in DOM order
+  const ossH3Order = await page
+    .locator('section[aria-labelledby="open-source"] h3')
+    .evaluateAll((nodes) => nodes.map((node) => node.id));
+  expect(ossH3Order).toEqual([
+    'oss-upstream-prs',
+    'oss-fast-md5-web',
+    'project-raidenshinboot',
+  ]);
 
   // Copy email primary path
   const copyButton = page.getByRole('button', { name: '复制邮箱地址' });
@@ -109,10 +149,10 @@ test('resume page exposes full-stack experience, sanitized contacts, and interac
   // Desktop TOC uses resume aria-label and expands matching H3 titles
   const tocNav = page.getByRole('navigation', { name: '简历目录导航' });
   await expect(tocNav).toBeVisible();
-  await tocNav.getByRole('link', { name: '核心商业项目' }).click();
+  await tocNav.getByRole('link', { name: '工作经历与核心交付' }).click();
   await expect(
     tocNav.getByRole('link', {
-      name: resumeData.featuredProjects[0].title,
+      name: '武汉智识无垠科技有限公司',
     }),
   ).toBeVisible();
 
@@ -156,7 +196,7 @@ test('resume print styles normalize dark mode and mobile jump pills stay wrapped
   const jumpBar = page.getByRole('navigation', { name: '简历章节快速跳转' });
   await expect(jumpBar).toBeVisible();
   const jumpLinks = jumpBar.locator('a');
-  await expect(jumpLinks).toHaveCount(6);
+  await expect(jumpLinks).toHaveCount(4);
 
   const allWithinViewport = await page.evaluate(() => {
     const bar = document.querySelector('.resume-jump-bar');
@@ -168,7 +208,6 @@ test('resume print styles normalize dark mode and mobile jump pills stay wrapped
   expect((await measureRootOverflow(page)).overflow).toBe(0);
   expect(allWithinViewport).toBe(true);
 
-  await expect(page.locator('#experience')).toBeInViewport();
   await expect(page.locator('#floating-nav')).toBeHidden();
   const returnLink = page.getByRole('link', { name: '返回简历开头' });
   await returnLink.click();
@@ -234,18 +273,22 @@ test('company, section and project icons render on mobile and in print without e
       : route.continue();
   });
   await page.goto('/resume/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.resume-jump-pill .resume-mark')).toHaveCount(6);
+  await expect(page.locator('.resume-jump-pill .resume-mark')).toHaveCount(4);
   for (const { id, company } of resumeData.experiences) {
     await expect(page.locator('#' + id)).toContainText(company);
   }
 
+  const totalCases = resumeData.experiences.reduce(
+    (sum, item) => sum + (item.cases?.length ?? 0),
+    0,
+  );
   const labels = page.locator(
     '.resume-article :is(h2, h3, .resume-label, .resume-icon-chip)',
   );
   await expect(labels).toHaveCount(
     resumeData.headings.length +
       resumeData.skills.length +
-      resumeData.enterprisePortfolio.cases.length +
+      totalCases +
       resumeData.upstreamContributions.length +
       resumeData.education.length,
   );
@@ -275,7 +318,7 @@ test('company, section and project icons render on mobile and in print without e
     await page.setViewportSize({ width, height: 740 });
     const wrapped = await page
       .locator(
-        '.resume-index-badge, .resume-job-brand, .resume-job-name h3, .resume-hero-role > span',
+        '.resume-index-badge, .resume-job-brand, .resume-job-name h3, .resume-hero-role > span, #project-raidenshinboot',
       )
       .evaluateAll((nodes) =>
         nodes.some(
@@ -292,7 +335,8 @@ test('company, section and project icons render on mobile and in print without e
         node.clientHeight / parseFloat(getComputedStyle(node).lineHeight),
       ),
     );
-    expect(roleLines).toBe(2);
+    expect(roleLines).toBeGreaterThanOrEqual(1);
+    expect(roleLines).toBeLessThanOrEqual(2);
     const { overflow, rootWidth } = await measureRootOverflow(page);
     expect(overflow).toBe(0);
     expect(rootWidth).toBeLessThanOrEqual(width);

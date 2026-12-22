@@ -15,11 +15,11 @@ const { profile, className } = Astro.props as ResumeHeroProps;
 <header
   id="resume-profile"
   class={cn(
-    'resume-hero-banner relative flex scroll-mt-20 flex-col items-start gap-4 rounded-2xl border border-border/70 p-6 md:p-4',
+    'resume-hero-banner relative flex scroll-mt-20 flex-col items-start gap-3.5 rounded-2xl border border-border/70 p-6 md:p-4',
     className,
   )}
 >
-  <div class="flex min-w-0 max-w-3xl flex-col gap-2 print:max-w-none">
+  <div class="flex min-w-0 max-w-4xl flex-col gap-2 print:max-w-none">
     <div class="flex flex-wrap items-center gap-2.5 md:gap-1.5">
       <p
         class="resume-hero-name text-3xl font-bold tracking-tight text-foreground md:text-2xl"
@@ -42,7 +42,7 @@ const { profile, className } = Astro.props as ResumeHeroProps;
       text={profile.role}
       class="resume-hero-role text-base font-semibold text-foreground/95 md:text-sm"
     />
-    <p class="text-sm/relaxed text-foreground/90">
+    <p class="resume-summary-box text-sm/relaxed text-foreground/90">
       {profile.positioning}
     </p>
     <p class="resume-print-hide text-xs text-muted-foreground/85">

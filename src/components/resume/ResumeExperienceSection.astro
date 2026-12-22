@@ -1,4 +1,5 @@
 ---
+import ResumeExperienceDeliverables from './ResumeExperienceDeliverables.astro';
 import ResumeIcon from './ResumeIcon.astro';
 import ResumeRole from './ResumeRole.astro';
 import ResumeSectionTitle from './ResumeSectionTitle.astro';
@@ -14,7 +15,7 @@ const { experiences } = Astro.props as ResumeExperienceSectionProps;
 <section class="resume-section" aria-labelledby="experience">
   <ResumeSectionTitle section="experience" />
 
-  <ol class="resume-timeline flex flex-col gap-4">
+  <ol class="resume-timeline flex flex-col gap-5">
     {
       experiences.map((item, idx) => (
         <li class="resume-timeline-item relative pl-6 md:pl-5">
@@ -25,7 +26,7 @@ const { experiences } = Astro.props as ResumeExperienceSectionProps;
             ]}
             aria-hidden="true"
           />
-          <div class="resume-card glass-flat flex flex-col gap-2.5 rounded-xl border border-border/60 p-4">
+          <div class="resume-experience-card resume-card glass-flat flex flex-col gap-3.5 rounded-2xl border border-border/65 p-5 md:p-4">
             <div class="resume-job-header">
               <div class="resume-job-info">
                 <div class="resume-job-name">
@@ -50,9 +51,41 @@ const { experiences } = Astro.props as ResumeExperienceSectionProps;
               </span>
             </div>
 
-            <p class="text-sm/relaxed text-foreground/90 md:text-xs/relaxed">
+            {item.links && item.links.length > 0 && (
+              <div class="resume-job-links flex flex-wrap items-center gap-1.5">
+                {item.links.map((link) => (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="resume-inline-link inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
+                  >
+                    <i
+                      class="fa-solid fa-arrow-up-right-from-square text-[10px]"
+                      aria-hidden="true"
+                    />
+                    <span>{link.label}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {item.stack && item.stack.length > 0 && (
+              <div class="resume-print-hide flex flex-wrap gap-1.5 print:hidden">
+                {item.stack.map((tech) => (
+                  <span class="resume-tech-pill">{tech}</span>
+                ))}
+              </div>
+            )}
+
+            <p class="resume-callout text-sm/relaxed text-foreground/90 md:text-xs/relaxed">
               {item.summary}
             </p>
+
+            <ResumeExperienceDeliverables
+              deliverableGroups={item.deliverableGroups}
+              cases={item.cases}
+            />
           </div>
         </li>
       ))

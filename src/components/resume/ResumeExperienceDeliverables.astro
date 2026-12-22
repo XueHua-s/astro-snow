@@ -1,0 +1,100 @@
+---
+import ResumeIcon from './ResumeIcon.astro';
+import type {
+  ResumeDeliverableGroup,
+  ResumeDeliveryCase,
+} from '@/types/resume';
+
+export interface ResumeExperienceDeliverablesProps {
+  deliverableGroups?: ResumeDeliverableGroup[];
+  cases?: ResumeDeliveryCase[];
+}
+
+const { deliverableGroups = [], cases = [] } =
+  Astro.props as ResumeExperienceDeliverablesProps;
+---
+
+{
+  deliverableGroups.length > 0 && (
+    <div class="resume-deliverables-list flex flex-col gap-4">
+      {deliverableGroups.map((group) => (
+        <div class="resume-deliverable-block flex flex-col gap-2.5 rounded-xl border border-border/55 p-4 md:p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3
+              id={group.id}
+              class="resume-subsection-title text-sm font-bold leading-snug text-foreground"
+            >
+              <ResumeIcon name={group.icon} />
+              <span
+                class="resume-index-badge"
+                aria-hidden="true"
+                data-index={group.index}
+              />
+              <span>{group.title}</span>
+            </h3>
+            <div class="resume-print-hide flex flex-wrap gap-1.5 print:hidden">
+              {group.stack.map((tech) => (
+                <span class="resume-tech-pill">{tech}</span>
+              ))}
+            </div>
+          </div>
+
+          <ul class="resume-highlights-list flex flex-col gap-2.5">
+            {group.highlights.map((item) => (
+              <li class="resume-highlight-item">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <strong class="text-sm font-semibold text-foreground">
+                    {item.title}
+                  </strong>
+                  {item.metric && (
+                    <span class="resume-impact-badge resume-print-hide tabular-nums print:hidden">
+                      {item.metric}
+                    </span>
+                  )}
+                  {item.prLinks && item.prLinks.length > 0 && (
+                    <span class="inline-flex flex-wrap items-center gap-1">
+                      {item.prLinks.map((pr) => (
+                        <a
+                          href={pr.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="resume-pr-badge"
+                        >
+                          {pr.label}
+                        </a>
+                      ))}
+                    </span>
+                  )}
+                </div>
+                <p class="mt-0.5 text-sm/relaxed text-foreground/85 md:text-xs/relaxed">
+                  {item.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+{
+  cases.length > 0 && (
+    <div class="resume-cases-grid grid grid-cols-2 gap-3 md:grid-cols-1">
+      {cases.map((item) => (
+        <div class="resume-subcard flex flex-col gap-2 rounded-xl border border-border/60 p-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="resume-label text-sm">
+              <ResumeIcon name={item.icon} />
+              <p class="text-sm font-semibold leading-snug text-foreground">
+                {item.title}
+              </p>
+            </div>
+            <span class="resume-category-chip shrink-0">{item.category}</span>
+          </div>
+          <p class="text-xs/relaxed text-foreground/85">{item.description}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
