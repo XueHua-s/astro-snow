@@ -59,16 +59,14 @@ export interface GraphQLPinnedRepoNode extends GraphQLRepoEnrichment {
   } | null;
 }
 
-export function normalizeOptionalString(
+function normalizeOptionalString(
   value: string | null | undefined,
 ): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
 }
 
-export function normalizeLicense(
-  spdxId: string | null | undefined,
-): string | null {
+function normalizeLicense(spdxId: string | null | undefined): string | null {
   const normalized = normalizeOptionalString(spdxId);
   if (!normalized || normalized.toUpperCase() === 'NOASSERTION') {
     return null;

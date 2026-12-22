@@ -6,7 +6,7 @@ import type {
 } from '../../../src/types/projects';
 
 export const PROJECTS_CACHE_FILE = 'src/cache/github-projects.json';
-export const SELF_REPO_NAME = 'astro-snow';
+const SELF_REPO_NAME = 'astro-snow';
 
 const FALLBACK_LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3178c6',
@@ -195,9 +195,7 @@ function isRepoSnapshot(value: unknown): value is GitHubRepoSnapshot {
   );
 }
 
-export function isValidProjectsCache(
-  value: unknown,
-): value is GitHubProjectsCache {
+function isValidProjectsCache(value: unknown): value is GitHubProjectsCache {
   if (!isRecord(value)) return false;
   if (value.schemaVersion !== 1) return false;
   if (typeof value.generatedAt !== 'string') return false;

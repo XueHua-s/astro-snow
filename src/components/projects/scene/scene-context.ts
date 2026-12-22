@@ -1,36 +1,54 @@
 import { createContext, useContext, type RefObject } from 'react';
 
-export type ThemeSnapListener = (mix: number) => void;
+export type ThemeChangeListener = (mix: number) => void;
 
 export interface SceneThemeBridge {
-  /** Initial light/dark mix captured on mount (0 = light, 1 = dark). */
+  /** Initial light/dark mix captured on mount (0 = daylight shrine, 1 = night festival). */
   readonly initialMix: number;
-  /** Animated theme mix: 0 = light studio, 1 = dark anime twilight. */
+  /** Animated theme mix: 0 = daylight shrine, 1 = night festival. */
   readonly mixRef: RefObject<number>;
-  /** Subscribe to synchronous snaps triggered inside View Transitions. */
-  subscribeSnap(listener: ThemeSnapListener): () => void;
-  /** Notify all subscribers synchronously before the View Transition snapshot. */
-  emitSnap(mix: number): void;
+  /** Subscribe to every theme mix update (animated lerps and synchronous View Transition snaps). */
+  subscribe(listener: ThemeChangeListener): () => void;
+  /** Update the current theme mix and notify all subscribers synchronously. */
+  setMix(mix: number): void;
+  /** Register an idempotent GPU resource cleanup invoked on canvas teardown. */
+  registerCleanup(cleanup: () => void): () => void;
+  /** Run all registered GPU cleanups cleanly before full WebGL context loss. */
+  runCleanups(): void;
 }
 
 export function createSceneThemeBridge(
   initialMix: number,
   mixRef: RefObject<number>,
 ): SceneThemeBridge {
-  const listeners = new Set<ThemeSnapListener>();
+  const listeners = new Set<ThemeChangeListener>();
+  const cleanups = new Set<() => void>();
 
   return {
     initialMix,
     mixRef,
-    subscribeSnap(listener: ThemeSnapListener) {
+    subscribe(listener: ThemeChangeListener) {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
-    emitSnap(mix: number) {
+    setMix(mix: number) {
+      if (Object.is(mixRef.current, mix)) return;
       mixRef.current = mix;
       listeners.forEach((listener) => listener(mix));
+    },
+    registerCleanup(cleanup: () => void) {
+      cleanups.add(cleanup);
+      return () => {
+        cleanups.delete(cleanup);
+      };
+    },
+    runCleanups() {
+      for (const cleanup of [...cleanups]) {
+        cleanups.delete(cleanup);
+        cleanup();
+      }
     },
   };
 }

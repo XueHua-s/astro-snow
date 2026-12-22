@@ -1,16 +1,18 @@
-import { useCallback, useEffect } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { memo, useCallback, useEffect } from 'react';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 import { useSceneThemeBridge } from './scene-context';
+import { createIdempotentDisposer } from './scene-dispose';
 
 /**
  * Generates a lightweight procedural studio IBL environment map via
- * PMREMGenerator + RoomEnvironment (zero external .hdr files) and keeps
- * environmentIntensity + ACES toneMappingExposure synced with Light/Dark mode.
+ * PMREMGenerator + RoomEnvironment (zero external .hdr files), reacts cleanly
+ * to unified SceneThemeBridge updates, and retains single ownership of
+ * `envTarget` disposal across both React unmount and ClientRouter swap.
  */
-export default function SceneEnvironment() {
+const SceneEnvironment = memo(function SceneEnvironment() {
   const { gl, scene, invalidate } = useThree();
   const themeBridge = useSceneThemeBridge();
 
@@ -37,27 +39,31 @@ export default function SceneEnvironment() {
     const envTarget = pmrem.fromScene(room, 0.04);
     room.dispose();
     // FIXED: Release PMREMGenerator temporary baking targets immediately after
-    // fromScene() finishes; envTarget.texture remains valid until cleanup.
+    // fromScene() finishes; envTarget remains owned by this single disposer.
     pmrem.dispose();
 
     scene.environment = envTarget.texture;
     applyEnvironmentTheme(themeBridge.mixRef.current);
     invalidate();
 
-    const unsub = themeBridge.subscribeSnap(applyEnvironmentTheme);
-
-    return () => {
-      unsub();
+    const disposeEnv = createIdempotentDisposer(() => {
       if (scene.environment === envTarget.texture) {
         scene.environment = null;
       }
       envTarget.dispose();
+    });
+
+    const unsubTheme = themeBridge.subscribe(applyEnvironmentTheme);
+    const unsubCleanup = themeBridge.registerCleanup(disposeEnv);
+
+    return () => {
+      unsubTheme();
+      unsubCleanup();
+      disposeEnv();
     };
   }, [applyEnvironmentTheme, gl, invalidate, scene, themeBridge]);
 
-  useFrame(() => {
-    applyEnvironmentTheme(themeBridge.mixRef.current);
-  });
-
   return null;
-}
+});
+
+export default SceneEnvironment;

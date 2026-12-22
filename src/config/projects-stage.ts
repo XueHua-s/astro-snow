@@ -26,14 +26,6 @@ export interface UpstreamStageExhibitSpec {
   highlights: string[];
 }
 
-export const UPSTREAM_ICON_OVERRIDES: Readonly<Record<string, string>> = {
-  'cherryhq/cherry-studio': '/img/projects/icons/cherry-studio.svg',
-  'tusen-ai/naive-ui': '/img/projects/icons/naive-ui.svg',
-  'yukiyokotani/office-open-xml-viewer':
-    '/img/projects/icons/office-open-xml-viewer.png',
-  'pycqa/isort': '/img/projects/icons/isort.png',
-};
-
 export const OWNED_STAGE_EXHIBITS: readonly OwnedStageExhibitSpec[] = [
   {
     repoName: 'fast-md5-web',
@@ -78,6 +70,8 @@ export const OWNED_STAGE_EXHIBIT_MAP: ReadonlyMap<
   OwnedStageExhibitSpec
 > = new Map(OWNED_STAGE_EXHIBITS.map((spec) => [spec.repoName, spec]));
 
+// Cross-module contract: keep UPSTREAM_STAGE_EXHIBITS.length <= MAX_EXTRA_REPOS
+// (3) in `src/lib/projects/live-stars-cache.ts` so all upstream exhibits sync live.
 export const UPSTREAM_STAGE_EXHIBITS: readonly UpstreamStageExhibitSpec[] = [
   {
     fullName: 'CherryHQ/cherry-studio',
@@ -137,6 +131,16 @@ export const UPSTREAM_STAGE_EXHIBITS: readonly UpstreamStageExhibitSpec[] = [
     ],
   },
 ];
+
+export const UPSTREAM_ICON_OVERRIDES: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(
+    UPSTREAM_STAGE_EXHIBITS.map((item) => [
+      item.fullName.toLowerCase(),
+      item.icon,
+    ]),
+  ),
+  'pycqa/isort': '/img/projects/icons/isort.png',
+};
 
 export const STAGE_UPSTREAM_FULL_NAMES: readonly string[] =
   UPSTREAM_STAGE_EXHIBITS.map((item) => item.fullName);

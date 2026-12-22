@@ -1,17 +1,14 @@
-import { Suspense, use, useEffect, useMemo, type RefObject } from 'react';
+import { memo, Suspense, useCallback, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ErrorBoundary } from 'react-error-boundary';
 import * as THREE from 'three';
 import type { StageExhibitOrigin } from '@/types/projects';
 import type { ExhibitMaterialSet } from './exhibit-materials';
-import { cloneGlbScene, loadGlbAsset, STAGE_MODEL_URLS } from './glb-loader';
-import {
-  disposeGlbMaterialBindings,
-  syncGlbMaterialBindings,
-  upgradeGlbMaterials,
-} from './glb-materials';
+import { STAGE_MODEL_URLS } from './glb-loader';
+import { syncGlbMaterialBindings } from './glb-materials';
 import { useSceneThemeBridge } from './scene-context';
 import type { SculptureGeometrySet } from './sculpture-geometries';
+import { useGlbSceneInstance } from './useGlbSceneInstance';
 
 interface GlbPedestalModelProps {
   origin: StageExhibitOrigin;
@@ -50,7 +47,7 @@ function normalizePedestalGroup(
   );
 }
 
-function GlbPedestalContent({
+const GlbPedestalContent = memo(function GlbPedestalContent({
   pedestalRadius,
   pedestalHeight,
   accentColor,
@@ -59,42 +56,29 @@ function GlbPedestalContent({
   dimRef,
 }: Omit<GlbPedestalModelProps, 'origin' | 'geometries' | 'fallbackMaterials'>) {
   const themeBridge = useSceneThemeBridge();
-  const gltf = use(loadGlbAsset(STAGE_MODEL_URLS.pedestal));
+  const normalize = useCallback(
+    (group: THREE.Group) =>
+      normalizePedestalGroup(group, pedestalRadius, pedestalHeight),
+    [pedestalHeight, pedestalRadius],
+  );
 
-  const { sceneGroup, bindings } = useMemo(() => {
-    const cloned = cloneGlbScene(gltf.scene);
-    normalizePedestalGroup(cloned, pedestalRadius, pedestalHeight);
-    const nextBindings = upgradeGlbMaterials(cloned, {
+  const { sceneGroup, bindings } = useGlbSceneInstance(
+    STAGE_MODEL_URLS.pedestal,
+    {
       accentColor,
-      initialMix: themeBridge.initialMix,
       overrideEmissiveWithAccent: true,
       pedestalStyle: true,
-    });
-    return { sceneGroup: cloned, bindings: nextBindings };
-  }, [
-    accentColor,
-    gltf.scene,
-    pedestalHeight,
-    pedestalRadius,
-    themeBridge.initialMix,
-  ]);
-
-  useEffect(() => {
-    const apply = (mix: number) =>
-      syncGlbMaterialBindings(
-        bindings,
-        mix,
-        hoverRef.current,
-        selectRef.current,
-        dimRef.current,
-      );
-    apply(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(apply);
-    return () => {
-      unsub();
-      disposeGlbMaterialBindings(bindings);
-    };
-  }, [bindings, dimRef, hoverRef, selectRef, themeBridge]);
+      normalize,
+      syncOnThemeChange: (b, mix) =>
+        syncGlbMaterialBindings(
+          b,
+          mix,
+          hoverRef.current,
+          selectRef.current,
+          dimRef.current,
+        ),
+    },
+  );
 
   useFrame((state) => {
     syncGlbMaterialBindings(
@@ -108,19 +92,23 @@ function GlbPedestalContent({
   });
 
   return <primitive object={sceneGroup} />;
-}
+});
 
 /**
  * Loads `/models/projects/stage-pedestal.glb` normalized to exact shrine plinth
  * bounds and restyled at runtime into weathered dark Japanese granite, dark
  * cedar lacquer, muted antique brass, and smoked indigo top inlay.
  */
-export default function GlbPedestalModel(props: GlbPedestalModelProps) {
+const GlbPedestalModel = memo(function GlbPedestalModel(
+  props: GlbPedestalModelProps,
+) {
   const isOwned = props.origin === 'owned';
   const fallback = (
     <group>
       <mesh
         position={[0, props.pedestalHeight * 0.44, 0]}
+        castShadow
+        receiveShadow
         geometry={
           isOwned
             ? props.geometries.heroPlinth
@@ -130,6 +118,8 @@ export default function GlbPedestalModel(props: GlbPedestalModelProps) {
       />
       <mesh
         position={[0, props.pedestalHeight * 0.92, 0]}
+        castShadow
+        receiveShadow
         geometry={
           isOwned
             ? props.geometries.heroPlinthCap
@@ -161,4 +151,6 @@ export default function GlbPedestalModel(props: GlbPedestalModelProps) {
       </Suspense>
     </ErrorBoundary>
   );
-}
+});
+
+export default GlbPedestalModel;

@@ -1,20 +1,19 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
-  computeInspectorViewOffset,
-  MOBILE_OVERVIEW_CAMERA_PRESET,
-  OVERVIEW_CAMERA_PRESET,
-  type Vec3Tuple,
-} from '@/lib/projects/scene-theme';
-import {
   CAMERA_LIMITS,
   computeSteppedZoomDistance,
   computeWheelZoomDistance,
-  prefersReducedMotion,
   syncCameraViewOffset,
 } from './camera-helpers';
+import {
+  MOBILE_OVERVIEW_CAMERA_PRESET,
+  OVERVIEW_CAMERA_PRESET,
+  type Vec3Tuple,
+} from './stage-constants';
+import { computeInspectorViewOffset } from './stage-placements';
 
 interface CameraTargetPlacement {
   readonly cameraPosition: Vec3Tuple;
@@ -25,6 +24,7 @@ interface CameraRigProps {
   selectedPlacement: CameraTargetPlacement | null;
   resetSignal: number;
   coarsePointer: boolean;
+  reducedMotion?: boolean;
   isInStageInspectorOpen?: boolean;
   zoomSignal?: { seq: number; delta: number };
 }
@@ -34,10 +34,11 @@ const VIEW_OFFSET_RATE = 8.5;
 const DOLLY_LERP_RATE = 10;
 const SETTLE_EPSILON = 0.02;
 
-export default function CameraRig({
+const CameraRig = memo(function CameraRig({
   selectedPlacement,
   resetSignal,
   coarsePointer,
+  reducedMotion = false,
   isInStageInspectorOpen = false,
   zoomSignal,
 }: CameraRigProps) {
@@ -50,6 +51,12 @@ export default function CameraRig({
   const dollyTargetDistRef = useRef<number | null>(null);
   const currentViewOffsetRef = useRef(0);
   const hasViewOffsetRef = useRef(false);
+  const lastAppliedViewRef = useRef({ width: 0, height: 0, offsetX: -1 });
+  const reducedMotionRef = useRef(reducedMotion);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
 
   const overviewPreset = coarsePointer
     ? MOBILE_OVERVIEW_CAMERA_PRESET
@@ -82,13 +89,9 @@ export default function CameraRig({
     controls.maxAzimuthAngle = Infinity;
 
     // FIXED: Unconditionally set touchAction = 'pan-y' after OrbitControls init
-    // so vertical touch scroll works on hybrid laptops and iPads with keyboards;
-    // mouse drag is unaffected by CSS touch-action.
+    // so vertical touch scroll works on hybrid laptops and iPads with keyboards.
     dom.style.touchAction = 'pan-y';
-    if (!coarsePointer) {
-      dom.style.cursor = 'grab';
-    }
-
+    if (!coarsePointer) dom.style.cursor = 'grab';
     camera.position.set(...overviewPreset.position);
     controls.target.set(...overviewPreset.target);
     controls.update();
@@ -102,18 +105,14 @@ export default function CameraRig({
       if (!coarsePointer) dom.style.cursor = 'grab';
     };
     const handleChange = () => invalidate();
-
     const handleWheel = (event: WheelEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       flyingRef.current = false;
-      const currentDist =
+      const dist =
         dollyTargetDistRef.current ??
         camera.position.distanceTo(controls.target);
-      dollyTargetDistRef.current = computeWheelZoomDistance(
-        currentDist,
-        event.deltaY,
-      );
+      dollyTargetDistRef.current = computeWheelZoomDistance(dist, event.deltaY);
       invalidate();
     };
 
@@ -135,6 +134,7 @@ export default function CameraRig({
       controlsRef.current = null;
       hasViewOffsetRef.current = false;
       currentViewOffsetRef.current = 0;
+      lastAppliedViewRef.current = { width: 0, height: 0, offsetX: -1 };
     };
   }, [camera, coarsePointer, gl.domElement, invalidate, overviewPreset]);
 
@@ -157,7 +157,7 @@ export default function CameraRig({
       goalTarget.set(...overviewPreset.target);
     }
 
-    if (prefersReducedMotion() && controlsRef.current) {
+    if (reducedMotionRef.current && controlsRef.current) {
       camera.position.copy(goalPosition);
       controlsRef.current.target.copy(goalTarget);
       controlsRef.current.update();
@@ -193,19 +193,23 @@ export default function CameraRig({
   }, [camera, invalidate, zoomSignal]);
 
   useEffect(() => {
-    // FIXED: isInStageInspectorOpen is already gated by !isMobile, so tablets
-    // with coarse pointers also need horizontal view-offset framing.
     const targetOffset = isInStageInspectorOpen
       ? computeInspectorViewOffset(size.width, true)
       : 0;
-    if (prefersReducedMotion()) currentViewOffsetRef.current = targetOffset;
+    if (reducedMotionRef.current) currentViewOffsetRef.current = targetOffset;
+    const offsetX = currentViewOffsetRef.current;
     hasViewOffsetRef.current = syncCameraViewOffset(
       camera,
       size.width,
       size.height,
-      currentViewOffsetRef.current,
+      offsetX,
       hasViewOffsetRef.current,
     );
+    lastAppliedViewRef.current = {
+      width: size.width,
+      height: size.height,
+      offsetX,
+    };
     invalidate();
   }, [camera, invalidate, isInStageInspectorOpen, size.height, size.width]);
 
@@ -250,7 +254,7 @@ export default function CameraRig({
       : 0;
     const currentOffset = currentViewOffsetRef.current;
     if (Math.abs(currentOffset - targetOffset) >= 0.35) {
-      const nextOffset = prefersReducedMotion()
+      const nextOffset = reducedMotionRef.current
         ? targetOffset
         : THREE.MathUtils.lerp(
             currentOffset,
@@ -264,15 +268,32 @@ export default function CameraRig({
       currentViewOffsetRef.current = targetOffset;
     }
 
-    hasViewOffsetRef.current = syncCameraViewOffset(
-      camera,
-      size.width,
-      size.height,
-      currentViewOffsetRef.current,
-      hasViewOffsetRef.current,
-    );
+    // FIXED: Only call setViewOffset/updateProjectionMatrix when dimensions or
+    // horizontal inspector offset actually changed since the previous frame.
+    const offsetX = currentViewOffsetRef.current;
+    const prev = lastAppliedViewRef.current;
+    if (
+      prev.width !== size.width ||
+      prev.height !== size.height ||
+      prev.offsetX !== offsetX
+    ) {
+      hasViewOffsetRef.current = syncCameraViewOffset(
+        camera,
+        size.width,
+        size.height,
+        offsetX,
+        hasViewOffsetRef.current,
+      );
+      lastAppliedViewRef.current = {
+        width: size.width,
+        height: size.height,
+        offsetX,
+      };
+    }
     controls.update();
   });
 
   return null;
-}
+});
+
+export default CameraRig;

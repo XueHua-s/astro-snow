@@ -5,6 +5,17 @@ import {
   computeWheelZoomDistance,
 } from '@/components/projects/scene/camera-helpers';
 import {
+  MOBILE_OVERVIEW_CAMERA_PRESET,
+  OVERVIEW_CAMERA_PRESET,
+  SHRINE_LANDMARKS,
+  STAGE_CAMERA_FOV,
+  STAGE_RADII,
+} from '@/components/projects/scene/stage-constants';
+import {
+  computeInspectorViewOffset,
+  computeStageExhibitPlacements,
+} from '@/components/projects/scene/stage-placements';
+import {
   createDprGovernor,
   DPR_LIMITS,
   getInitialDpr,
@@ -12,16 +23,9 @@ import {
   supportsWebGL2,
 } from '@/lib/projects/capability';
 import {
-  computeInspectorViewOffset,
-  computeStageExhibitPlacements,
   createSeededRandom,
   getScenePalette,
-  MOBILE_OVERVIEW_CAMERA_PRESET,
-  OVERVIEW_CAMERA_PRESET,
   SCENE_THEME_PALETTES,
-  SHRINE_LANDMARKS,
-  STAGE_CAMERA_FOV,
-  STAGE_RADII,
 } from '@/lib/projects/scene-theme';
 import type {
   ExhibitShape,
@@ -94,10 +98,6 @@ describe('scene-theme tokens and deterministic PRNG', () => {
     expect(dark).toEqual(SCENE_THEME_PALETTES.dark);
     expect(light.mode).toBe('light');
     expect(dark.mode).toBe('dark');
-    expect(light.sakuraPrimary).toBe('#e9536a');
-    expect(dark.sakuraPrimary).toBe('#f18bb3');
-    expect(light.skyPrimary).toBe('#38a3db');
-    expect(dark.skyPrimary).toBe('#9ad5f2');
     expect(light.toneMappingExposure).toBeLessThan(dark.toneMappingExposure);
     expect(light.envIntensity).toBeGreaterThan(dark.envIntensity);
 
@@ -112,26 +112,15 @@ describe('scene-theme tokens and deterministic PRNG', () => {
       expect(palette.petalColors).toHaveLength(3);
       expect(palette.fireflyColors).toHaveLength(3);
       for (const hex of [
-        palette.canvasBg,
-        palette.sakuraPrimary,
-        palette.sakuraGlow,
-        palette.skyPrimary,
-        palette.skyIce,
         palette.crystalCore,
-        palette.crystalTint,
-        palette.stageBase,
         palette.stageEdge,
         palette.porcelainColor,
         palette.contactShadowColor,
-        palette.floorInner,
-        palette.floorOuter,
         palette.ambientColor,
         palette.hemiSkyColor,
         palette.hemiGroundColor,
         palette.keyLightColor,
         palette.rimLightColor,
-        palette.sakuraFillColor,
-        palette.cyanFillColor,
         palette.fogColor,
         ...palette.petalColors,
         ...palette.fireflyColors,
@@ -277,7 +266,7 @@ describe('computeStageExhibitPlacements (Inazuma Shrine v3 layout)', () => {
     expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.65, 20.8]);
     expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 1.48, -0.7]);
     expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 9.6, 25.4]);
-    expect(STAGE_RADII.skyDomeRadius).toBeGreaterThanOrEqual(60);
+    expect(STAGE_RADII.skyDomeRadius).toBeGreaterThanOrEqual(115);
     expect(STAGE_RADII.waterSurfaceY).toBe(0.42);
   });
 
@@ -360,7 +349,8 @@ describe('capability probes and DPR governor', () => {
   });
 
   it('caps initial DPR by pointer type and native devicePixelRatio', () => {
-    expect(getInitialDpr(false, 2)).toBe(1.6);
+    expect(getInitialDpr(false, 2)).toBe(2);
+    expect(getInitialDpr(false, 3)).toBe(2);
     expect(getInitialDpr(true, 3)).toBe(1.2);
     expect(getInitialDpr(false, 1)).toBe(1);
     expect(getInitialDpr(true, 0.5)).toBe(0.85);

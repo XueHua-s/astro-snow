@@ -1,5 +1,5 @@
 export const DPR_LIMITS = {
-  desktopMax: 1.6,
+  desktopMax: 2,
   mobileMax: 1.2,
   floor: 0.85,
   step: 0.2,
@@ -54,6 +54,15 @@ export function supportsWebGL2(doc?: Document): boolean {
   }
 }
 
+let cachedWebGLSupport: boolean | null = null;
+
+/** Cached WebGL2 probe for React runtime hydration without repeated context creation. */
+export function defaultCheckWebGL(): boolean {
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
+  cachedWebGLSupport = supportsWebGL2();
+  return cachedWebGLSupport;
+}
+
 /** Detects coarse touch pointers safely (returns false in SSR/Node). */
 export function isCoarsePointer(win?: Window): boolean {
   const targetWin = win ?? (typeof window !== 'undefined' ? window : undefined);
@@ -62,8 +71,8 @@ export function isCoarsePointer(win?: Window): boolean {
 }
 
 /**
- * Returns capped initial canvas DPR: 1.6 max on desktop, 1.2 max on coarse
- * mobile pointers, clamped by native devicePixelRatio when available.
+ * Returns capped initial canvas DPR: 2.0 max on desktop (crisp Retina), 1.2 max
+ * on coarse mobile pointers, clamped by native devicePixelRatio when available.
  */
 export function getInitialDpr(
   coarse: boolean,

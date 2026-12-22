@@ -1,18 +1,61 @@
-import { useMediaQuery as useCoreMediaQuery } from '@reactuses/core';
+import { useCallback, useSyncExternalStore } from 'react';
+
+interface SharedMediaEntry {
+  media: MediaQueryList;
+  listeners: Set<() => void>;
+  handler: () => void;
+}
+
+// FIXED: Deduplicate MediaQueryList listeners per query string across all React
+// consumers instead of attaching a separate native listener per hook call.
+const sharedMediaPool = new Map<string, SharedMediaEntry>();
+
+function subscribeMediaQuery(query: string, listener: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  let entry = sharedMediaPool.get(query);
+  if (!entry) {
+    const media = window.matchMedia(query);
+    const listeners = new Set<() => void>();
+    const handler = () => {
+      for (const cb of listeners) cb();
+    };
+    media.addEventListener('change', handler);
+    entry = { media, listeners, handler };
+    sharedMediaPool.set(query, entry);
+  }
+  entry.listeners.add(listener);
+  return () => {
+    const current = sharedMediaPool.get(query);
+    if (!current) return;
+    current.listeners.delete(listener);
+    if (current.listeners.size === 0) {
+      current.media.removeEventListener('change', current.handler);
+      sharedMediaPool.delete(query);
+    }
+  };
+}
+
+function getMediaQuerySnapshot(query: string): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return (
+    sharedMediaPool.get(query)?.media.matches ??
+    window.matchMedia(query).matches
+  );
+}
+
+const getServerSnapshot = () => false;
 
 /**
- * Thin project-scoped wrapper around `@reactuses/core`'s `useMediaQuery`.
- * Returns `false` as the SSR/server snapshot, which prevents hydration
- * mismatches on queries that cannot be evaluated server-side.
- *
- * Prefer the named variants below (`useIsMobile`, `useIsTablet`, etc.) for
- * the breakpoints already defined in the design system.
- *
- * @param query - A valid CSS media query string, e.g. "(max-width: 768px)"
- * @returns `true` while the query matches; `false` otherwise (including SSR)
+ * Shared project-scoped media-query hook with SSR-safe `false` snapshot and
+ * deduplicated native `MediaQueryList` listeners per query string.
  */
 export function useMediaQuery(query: string): boolean {
-  return useCoreMediaQuery(query, false);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => subscribeMediaQuery(query, onStoreChange),
+    [query],
+  );
+  const getSnapshot = useCallback(() => getMediaQuerySnapshot(query), [query]);
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
 /** Mobile (max-width: 768px) */

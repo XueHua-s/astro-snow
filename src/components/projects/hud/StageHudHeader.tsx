@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { LiveStarsSource } from '@/types/projects';
 import { cn } from '@/lib/utils';
 import { formatCompactCount, formatSyncTimeLabel } from './project-meta';
@@ -60,7 +61,7 @@ function getSyncMeta(
   };
 }
 
-export default function StageHudHeader({
+const StageHudHeader = memo(function StageHudHeader({
   stageExhibitCount,
   totalStars,
   starsSource,
@@ -168,4 +169,6 @@ export default function StageHudHeader({
       </div>
     </header>
   );
-}
+});
+
+export default StageHudHeader;

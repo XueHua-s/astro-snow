@@ -51,7 +51,7 @@ const CAUSTIC_POOL_FRAGMENT = /* glsl */ `
 
     // Inner ambient occlusion directly beneath the floating 3D icon
     float ao = exp(-r * r * 7.2) * mix(0.24, 0.44, uThemeMix) * uPulse;
-    // Outer soft accent-colored caustic bounce ring on the crystal top inset
+    // Outer soft accent-colored caustic bounce ring on the lacquer pedestal inlay
     float ring = exp(-pow((r - 0.56) * 4.2, 2.0)) * smoothstep(1.0, 0.65, r);
     float causticStrength =
       ring *

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
@@ -30,7 +30,9 @@ function wrapSpan(value: number, span: number): number {
  * 2. Warm glowing golden anime fireflies (萤火虫) pulsing softly around the
  *    Koi Pond, Central Shrine, Torii lanterns, and sakura roots at night.
  */
-export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
+const PetalSnowField = memo(function PetalSnowField({
+  coarsePointer,
+}: PetalSnowFieldProps) {
   const themeBridge = useSceneThemeBridge();
   const petalCount = coarsePointer ? MOBILE_PETAL_COUNT : DESKTOP_PETAL_COUNT;
   const fireflyCount = coarsePointer
@@ -142,7 +144,7 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
 
   useEffect(() => {
     applyThemeColors(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(applyThemeColors);
+    const unsub = themeBridge.subscribe(applyThemeColors);
     return () => {
       unsub();
       petalGeometry.dispose();
@@ -154,21 +156,6 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
     const t = state.clock.elapsedTime;
     const mix = themeBridge.mixRef.current;
     const camPos = state.camera.position;
-
-    if (petalMatRef.current) {
-      petalMatRef.current.emissiveIntensity = 0.24 + mix * 0.34;
-    }
-    if (fireflyMatRef.current) {
-      fireflyMatRef.current.emissive
-        .copy(colorScratch.dayFireflyEmissive)
-        .lerp(colorScratch.nightFireflyEmissive, mix);
-      fireflyMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
-        0.45,
-        2.8,
-        mix,
-      );
-      fireflyMatRef.current.opacity = THREE.MathUtils.lerp(0.26, 0.94, mix);
-    }
 
     const petalMesh = petalMeshRef.current;
     if (petalMesh) {
@@ -239,9 +226,13 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
 
         const distToCam = Math.hypot(x - camPos.x, y - camPos.y, z - camPos.z);
         const camFade =
-          distToCam <= 3.0
+          distToCam <= PETAL_FIELD_BOUNDS.fireflyCameraExcludeMin
             ? 0
-            : THREE.MathUtils.smoothstep(distToCam, 3.0, 4.8);
+            : THREE.MathUtils.smoothstep(
+                distToCam,
+                PETAL_FIELD_BOUNDS.fireflyCameraExcludeMin,
+                PETAL_FIELD_BOUNDS.fireflyCameraExcludeFadeEnd,
+              );
 
         dummy.position.set(x, y, z);
         dummy.rotation.set(0, 0, 0);
@@ -292,4 +283,6 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
       </instancedMesh>
     </group>
   );
-}
+});
+
+export default PetalSnowField;

@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { memo, useMemo, useSyncExternalStore } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { createDprGovernor } from '@/lib/projects/capability';
 
@@ -68,7 +68,7 @@ export function useIsStageRuntimePaused(): boolean {
   return isHidden || isThemeTransitioning;
 }
 
-export function DprGovernorDriver({
+export const DprGovernorDriver = memo(function DprGovernorDriver({
   initialDpr,
   active,
   onDprChange,
@@ -87,4 +87,4 @@ export function DprGovernorDriver({
   });
 
   return null;
-}
+});

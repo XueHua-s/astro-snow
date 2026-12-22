@@ -3,6 +3,7 @@ type DualNum = readonly [light: number, dark: number];
 
 export interface AnimeToonProfile {
   readonly color: DualHex;
+  readonly texturedColor: DualHex;
   readonly shadowTint: DualHex;
   readonly highlightTint: DualHex;
   readonly rimColor: DualHex;
@@ -12,6 +13,7 @@ export interface AnimeToonProfile {
   readonly emissiveIntensity: DualNum;
   readonly specStrength?: number;
   readonly specPower?: number;
+  readonly normalScale?: number;
   readonly alphaTest?: number;
   readonly doubleSided?: boolean;
   readonly transparent?: boolean;
@@ -21,28 +23,30 @@ export interface AnimeToonProfile {
   readonly foliageWrap?: boolean;
   readonly waterShimmer?: boolean;
   readonly lanternPulse?: boolean;
-  readonly preserveMap?: boolean;
 }
 
 /**
  * Calibrated Genshin Impact Inazuma / Makoto Shinkai anime cel-shading profiles
  * for all 15 MAT_ANIME_* world slots plus the 4 Japanese pedestal restyle slots.
- * Shadows shift into cool pastel lavender-blue (Day) and deep indigo-violet
- * (Night) — never sterile grey PBR.
+ * Untextured meshes use `color`; textured meshes preserve `source.map` and use
+ * `texturedColor` multipliers (clean warm-white Day, cool moonlit indigo Night).
  */
 export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   MAT_ANIME_GRASS: {
     color: ['#4c9b54', '#1d3746'],
-    shadowTint: ['#3e6aa8', '#151940'],
+    texturedColor: ['#fafcf8', '#6c84b2'],
+    shadowTint: ['#3e6aa8', '#22295c'],
     highlightTint: ['#e4f2c8', '#9bbef5'],
     rimColor: ['#bfe8a8', '#5b88c9'],
     rimStrength: [0.14, 0.14],
     rimPower: 3.5,
-    emissive: ['#2a552a', '#0c182a'],
-    emissiveIntensity: [0.04, 0.08],
+    emissive: ['#2a552a', '#10203a'],
+    emissiveIntensity: [0.04, 0.1],
+    normalScale: 0.55,
   },
   MAT_ANIME_MOSS: {
     color: ['#4d9c54', '#1c423d'],
+    texturedColor: ['#f8fcf6', '#5e7a9a'],
     shadowTint: ['#4167ab', '#141a3e'],
     highlightTint: ['#e8ffd4', '#86c4d8'],
     rimColor: ['#b4f0a8', '#5298ad'],
@@ -50,9 +54,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     rimPower: 3.0,
     emissive: ['#285930', '#0c2026'],
     emissiveIntensity: [0.04, 0.08],
+    normalScale: 0.6,
   },
   MAT_ANIME_FLAGSTONE: {
     color: ['#dad6e2', '#4c4e78'],
+    texturedColor: ['#ffffff', '#8894c8'],
     shadowTint: ['#7687cf', '#22214f'],
     highlightTint: ['#fff9f0', '#b8cbff'],
     rimColor: ['#fff6f0', '#96a8eb'],
@@ -60,9 +66,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     rimPower: 3.5,
     emissive: ['#cfc9de', '#1e2142'],
     emissiveIntensity: [0.05, 0.08],
+    normalScale: 0.7,
   },
   MAT_ANIME_GRANITE: {
     color: ['#9496b2', '#373b5c'],
+    texturedColor: ['#ffffff', '#828cc0'],
     shadowTint: ['#5c69b2', '#1a1b42'],
     highlightTint: ['#fff8ee', '#aebfff'],
     rimColor: ['#dce6ff', '#8397de'],
@@ -70,9 +78,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     rimPower: 3.0,
     emissive: ['#787da0', '#181b38'],
     emissiveIntensity: [0.04, 0.08],
+    normalScale: 0.75,
   },
   MAT_ANIME_WATER: {
     color: ['#34b9ee', '#1a4a82'],
+    texturedColor: ['#f2fcff', '#628ac4'],
     shadowTint: ['#3a7ecc', '#13224e'],
     highlightTint: ['#e8fcff', '#a8d8ff'],
     rimColor: ['#e8fbff', '#9dd8ff'],
@@ -84,11 +94,12 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     specPower: 36,
     transparent: true,
     depthWrite: false,
-    opacity: [0.76, 0.84],
+    opacity: [0.6, 0.7],
     waterShimmer: true,
   },
   MAT_ANIME_VERMILION: {
     color: ['#e84e3d', '#cf3f3a'],
+    texturedColor: ['#ffffff', '#dc94a2'],
     shadowTint: ['#8f3e7a', '#42163d'],
     highlightTint: ['#ffe8cf', '#ffbfa8'],
     rimColor: ['#ffc0a8', '#ff9882'],
@@ -98,9 +109,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     emissiveIntensity: [0.07, 0.18],
     specStrength: 0.18,
     specPower: 24,
+    normalScale: 0.65,
   },
   MAT_ANIME_DARK_WOOD: {
     color: ['#543634', '#2e1f2e'],
+    texturedColor: ['#ffffff', '#8f92bc'],
     shadowTint: ['#3f3262', '#1a1436'],
     highlightTint: ['#f5dcc8', '#a692c8'],
     rimColor: ['#d2a79d', '#8e73a6'],
@@ -110,9 +123,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     emissiveIntensity: [0.04, 0.08],
     specStrength: 0.14,
     specPower: 22,
+    normalScale: 0.65,
   },
   MAT_ANIME_ROOF_SLATE: {
     color: ['#314c7e', '#262852'],
+    texturedColor: ['#ffffff', '#8692cc'],
     shadowTint: ['#2c3370', '#161538'],
     highlightTint: ['#cde6ff', '#b9b4ff'],
     rimColor: ['#9ed8ff', '#bca8ff'],
@@ -122,9 +137,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     emissiveIntensity: [0.06, 0.12],
     specStrength: 0.36,
     specPower: 26,
+    normalScale: 0.78,
   },
   MAT_ANIME_GOLD: {
     color: ['#efb950', '#f5c05a'],
+    texturedColor: ['#ffffff', '#ffe8bc'],
     shadowTint: ['#ad704c', '#613b2c'],
     highlightTint: ['#fff8d2', '#ffefc0'],
     rimColor: ['#fff6c8', '#ffeaa6'],
@@ -137,6 +154,7 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   },
   MAT_ANIME_SHIMENAWA: {
     color: ['#e4c582', '#826e5c'],
+    texturedColor: ['#ffffff', '#a69ebc'],
     shadowTint: ['#917fa8', '#35284c'],
     highlightTint: ['#fff7dc', '#e6cfac'],
     rimColor: ['#fff5d6', '#dec298'],
@@ -147,17 +165,19 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   },
   MAT_ANIME_SHIDE: {
     color: ['#fffaf4', '#dad2f4'],
-    shadowTint: ['#9caae4', '#56568e'],
-    highlightTint: ['#ffffff', '#fff6e4'],
-    rimColor: ['#ffffff', '#fff2dc'],
-    rimStrength: [0.26, 0.28],
+    texturedColor: ['#ffffff', '#9aa6d6'],
+    shadowTint: ['#9caae4', '#464984'],
+    highlightTint: ['#ffffff', '#e6e8ff'],
+    rimColor: ['#ffffff', '#cad2ff'],
+    rimStrength: [0.22, 0.24],
     rimPower: 2.8,
-    emissive: ['#fff6ea', '#ffe2b6'],
-    emissiveIntensity: [0.16, 0.38],
+    emissive: ['#eef0ff', '#323664'],
+    emissiveIntensity: [0.04, 0.08],
     doubleSided: true,
   },
   MAT_ANIME_SHOJI_GLOW: {
     color: ['#ffebc4', '#ffdc96'],
+    texturedColor: ['#ffffff', '#ffefd2'],
     shadowTint: ['#dfa480', '#c8804a'],
     highlightTint: ['#fff9e8', '#fff0c8'],
     rimColor: ['#fff5d8', '#ffd88a'],
@@ -169,6 +189,7 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   },
   MAT_ANIME_LANTERN_GLOW: {
     color: ['#ffe5ae', '#ffd272'],
+    texturedColor: ['#ffffff', '#ffebc2'],
     shadowTint: ['#db9872', '#c8763a'],
     highlightTint: ['#fff8e0', '#ffeaad'],
     rimColor: ['#fff2c8', '#ffc96c'],
@@ -180,16 +201,19 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   },
   MAT_ANIME_SAKURA_BARK: {
     color: ['#5a3b44', '#2c1d30'],
-    shadowTint: ['#3c2f5e', '#18122e'],
-    highlightTint: ['#f2ceda', '#a884b8'],
+    texturedColor: ['#ffffff', '#948eb8'],
+    shadowTint: ['#6a5690', '#272048'],
+    highlightTint: ['#f2ceda', '#b08ec2'],
     rimColor: ['#ebb8cf', '#a67bb4'],
     rimStrength: [0.24, 0.26],
     rimPower: 2.8,
-    emissive: ['#38222a', '#171022'],
-    emissiveIntensity: [0.04, 0.09],
+    emissive: ['#4a313a', '#1f1630'],
+    emissiveIntensity: [0.09, 0.12],
+    normalScale: 0.72,
   },
   MAT_ANIME_SAKURA_FOLIAGE: {
     color: ['#fff2f7', '#eab4da'],
+    texturedColor: ['#fff4f8', '#eab6dc'],
     shadowTint: ['#9c86d4', '#584492'],
     highlightTint: ['#fff9fc', '#ffdbf0'],
     rimColor: ['#fff0f7', '#ffbce0'],
@@ -197,14 +221,14 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     rimPower: 2.4,
     emissive: ['#ffc8e0', '#c96cae'],
     emissiveIntensity: [0.18, 0.34],
-    alphaTest: 0.35,
+    alphaTest: 0.48,
     doubleSided: true,
     breezeSway: true,
     foliageWrap: true,
-    preserveMap: true,
   },
   PEDESTAL_GRANITE: {
     color: ['#4e5060', '#2b2d42'],
+    texturedColor: ['#ffffff', '#8892c4'],
     shadowTint: ['#3a4172', '#161734'],
     highlightTint: ['#e8ecff', '#a2b2ec'],
     rimColor: ['#c8d6f8', '#7d92d8'],
@@ -214,9 +238,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     emissiveIntensity: [0.04, 0.08],
     specStrength: 0.12,
     specPower: 24,
+    normalScale: 0.72,
   },
   PEDESTAL_CEDAR: {
     color: ['#5e5058', '#362d40'],
+    texturedColor: ['#ffffff', '#9088b6'],
     shadowTint: ['#423868', '#1a1532'],
     highlightTint: ['#f2ded8', '#b09cc8'],
     rimColor: ['#d8bcc2', '#947eb0'],
@@ -226,9 +252,11 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
     emissiveIntensity: [0.04, 0.08],
     specStrength: 0.16,
     specPower: 24,
+    normalScale: 0.65,
   },
   PEDESTAL_BRASS: {
     color: ['#daa958', '#e4b562'],
+    texturedColor: ['#ffffff', '#ffe6b8'],
     shadowTint: ['#9c6848', '#58382c'],
     highlightTint: ['#fff5ce', '#ffebb8'],
     rimColor: ['#fff2c0', '#ffe49e'],
@@ -241,6 +269,7 @@ export const ANIME_TOON_PROFILES: Readonly<Record<string, AnimeToonProfile>> = {
   },
   PEDESTAL_LACQUER: {
     color: ['#34405e', '#1c2540'],
+    texturedColor: ['#ffffff', '#8092ca'],
     shadowTint: ['#242c54', '#10142c'],
     highlightTint: ['#c8deff', '#8eaef0'],
     rimColor: ['#a4c6f8', '#7294de'],

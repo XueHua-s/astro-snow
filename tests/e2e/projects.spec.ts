@@ -896,6 +896,8 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
   test('survives ClientRouter round-trip /blog -> /blog/projects -> /blog -> /blog/projects cleanly', async ({
     page,
   }) => {
+    // FIXED: Dual full WebGL2 GLB + shadow-map loads need extra SwiftShader budget.
+    test.slow();
     const runtime = setupRuntimeErrorCollector(page);
     const lostContextWarnings: string[] = [];
     page.on('console', (msg) => {
@@ -1268,6 +1270,8 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
   test('traps Tab/Shift+Tab focus inside desktop modal and mobile bottom sheet while marking background inert', async ({
     page,
   }) => {
+    // FIXED: Dual desktop + mobile WebGL2 loads need extra SwiftShader budget.
+    test.slow();
     const runtime = setupRuntimeErrorCollector(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 

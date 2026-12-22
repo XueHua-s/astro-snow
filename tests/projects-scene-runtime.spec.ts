@@ -4,7 +4,12 @@ import {
   type GLTF,
 } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  ANIME_SKY_FRAGMENT_SOURCE,
+  createAnimeSkyMaterial,
+} from '@/components/projects/scene/anime-sky-shader';
 import { getAnimeToonGradientMap } from '@/components/projects/scene/anime-toon-materials';
+import { buildAnimeLightsFragmentBegin } from '@/components/projects/scene/anime-toon-shaders';
 import {
   clearGlbCache,
   loadGlbAsset,
@@ -21,10 +26,16 @@ import {
   layoutProjectedPins,
   PIN_LAYOUT,
 } from '@/components/projects/scene/pin-layout';
+import { createSceneThemeBridge } from '@/components/projects/scene/scene-context';
 import {
   createIdempotentDisposer,
   disposeObjectTree,
 } from '@/components/projects/scene/scene-dispose';
+import {
+  formatCompactCount,
+  sanitizePrLinks,
+} from '@/components/projects/hud/project-meta';
+import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 
 afterEach(() => {
   clearGlbCache();
@@ -274,7 +285,7 @@ describe('Inazuma Shrine anime cel-shading materials & Japanese pedestal restyli
 
     // Sakura foliage preserves embedded blossom sprite, cutout alphaTest, DoubleSide & COLOR_0
     expect(foliage.material.map).toBe(sakuraTex);
-    expect(foliage.material.alphaTest).toBeCloseTo(0.35);
+    expect(foliage.material.alphaTest).toBeCloseTo(0.48);
     expect(foliage.material.side).toBe(THREE.DoubleSide);
     expect(foliage.material.vertexColors).toBe(true);
     expect(grass.material.vertexColors).toBe(true);
@@ -416,21 +427,21 @@ describe('Inazuma Shrine anime cel-shading materials & Japanese pedestal restyli
     const [artMat, genericMat] = bindings.artworks;
     expect(artMat.map).toBe(artworkTex);
     expect(artMat.emissiveMap).toBe(artworkTex);
-    expect(artMat.color.getHex()).toBe(0xffffff);
+    expect(artMat.color.getHex()).toBe(0xf4f2f6);
     expect(artMat.emissive.getHex()).toBe(0xffffff);
     expect(artMat.clearcoat).toBeCloseTo(0.2);
     expect(artMat.roughness).toBeCloseTo(0.44);
     expect(artMat.metalness).toBeCloseTo(0.04);
-    expect(artMat.emissiveIntensity).toBeCloseTo(0.1);
-    expect(artMat.envMapIntensity).toBeCloseTo(0.55);
+    expect(artMat.emissiveIntensity).toBeCloseTo(0.05);
+    expect(artMat.envMapIntensity).toBeCloseTo(0.38);
 
     expect(genericMat.map).toBe(genericTex);
     expect(genericMat.emissiveMap).toBe(genericTex);
 
     syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
-    expect(artMat.emissiveIntensity).toBeCloseTo(0.2);
-    expect(artMat.envMapIntensity).toBeCloseTo(0.42);
-    expect(genericMat.emissiveIntensity).toBeCloseTo(0.2);
+    expect(artMat.emissiveIntensity).toBeCloseTo(0.13);
+    expect(artMat.envMapIntensity).toBeCloseTo(0.28);
+    expect(genericMat.emissiveIntensity).toBeCloseTo(0.13);
 
     disposeGlbMaterialBindings(bindings);
     expect(artworkTexDispose).not.toHaveBeenCalled();
@@ -438,5 +449,296 @@ describe('Inazuma Shrine anime cel-shading materials & Japanese pedestal restyli
     disposeObjectTree(root);
     expect(artworkTexDispose).toHaveBeenCalledTimes(1);
     expect(genericTexDispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves embedded map/normalMap/emissiveMap on ALL MAT_ANIME_* & pedestals with textured Day/Night multipliers and smart shadows', () => {
+    const grassMap = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const roofMap = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const roofNormal = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const shojiMap = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const pedMap = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const pedNormal = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const lanternEmissive = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+
+    const canopyGeo = new THREE.BoxGeometry(1, 1, 1);
+    canopyGeo.translate(0, 3.0, 0);
+    const groundPetalGeo = new THREE.PlaneGeometry(1, 1);
+    groundPetalGeo.rotateX(-Math.PI / 2);
+    groundPetalGeo.translate(0, 0.05, 0);
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+    const worldRoot = new THREE.Group();
+    const grassMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_ANIME_GRASS',
+        map: grassMap,
+      }),
+    );
+    const roofMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_ANIME_ROOF_SLATE',
+        map: roofMap,
+        normalMap: roofNormal,
+      }),
+    );
+    const shojiMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_ANIME_SHOJI_GLOW',
+        map: shojiMap,
+      }),
+    );
+    const lanternMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_ANIME_LANTERN_GLOW',
+        emissiveMap: lanternEmissive,
+      }),
+    );
+    const waterMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({ name: 'MAT_ANIME_WATER' }),
+    );
+    const canopyMesh = new THREE.Mesh(
+      canopyGeo,
+      new THREE.MeshStandardMaterial({ name: 'MAT_ANIME_SAKURA_FOLIAGE' }),
+    );
+    const groundPetalMesh = new THREE.Mesh(
+      groundPetalGeo,
+      new THREE.MeshStandardMaterial({ name: 'MAT_ANIME_SAKURA_FOLIAGE' }),
+    );
+    worldRoot.add(
+      grassMesh,
+      roofMesh,
+      shojiMesh,
+      lanternMesh,
+      waterMesh,
+      canopyMesh,
+      groundPetalMesh,
+    );
+
+    const worldBindings = upgradeGlbMaterials(worldRoot, {
+      initialMix: 0,
+      worldPalette: true,
+    });
+    const bySlot = new Map(worldBindings.animeSlots.map((b) => [b.slot, b]));
+    const grass = bySlot.get('MAT_ANIME_GRASS')!;
+    const roof = bySlot.get('MAT_ANIME_ROOF_SLATE')!;
+    const shoji = bySlot.get('MAT_ANIME_SHOJI_GLOW')!;
+    const lantern = bySlot.get('MAT_ANIME_LANTERN_GLOW')!;
+
+    // Embedded painted textures + anisotropy preserved across all anime slots
+    expect(grass.hasMap).toBe(true);
+    expect(grass.material.map).toBe(grassMap);
+    expect(grassMap.anisotropy).toBe(4);
+    expect(roof.material.map).toBe(roofMap);
+    expect(roof.material.normalMap).toBe(roofNormal);
+    expect(roofMap.anisotropy).toBe(4);
+    expect(roofNormal.anisotropy).toBe(4);
+    // Shoji with painted map reuses map as emissiveMap; explicit emissiveMap stays intact
+    expect(shoji.material.map).toBe(shojiMap);
+    expect(shoji.material.emissiveMap).toBe(shojiMap);
+    expect(lantern.material.emissiveMap).toBe(lanternEmissive);
+
+    // Day textured multiplier stays bright clean white so painted albedo is never muddied
+    expect(roof.material.color.getHex()).toBe(0xffffff);
+    expect(grass.material.color.r).toBeGreaterThan(0.92);
+    expect(grass.material.color.g).toBeGreaterThan(0.95);
+
+    // Night shifts painted surfaces to cool moonlit lavender-indigo while shoji stays warm
+    syncGlbMaterialBindings(worldBindings, 1, 0, 0, 1, 1.5);
+    expect(roof.material.color.b).toBeGreaterThan(roof.material.color.r);
+    expect(grass.material.color.b).toBeGreaterThan(grass.material.color.r);
+    expect(shoji.material.color.r).toBeGreaterThan(shoji.material.color.b);
+
+    // Smart shadow flags across architecture, terrain, water, emissives, and foliage
+    expect(roofMesh.castShadow).toBe(true);
+    expect(roofMesh.receiveShadow).toBe(true);
+    expect(grassMesh.castShadow).toBe(false);
+    expect(grassMesh.receiveShadow).toBe(true);
+    expect(waterMesh.castShadow).toBe(false);
+    expect(waterMesh.receiveShadow).toBe(true);
+    expect(shojiMesh.castShadow).toBe(false);
+    expect(shojiMesh.receiveShadow).toBe(false);
+    expect(lanternMesh.castShadow).toBe(false);
+    expect(lanternMesh.receiveShadow).toBe(false);
+    expect(canopyMesh.castShadow).toBe(true);
+    expect(canopyMesh.receiveShadow).toBe(false);
+    expect(groundPetalMesh.castShadow).toBe(false);
+    expect(groundPetalMesh.receiveShadow).toBe(true);
+
+    // Pedestal textures preserved + cast/receive shadows cleanly
+    const pedRoot = new THREE.Group();
+    const pedMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_STAGE_PORCELAIN',
+        map: pedMap,
+        normalMap: pedNormal,
+      }),
+    );
+    pedRoot.add(pedMesh);
+    const pedBindings = upgradeGlbMaterials(pedRoot, {
+      initialMix: 0,
+      pedestalStyle: true,
+    });
+    expect(pedBindings.animeSlots[0].material.map).toBe(pedMap);
+    expect(pedBindings.animeSlots[0].material.normalMap).toBe(pedNormal);
+    expect(pedMap.anisotropy).toBe(4);
+    expect(pedMesh.castShadow).toBe(true);
+    expect(pedMesh.receiveShadow).toBe(true);
+
+    // Shared GLB textures & geometries are disposed at most once across cloned scene + cache teardown
+    const mapDispose = vi.spyOn(roofMap, 'dispose');
+    const normalDispose = vi.spyOn(roofNormal, 'dispose');
+    const geoDispose = vi.spyOn(boxGeo, 'dispose');
+    const cachedRefRoot = new THREE.Group();
+    cachedRefRoot.add(
+      new THREE.Mesh(
+        boxGeo,
+        new THREE.MeshStandardMaterial({
+          name: 'MAT_ANIME_ROOF_SLATE',
+          map: roofMap,
+          normalMap: roofNormal,
+        }),
+      ),
+    );
+
+    disposeGlbMaterialBindings(worldBindings);
+    disposeGlbMaterialBindings(pedBindings);
+    expect(mapDispose).not.toHaveBeenCalled();
+
+    disposeObjectTree(worldRoot);
+    disposeObjectTree(cachedRefRoot);
+    expect(mapDispose).toHaveBeenCalledTimes(1);
+    expect(normalDispose).toHaveBeenCalledTimes(1);
+    expect(geoDispose).toHaveBeenCalledTimes(1);
+
+    disposeObjectTree(pedRoot);
+    canopyGeo.dispose();
+    groundPetalGeo.dispose();
+  });
+
+  it('routes directional shadow attenuation into uAnimeShadowTint instead of blackening directLight.color', () => {
+    const patchedLights = buildAnimeLightsFragmentBegin();
+    expect(patchedLights).toContain('gAnimeShadowFactor = 1.0;');
+    expect(patchedLights).toContain('getShadow( directionalShadowMap[ i ]');
+    expect(patchedLights).not.toMatch(
+      /directLight\.color\s*\*=\s*\(\s*directLight\.visible\s*&&\s*receiveShadow\s*\)\s*\?\s*getShadow\(\s*directionalShadowMap/,
+    );
+
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ name: 'MAT_ANIME_FLAGSTONE' }),
+    );
+    const root = new THREE.Group();
+    root.add(mesh);
+    const bindings = upgradeGlbMaterials(root, {
+      initialMix: 0,
+      worldPalette: true,
+    });
+    const toonMat = bindings.animeSlots[0].material;
+    const mockShader = {
+      uniforms: {},
+      vertexShader:
+        '#include <common>\n#include <begin_vertex>\n#include <worldpos_vertex>',
+      fragmentShader:
+        '#include <common>\n#include <lights_toon_pars_fragment>\n#include <lights_fragment_begin>\n#include <emissivemap_fragment>\n#include <opaque_fragment>',
+    } as THREE.WebGLProgramParametersWithUniforms;
+
+    toonMat.onBeforeCompile(mockShader, {} as THREE.WebGLRenderer);
+    expect(mockShader.fragmentShader).toContain('float gAnimeShadowFactor;');
+    expect(mockShader.fragmentShader).toContain('uAnimeShadowTint');
+    expect(mockShader.fragmentShader).toContain(
+      'float shadowVis = clamp( gAnimeShadowFactor, 0.0, 1.0 );',
+    );
+    expect(mockShader.fragmentShader).not.toContain(
+      '#include <lights_fragment_begin>',
+    );
+
+    disposeGlbMaterialBindings(bindings);
+    disposeObjectTree(root);
+  });
+
+  it('uses 100% seamless 3D sky noise & 3D starfield with zero atan() seam calls and palette-driven fog uniforms', () => {
+    const skyMat = createAnimeSkyMaterial(0);
+    expect(ANIME_SKY_FRAGMENT_SOURCE).not.toMatch(/\batan\s*\(/);
+    expect(ANIME_SKY_FRAGMENT_SOURCE).toContain('snoise3(');
+    expect(ANIME_SKY_FRAGMENT_SOURCE).toContain('fbm3_6(');
+    expect(ANIME_SKY_FRAGMENT_SOURCE).toContain('ridgedBillow3(');
+    expect(ANIME_SKY_FRAGMENT_SOURCE).toContain('starLayer3D(');
+    expect(skyMat.side).toBe(THREE.BackSide);
+    expect(skyMat.fog).toBe(false);
+
+    const expectedDayFog = { r: 0, g: 0, b: 0 };
+    new THREE.Color(SCENE_THEME_PALETTES.light.fogColor).getRGB(
+      expectedDayFog,
+      THREE.SRGBColorSpace,
+    );
+    const expectedNightFog = { r: 0, g: 0, b: 0 };
+    new THREE.Color(SCENE_THEME_PALETTES.dark.fogColor).getRGB(
+      expectedNightFog,
+      THREE.SRGBColorSpace,
+    );
+    const dayUniform = skyMat.uniforms.uDayFogColor.value as THREE.Vector3;
+    const nightUniform = skyMat.uniforms.uNightFogColor.value as THREE.Vector3;
+    expect(dayUniform.x).toBeCloseTo(expectedDayFog.r, 4);
+    expect(dayUniform.y).toBeCloseTo(expectedDayFog.g, 4);
+    expect(dayUniform.z).toBeCloseTo(expectedDayFog.b, 4);
+    expect(nightUniform.x).toBeCloseTo(expectedNightFog.r, 4);
+    expect(nightUniform.y).toBeCloseTo(expectedNightFog.g, 4);
+    expect(nightUniform.z).toBeCloseTo(expectedNightFog.b, 4);
+
+    skyMat.dispose();
+  });
+});
+
+describe('SceneThemeBridge pub/sub & cleanup ownership + HUD meta helpers', () => {
+  it('notifies subscribers on setMix updates and runs registered cleanups once', () => {
+    const mixRef = { current: 0 };
+    const bridge = createSceneThemeBridge(0, mixRef);
+    const seen: number[] = [];
+    const unsubscribe = bridge.subscribe((mix) => seen.push(mix));
+
+    bridge.setMix(0);
+    expect(seen).toEqual([]);
+
+    bridge.setMix(0.45);
+    bridge.setMix(1);
+    expect(bridge.mixRef.current).toBe(1);
+    expect(seen).toEqual([0.45, 1]);
+
+    unsubscribe();
+    bridge.setMix(0.2);
+    expect(seen).toEqual([0.45, 1]);
+
+    const cleanupA = vi.fn();
+    const cleanupB = vi.fn();
+    const unregisterA = bridge.registerCleanup(cleanupA);
+    bridge.registerCleanup(cleanupB);
+    unregisterA();
+
+    bridge.runCleanups();
+    bridge.runCleanups();
+    expect(cleanupA).not.toHaveBeenCalled();
+    expect(cleanupB).toHaveBeenCalledTimes(1);
+  });
+
+  it('sanitizes PR links and formats compact counts consistently across HUD and pins', () => {
+    expect(
+      sanitizePrLinks([
+        { label: '#10', href: 'https://github.com/org/repo/pull/10' },
+        { label: 'bad-js', href: 'javascript:alert(1)' },
+        { label: 'bad-rel', href: '/relative/path' },
+      ]),
+    ).toEqual([{ label: '#10', href: 'https://github.com/org/repo/pull/10' }]);
+    expect(sanitizePrLinks(undefined)).toEqual([]);
+
+    expect(formatCompactCount(999)).toBe('999');
+    expect(formatCompactCount(1000)).toBe('1k');
+    expect(formatCompactCount(1460)).toBe('1.5k');
+    expect(formatCompactCount(10000)).toBe('10k');
   });
 });

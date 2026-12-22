@@ -11,18 +11,20 @@ import type {
 } from '@/types/projects';
 import type { ResumeUpstreamContribution } from '@/types/resume';
 
-function normalizeUpstreamDemoUrl(
-  homepageUrl: string | null,
+export function normalizeDemoUrl(
+  overrideDemo: string | undefined,
+  repoHomepage: string | null,
   repoUrl: string,
 ): string | null {
-  const homepage = homepageUrl?.trim();
+  if (overrideDemo?.trim()) return overrideDemo.trim();
+  const homepage = repoHomepage?.trim();
   if (!homepage) return null;
   const strip = (url: string) =>
     url.split('#')[0].replace(/\/+$/, '').toLowerCase();
   return strip(homepage) === strip(repoUrl) ? null : homepage;
 }
 
-export function toUpstreamId(fullName: string): string {
+function toUpstreamId(fullName: string): string {
   return `upstream-${fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
@@ -189,7 +191,7 @@ export function buildStageExhibits(
       pushedAt: pinned?.pushedAt ?? '',
       repoUrl,
       demoUrl: pinned
-        ? normalizeUpstreamDemoUrl(pinned.homepageUrl, repoUrl)
+        ? normalizeDemoUrl(undefined, pinned.homepageUrl, repoUrl)
         : null,
       blogPostUrl: null,
       cover: null,

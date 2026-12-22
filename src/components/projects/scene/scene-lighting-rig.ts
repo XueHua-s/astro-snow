@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import {
-  SCENE_THEME_PALETTES,
-  type Vec3Tuple,
-} from '@/lib/projects/scene-theme';
+import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
+import type { Vec3Tuple } from './stage-constants';
 
 export interface AccentPointLightSpec {
   readonly key: 'shrine' | 'torii' | 'pond' | 'east';
@@ -96,12 +94,13 @@ export function createRigColorPairs(): RigColorPairs {
 function lerpLight(
   target: THREE.Light | null,
   colors: readonly [THREE.Color, THREE.Color],
-  intensities: readonly [number, number],
+  lightIntensity: number,
+  darkIntensity: number,
   mix: number,
 ): void {
   if (!target) return;
   target.color.copy(colors[0]).lerp(colors[1], mix);
-  target.intensity = THREE.MathUtils.lerp(intensities[0], intensities[1], mix);
+  target.intensity = THREE.MathUtils.lerp(lightIntensity, darkIntensity, mix);
 }
 
 export function syncSceneLightingRig(
@@ -112,7 +111,8 @@ export function syncSceneLightingRig(
   lerpLight(
     refs.ambient,
     pairs.amb,
-    [light.ambientIntensity, dark.ambientIntensity],
+    light.ambientIntensity,
+    dark.ambientIntensity,
     mix,
   );
   if (refs.hemi) {
@@ -127,20 +127,27 @@ export function syncSceneLightingRig(
   lerpLight(
     refs.key,
     pairs.key,
-    [light.keyLightIntensity, dark.keyLightIntensity],
+    light.keyLightIntensity,
+    dark.keyLightIntensity,
     mix,
   );
+  if (refs.key?.shadow) {
+    refs.key.shadow.intensity = THREE.MathUtils.lerp(1.0, 0.78, mix);
+  }
   lerpLight(
     refs.rim,
     pairs.rim,
-    [light.rimLightIntensity, dark.rimLightIntensity],
+    light.rimLightIntensity,
+    dark.rimLightIntensity,
     mix,
   );
   for (let i = 0; i < SANCTUARY_POINT_LIGHTS.length; i += 1) {
+    const intensities = SANCTUARY_POINT_LIGHTS[i].intensities;
     lerpLight(
       refs.points[i] ?? null,
       pairs.points[i],
-      SANCTUARY_POINT_LIGHTS[i].intensities,
+      intensities[0],
+      intensities[1],
       mix,
     );
   }

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import {
-  SCENE_THEME_PALETTES,
-  type StageExhibitPlacement,
-} from '@/lib/projects/scene-theme';
+import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 import type { StageExhibitItem } from '@/types/projects';
+import {
+  CLICK_DRAG_THRESHOLD_PX,
+  type StageExhibitPlacement,
+} from './stage-constants';
 import {
   createCausticPoolMaterial,
   createContactShadowMaterial,
@@ -22,8 +23,6 @@ import GlbPedestalModel from './GlbPedestalModel';
 import { useSceneThemeBridge } from './scene-context';
 import type { SculptureGeometrySet } from './sculpture-geometries';
 
-const CLICK_DRAG_THRESHOLD_PX = 6;
-
 interface StageExhibitItemProps {
   exhibit: StageExhibitItem;
   placement: StageExhibitPlacement;
@@ -37,7 +36,7 @@ interface StageExhibitItemProps {
   onModelResolved?: (id: string) => void;
 }
 
-export default function StageExhibitItem({
+const StageExhibitItemView = memo(function StageExhibitItemView({
   exhibit,
   placement,
   index,
@@ -95,7 +94,7 @@ export default function StageExhibitItem({
       );
     };
     apply(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(apply);
+    const unsub = themeBridge.subscribe(apply);
     return () => {
       unsub();
       disposeExhibitMaterials(materials);
@@ -263,4 +262,6 @@ export default function StageExhibitItem({
       </group>
     </group>
   );
-}
+});
+
+export default StageExhibitItemView;

@@ -1,34 +1,23 @@
 import * as THREE from 'three';
-import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 import {
+  applyGlbMeshShadowFlags,
   createAnimeSlotMaterial,
   resolveAnimeSlotKey,
-  syncAnimeSlotBindings,
-  type AnimeSlotBinding,
 } from './anime-toon-materials';
+import {
+  ARTWORK_WHITE,
+  LIGHT_PORCELAIN,
+  syncGlbMaterialBindings,
+  type GlbMaterialBindings,
+} from './glb-material-sync';
 
-export interface GlbEnamelBinding {
-  readonly material: THREE.MeshPhysicalMaterial;
-  readonly baseColor: THREE.Color;
-}
-
-export interface GlbEmissiveBinding {
-  readonly material: THREE.MeshPhysicalMaterial;
-  readonly baseColor: THREE.Color;
-  readonly baseEmissive: THREE.Color;
-  readonly intensityScale: number;
-}
-
-export interface GlbMaterialBindings {
-  readonly allCloned: THREE.Material[];
-  readonly porcelain: THREE.MeshPhysicalMaterial[];
-  readonly metals: GlbEnamelBinding[];
-  readonly enamels: GlbEnamelBinding[];
-  readonly artworks: THREE.MeshPhysicalMaterial[];
-  readonly crystals: THREE.MeshPhysicalMaterial[];
-  readonly emissives: GlbEmissiveBinding[];
-  readonly animeSlots: AnimeSlotBinding[];
-}
+export {
+  disposeGlbMaterialBindings,
+  syncGlbMaterialBindings,
+  type GlbEmissiveBinding,
+  type GlbEnamelBinding,
+  type GlbMaterialBindings,
+} from './glb-material-sync';
 
 export interface UpgradeGlbMaterialsOptions {
   accentColor?: string;
@@ -38,18 +27,9 @@ export interface UpgradeGlbMaterialsOptions {
   pedestalStyle?: boolean;
 }
 
-const { clamp, lerp } = THREE.MathUtils;
-const { light, dark } = SCENE_THEME_PALETTES;
-const LIGHT_PORCELAIN = new THREE.Color(light.porcelainColor);
-const DARK_PORCELAIN = new THREE.Color(dark.porcelainColor);
-const LIGHT_EDGE = new THREE.Color(light.stageEdge);
-const DARK_EDGE = new THREE.Color(dark.stageEdge);
-const LIGHT_FOG = new THREE.Color(light.fogColor);
-const DARK_FOG = new THREE.Color(dark.fogColor);
-const ARTWORK_WHITE = new THREE.Color(0xffffff);
-const TEMP_FOG = new THREE.Color();
+const { clamp } = THREE.MathUtils;
 
-function classifyMaterialSlot(name: string): string {
+function classifySlot(name: string): string {
   const u = name.toUpperCase();
   if (u.includes('ARTWORK')) return 'artwork';
   if (u.includes('PORCELAIN')) return 'porcelain';
@@ -63,6 +43,7 @@ function buildPhysical(
   src: THREE.MeshStandardMaterial,
   extra: THREE.MeshPhysicalMaterialParameters,
 ): THREE.MeshPhysicalMaterial {
+  if (src.map) src.map.anisotropy = Math.max(src.map.anisotropy || 1, 4);
   return new THREE.MeshPhysicalMaterial({
     name: src.name,
     map: src.map,
@@ -99,12 +80,12 @@ function createUpgradedMaterial(
     return binding.material;
   }
 
-  const slot = classifyMaterialSlot(raw.name || '');
+  const slot = classifySlot(raw.name || '');
   const accent = new THREE.Color(options.accentColor || '#e9536a');
   const translucent = src.transparent && src.opacity < 0.94;
   let mat: THREE.MeshPhysicalMaterial;
 
-  if (slot === 'artwork' || Boolean(src.map)) {
+  if (slot === 'artwork' || (slot === 'default' && Boolean(src.map))) {
     // FIXED: Calm clearcoat/IBL so pastel mascot art never blows out at night.
     mat = buildPhysical(src, {
       color: ARTWORK_WHITE,
@@ -132,7 +113,7 @@ function createUpgradedMaterial(
       color: src.color,
       metalness: 0.04,
       roughness: 0.06,
-      clearcoat: 1.0,
+      clearcoat: 1,
       clearcoatRoughness: 0.04,
       ior: 1.48,
       transparent: true,
@@ -141,11 +122,13 @@ function createUpgradedMaterial(
     });
     bindings.crystals.push(mat);
   } else if (slot === 'emissive') {
-    const hasCustom = src.emissive.r + src.emissive.g + src.emissive.b > 0.08;
-    const useAccent = Boolean(options.overrideEmissiveWithAccent);
-    const baseEmissive =
-      useAccent || !hasCustom ? accent.clone() : src.emissive.clone();
-    const baseColor = useAccent ? accent.clone() : src.color.clone();
+    const useAcc =
+      Boolean(options.overrideEmissiveWithAccent) ||
+      src.emissive.r + src.emissive.g + src.emissive.b <= 0.08;
+    const baseEmissive = useAcc ? accent.clone() : src.emissive.clone();
+    const baseColor = options.overrideEmissiveWithAccent
+      ? accent.clone()
+      : src.color.clone();
     mat = buildPhysical(src, {
       color: baseColor,
       emissive: baseEmissive,
@@ -175,7 +158,7 @@ function createUpgradedMaterial(
         : isEnamel
           ? 0.18
           : clamp(src.roughness, 0.16, 0.42),
-      clearcoat: isEnamel ? 1.0 : isMetal ? 0.35 : 0.45,
+      clearcoat: isEnamel ? 1 : isMetal ? 0.35 : 0.45,
       clearcoatRoughness: isEnamel ? 0.08 : 0.14,
       ...(isEnamel ? { reflectivity: 0.92 } : {}),
       transparent: !isMetal && !isEnamel && translucent,
@@ -209,89 +192,36 @@ export function upgradeGlbMaterials(
   const replaced = new Map<string, THREE.Material>();
   const rawIds = new WeakMap<THREE.Material, number>();
   let nextRawId = 1;
+
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh) || !node.material) return;
     // FIXED: Key cache by (raw material + hasVertexColors) to preserve COLOR_0.
-    const geom = node.geometry as THREE.BufferGeometry | undefined;
-    const hasVC = Boolean(geom?.hasAttribute('color'));
+    const hasVC = Boolean(
+      (node.geometry as THREE.BufferGeometry | undefined)?.hasAttribute(
+        'color',
+      ),
+    );
     const rawMat = node.material as THREE.Material | THREE.Material[];
     const toNext = (mat: THREE.Material) => {
       const id = rawIds.get(mat) ?? nextRawId++;
       rawIds.set(mat, id);
       const key = `${id}:${hasVC ? 1 : 0}`;
-      const existing = replaced.get(key);
-      if (existing) return existing;
-      const created = createUpgradedMaterial(mat, hasVC, options, bindings);
-      replaced.set(key, created);
-      return created;
+      let next = replaced.get(key);
+      if (!next) {
+        next = createUpgradedMaterial(mat, hasVC, options, bindings);
+        replaced.set(key, next);
+      }
+      return next;
     };
     node.material = Array.isArray(rawMat) ? rawMat.map(toNext) : toNext(rawMat);
+    applyGlbMeshShadowFlags(
+      node,
+      rawMat,
+      Boolean(options.worldPalette),
+      Boolean(options.pedestalStyle),
+    );
   });
+
   syncGlbMaterialBindings(bindings, options.initialMix, 0, 0, 1, 0);
   return bindings;
-}
-
-export function syncGlbMaterialBindings(
-  bindings: GlbMaterialBindings,
-  mix: number,
-  hover: number,
-  selected: number,
-  dim: number,
-  time = 0,
-): void {
-  const dimTint = (1 - dim) * 0.35;
-  const emissiveDim = lerp(0.15, 1, dim);
-  TEMP_FOG.copy(LIGHT_FOG).lerp(DARK_FOG, mix);
-
-  const metalEnv = lerp(1.15, 1.35, mix);
-  const enamelEnv = lerp(0.95, 1.15, mix);
-  const artworkEnv = lerp(0.55, 0.42, mix);
-  const artEmissive =
-    (lerp(0.1, 0.2, mix) + hover * 0.04 + selected * 0.06) * emissiveDim;
-  const hoverSel = Math.max(
-    lerp(0.65, 0.75, mix) * hover,
-    lerp(1.05, 1.35, mix) * selected,
-  );
-  const targetEmissive = (lerp(0.55, 1.15, mix) + hoverSel) * emissiveDim;
-
-  for (const mat of bindings.porcelain) {
-    mat.color
-      .copy(LIGHT_PORCELAIN)
-      .lerp(DARK_PORCELAIN, mix)
-      .lerp(TEMP_FOG, dimTint * 0.65);
-    mat.emissive.copy(LIGHT_EDGE).lerp(DARK_EDGE, mix);
-    mat.emissiveIntensity = (0.04 + mix * 0.1 + selected * 0.16) * emissiveDim;
-    mat.envMapIntensity = enamelEnv;
-  }
-  for (const { material, baseColor } of bindings.metals) {
-    material.color.copy(baseColor).lerp(TEMP_FOG, dimTint * 0.7);
-    material.envMapIntensity = metalEnv;
-  }
-  for (const { material, baseColor } of bindings.enamels) {
-    material.color.copy(baseColor).lerp(TEMP_FOG, dimTint);
-    material.envMapIntensity = enamelEnv;
-  }
-  for (const mat of bindings.artworks) {
-    mat.color.copy(ARTWORK_WHITE).lerp(TEMP_FOG, dimTint * 0.55);
-    mat.emissive.copy(ARTWORK_WHITE);
-    mat.emissiveIntensity = artEmissive;
-    mat.envMapIntensity = artworkEnv;
-  }
-  for (const mat of bindings.crystals) {
-    mat.opacity = lerp(0.78, 0.86, mix);
-    mat.envMapIntensity = 1.45;
-  }
-  for (const e of bindings.emissives) {
-    e.material.color.copy(e.baseColor).lerp(TEMP_FOG, dimTint * 0.4);
-    e.material.emissive.copy(e.baseEmissive);
-    e.material.emissiveIntensity = targetEmissive * e.intensityScale;
-  }
-  syncAnimeSlotBindings(bindings.animeSlots, mix, time, TEMP_FOG, dimTint);
-}
-
-/** Disposes cloned instance materials, keeping shared GLB cache buffers intact. */
-export function disposeGlbMaterialBindings(
-  bindings: GlbMaterialBindings,
-): void {
-  for (const material of bindings.allCloned) material.dispose();
 }

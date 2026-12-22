@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
-import type { StageExhibitPlacement } from '@/lib/projects/scene-theme';
 import type { StageExhibitItem, StageScopeFilter } from '@/types/projects';
 import { createSculptureGeometrySet } from './sculpture-geometries';
+import type { StageExhibitPlacement } from './stage-constants';
 import StageExhibitItemView from './StageExhibitItem';
 
 interface StageSculpturesProps {
@@ -17,7 +17,7 @@ interface StageSculpturesProps {
   onModelsProgress?: (loaded: number, total: number) => void;
 }
 
-export default function StageSculptures({
+const StageSculptures = memo(function StageSculptures({
   exhibits,
   placements,
   activeScope,
@@ -52,10 +52,14 @@ export default function StageSculptures({
   );
 
   useEffect(() => {
+    // FIXED: Prune stale exhibit IDs if exhibits list changes dynamically.
+    for (const id of resolvedModelsRef.current) {
+      if (!exhibitMap.has(id)) resolvedModelsRef.current.delete(id);
+    }
     if (totalModels === 0) {
       onProgressRef.current?.(0, 0);
     }
-  }, [totalModels]);
+  }, [exhibitMap, totalModels]);
 
   useEffect(() => {
     const dom = gl.domElement;
@@ -124,4 +128,6 @@ export default function StageSculptures({
       })}
     </group>
   );
-}
+});
+
+export default StageSculptures;

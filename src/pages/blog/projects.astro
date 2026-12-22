@@ -16,12 +16,20 @@ const title = `项目 | ${blogLayoutConfig.title}`;
 const description =
   '雪花の开源工坊：交互式 3D 项目展台与个人作品全览，展示 WASM 高性能计算、AI Agent、ACG Web 与系统底层项目。';
 const semanticProjects = [...pageData.hero, ...pageData.showcase];
+// FIXED: Deduplicate `allProjects` (~38 KB escaped) and unused `profileUrl`
+// from Astro's client island props; ProjectsExperience reconstructs `allProjects`
+// once on the client from `[...hero, ...showcase, ...experiments]`.
+const clientPageData = {
+  ...pageData,
+  allProjects: [],
+  profileUrl: '',
+};
 ---
 
 <Layout title={title} description={description} solidHeader={true}>
   <div
     class="projects-page-shell mx-auto flex w-full max-w-7xl grow flex-col gap-8 px-6 pt-24 pb-8 md:gap-6 md:px-3 md:pt-[5.75rem] md:pb-6">
-    <ProjectsExperience client:load data={pageData} />
+    <ProjectsExperience client:load data={clientPageData} />
 
     <noscript>
       <section

@@ -35,7 +35,6 @@ export interface SculptureGeometrySet {
   readonly showcasePlinth: THREE.CylinderGeometry;
   readonly showcasePlinthCap: THREE.CylinderGeometry;
   readonly plinthRing: THREE.TorusGeometry;
-  readonly underShard: THREE.ConeGeometry;
   readonly selectionHalo: THREE.RingGeometry;
   readonly selectionBeam: THREE.CylinderGeometry;
 
@@ -133,7 +132,6 @@ export function createSculptureGeometrySet(): SculptureGeometrySet {
     showcasePlinth: new THREE.CylinderGeometry(0.74, 0.86, 0.36, 24),
     showcasePlinthCap: new THREE.CylinderGeometry(0.66, 0.74, 0.12, 24),
     plinthRing: new THREE.TorusGeometry(0.94, 0.026, 12, 48),
-    underShard: new THREE.ConeGeometry(0.46, 0.68, 6),
     selectionHalo: new THREE.RingGeometry(1.08, 1.24, 48),
     selectionBeam: new THREE.CylinderGeometry(0.76, 1.08, 2.8, 32, 1, true),
 

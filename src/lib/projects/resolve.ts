@@ -11,7 +11,11 @@ import type {
   ResolvedProject,
 } from '@/types/projects';
 import type { ResumeUpstreamContribution } from '@/types/resume';
-import { buildStageExhibits, mergeUpstreamProjects } from './resolve-stage';
+import {
+  buildStageExhibits,
+  mergeUpstreamProjects,
+  normalizeDemoUrl,
+} from './resolve-stage';
 
 export interface ProjectLanguageStat {
   name: string;
@@ -69,19 +73,6 @@ function inferDomain(repo: GitHubRepoSnapshot): ProjectDomain {
   const text = `${repo.name} ${repo.description ?? ''} ${topics.join(' ')} ${repo.primaryLanguage?.name ?? ''}`;
   const lower = text.toLowerCase();
   return DOMAIN_RULES.find(([re]) => re.test(lower))?.[1] ?? 'tooling';
-}
-
-function normalizeDemoUrl(
-  overrideDemo: string | undefined,
-  repoHomepage: string | null,
-  repoUrl: string,
-): string | null {
-  if (overrideDemo?.trim()) return overrideDemo.trim();
-  const homepage = repoHomepage?.trim();
-  if (!homepage) return null;
-  const strip = (u: string) =>
-    u.split('#')[0].replace(/\/+$/, '').toLowerCase();
-  return strip(homepage) === strip(repoUrl) ? null : homepage;
 }
 
 function toResolvedProject(

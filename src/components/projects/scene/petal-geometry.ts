@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import {
-  createSeededRandom,
-  SHRINE_LANDMARKS,
-} from '@/lib/projects/scene-theme';
+import { createSeededRandom } from '@/lib/projects/scene-theme';
+import { SHRINE_LANDMARKS } from './stage-constants';
 
 export interface PetalSeed {
   startX: number;
@@ -42,6 +40,8 @@ export const PETAL_FIELD_BOUNDS = {
   zSpan: 24,
   cameraExcludeMin: 6.2,
   cameraExcludeFadeEnd: 9.0,
+  fireflyCameraExcludeMin: 3.0,
+  fireflyCameraExcludeFadeEnd: 4.8,
 } as const;
 
 const FIREFLY_CLUSTERS: readonly (readonly [number, number, number, number])[] =

@@ -9,20 +9,21 @@ export interface CameraPreset {
 
 export interface StageExhibitPlacement {
   readonly exhibitId: string;
-  readonly projectId: string;
   readonly origin: StageExhibitOrigin;
   readonly tier: ProjectTier;
   readonly position: Vec3Tuple;
   readonly sculpturePosition: Vec3Tuple;
   readonly pinAnchor: Vec3Tuple;
   readonly iconBaseY: number;
-  readonly crownBoost: number;
   readonly rotationY: number;
   readonly pedestalRadius: number;
   readonly pedestalHeight: number;
   readonly cameraPosition: Vec3Tuple;
   readonly cameraTarget: Vec3Tuple;
 }
+
+export const CLICK_DRAG_THRESHOLD_PX = 6;
+export const EXHIBIT_ICON_HEIGHT = 1.25;
 
 export const STAGE_CAMERA_FOV = {
   desktop: 35,
@@ -68,7 +69,7 @@ export const SHRINE_LANDMARKS = {
 } as const;
 
 export const STAGE_RADII = {
-  skyDomeRadius: 72,
+  skyDomeRadius: 115,
   courtyardCenterZ: -0.7,
   heroArc: 5.5,
   outerOrbitRing: 8.6,

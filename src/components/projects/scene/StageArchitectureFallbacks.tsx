@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { SHRINE_LANDMARKS } from '@/lib/projects/scene-theme';
 import { useSceneThemeBridge } from './scene-context';
+import { SHRINE_LANDMARKS } from './stage-constants';
 
 /**
  * Lightweight grounded Japanese shrine courtyard & hillside fallback rendered
@@ -41,20 +40,19 @@ export function ShrineGroundsFallback() {
 
   useEffect(() => {
     applyTheme(themeBridge.mixRef.current);
-    return themeBridge.subscribeSnap(applyTheme);
+    return themeBridge.subscribe(applyTheme);
   }, [applyTheme, themeBridge]);
-
-  useFrame(() => {
-    applyTheme(themeBridge.mixRef.current);
-  });
 
   return (
     <group name="shrine-grounds-fallback">
-      <mesh position={[0, -0.35, -2]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh
+        position={[0, -0.35, -2]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow>
         <circleGeometry args={[36, 48]} />
         <meshToonMaterial ref={hillMatRef} color="#6ec052" />
       </mesh>
-      <mesh position={[0, 0.24, -0.6]}>
+      <mesh position={[0, 0.24, -0.6]} receiveShadow>
         <cylinderGeometry args={[9.8, 10.6, 0.48, 32]} />
         <meshToonMaterial ref={stoneMatRef} color="#dad6e2" />
       </mesh>
@@ -72,26 +70,26 @@ export function ShrineArchitectureFallback() {
   return (
     <group name="shrine-architecture-fallback">
       <group position={[...centralShrine.position]}>
-        <mesh position={[0, 0.85, 0]}>
+        <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.8, 1.5, 2.0]} />
           <meshToonMaterial color="#e84e3d" />
         </mesh>
-        <mesh position={[0, 1.95, 0]}>
+        <mesh position={[0, 1.95, 0]} castShadow receiveShadow>
           <coneGeometry args={[2.6, 1.1, 4]} />
           <meshToonMaterial color="#314c7e" />
         </mesh>
       </group>
 
       <group position={[...grandTorii.position]}>
-        <mesh position={[-1.46, 1.3, 0]}>
+        <mesh position={[-1.46, 1.3, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.14, 0.17, 2.6, 12]} />
           <meshToonMaterial color="#e84e3d" />
         </mesh>
-        <mesh position={[1.46, 1.3, 0]}>
+        <mesh position={[1.46, 1.3, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.14, 0.17, 2.6, 12]} />
           <meshToonMaterial color="#e84e3d" />
         </mesh>
-        <mesh position={[0, 2.62, 0]}>
+        <mesh position={[0, 2.62, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.9, 0.24, 0.36]} />
           <meshToonMaterial color="#314c7e" />
         </mesh>

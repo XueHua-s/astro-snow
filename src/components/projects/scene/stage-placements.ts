@@ -1,5 +1,6 @@
 import type { StageExhibitItem } from '@/types/projects';
 import {
+  EXHIBIT_ICON_HEIGHT,
   STAGE_RADII,
   type StageExhibitPlacement,
   type Vec3Tuple,
@@ -17,7 +18,6 @@ interface ShrineExhibitSlotPreset {
   readonly cameraTarget: Vec3Tuple;
 }
 
-const ICON_NOMINAL_HEIGHT = 1.25;
 const PIN_CLEARANCE_ABOVE_ICON = 0.38;
 const FALLBACK_FOCUS_DISTANCE = 4.7;
 
@@ -138,6 +138,9 @@ function roundCoord(value: number): number {
  * Computes horizontal perspective frustum offset (px) that centers a focused
  * 3D exhibit inside the unobstructed left canvas region when the right In-Stage
  * Inspector panel is open on desktop/tablet.
+ * Cross-module contract: panel width clamp (`300..368px`, `39%`) + `12px` right
+ * inset MUST stay synchronized with `.projects-stage-inspector` in
+ * `src/styles/projects.css`.
  */
 export function computeInspectorViewOffset(
   canvasWidth: number,
@@ -159,23 +162,21 @@ function buildPlacementFromPreset(
   exhibit: StageExhibitItem,
   preset: ShrineExhibitSlotPreset,
 ): StageExhibitPlacement {
-  const [x, y, z] = preset.position;
-  const sculptureY = roundCoord(preset.iconBaseY + ICON_NOMINAL_HEIGHT * 0.5);
+  const [x, , z] = preset.position;
+  const sculptureY = roundCoord(preset.iconBaseY + EXHIBIT_ICON_HEIGHT * 0.5);
   const pinY = roundCoord(
     preset.iconBaseY +
-      ICON_NOMINAL_HEIGHT +
+      EXHIBIT_ICON_HEIGHT +
       (preset.pinClearance ?? PIN_CLEARANCE_ABOVE_ICON),
   );
   return {
     exhibitId: exhibit.id,
-    projectId: exhibit.id,
     origin: exhibit.origin,
     tier: exhibit.tier,
     position: preset.position,
     sculpturePosition: [x, sculptureY, z],
     pinAnchor: [x, pinY, z],
     iconBaseY: preset.iconBaseY,
-    crownBoost: roundCoord(Math.max(0, y - 0.48)),
     rotationY: preset.yaw,
     pedestalRadius: preset.pedestalRadius,
     pedestalHeight: preset.pedestalHeight,
@@ -203,23 +204,21 @@ function buildDynamicFallbackPlacement(
   const pedestalHeight = isOwned ? 0.46 : 0.42;
   const hoverClearance = isOwned ? 0.26 : 0.24;
   const iconBaseY = roundCoord(y + pedestalHeight + hoverClearance);
-  const sculptureY = roundCoord(iconBaseY + ICON_NOMINAL_HEIGHT * 0.5);
+  const sculptureY = roundCoord(iconBaseY + EXHIBIT_ICON_HEIGHT * 0.5);
   const pinY = roundCoord(
-    iconBaseY + ICON_NOMINAL_HEIGHT + PIN_CLEARANCE_ABOVE_ICON,
+    iconBaseY + EXHIBIT_ICON_HEIGHT + PIN_CLEARANCE_ABOVE_ICON,
   );
 
   const camDirX = -Math.sign(x || 1) * 0.28;
   const len = Math.hypot(camDirX, 1);
   return {
     exhibitId: exhibit.id,
-    projectId: exhibit.id,
     origin: exhibit.origin,
     tier: exhibit.tier,
     position: [x, y, z],
     sculpturePosition: [x, sculptureY, z],
     pinAnchor: [x, pinY, z],
     iconBaseY,
-    crownBoost: 0,
     rotationY: roundCoord(-angle * 0.36),
     pedestalRadius,
     pedestalHeight,

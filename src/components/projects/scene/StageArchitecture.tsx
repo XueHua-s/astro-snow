@@ -1,53 +1,32 @@
-import { Suspense, use, useEffect, useMemo, useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { memo, Suspense, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { ErrorBoundary } from 'react-error-boundary';
-import { cloneGlbScene, loadGlbAsset, STAGE_MODEL_URLS } from './glb-loader';
-import {
-  disposeGlbMaterialBindings,
-  syncGlbMaterialBindings,
-  upgradeGlbMaterials,
-} from './glb-materials';
+import { STAGE_MODEL_URLS } from './glb-loader';
+import { syncGlbMaterialBindings } from './glb-materials';
 import { useSceneThemeBridge } from './scene-context';
 import {
   ShrineArchitectureFallback,
   ShrineGroundsFallback,
 } from './StageArchitectureFallbacks';
+import { useGlbSceneInstance } from './useGlbSceneInstance';
 
-interface StageArchitectureProps {
-  onStageMiss?: () => void;
-}
-
-const CLICK_DRAG_THRESHOLD_PX = 6;
+const GROUNDS_FALLBACK = <ShrineGroundsFallback />;
+const ARCH_FALLBACK = <ShrineArchitectureFallback />;
 
 /**
  * Mounts a pre-aligned world-space Inazuma Shrine GLB directly at [0, 0, 0]
  * with Genshin 3-band cel/toon shading, animated sakura breeze sway, shimmering
- * koi pond caustics, and synchronous 1-frame theme snapping.
+ * koi pond caustics, and unified theme synchronization.
  */
-function ShrineWorldGlb({ url }: { url: string }) {
+const ShrineWorldGlb = memo(function ShrineWorldGlb({ url }: { url: string }) {
   const themeBridge = useSceneThemeBridge();
-  const gltf = use(loadGlbAsset(url));
   const elapsedRef = useRef(0);
 
-  const { sceneGroup, bindings } = useMemo(() => {
-    const cloned = cloneGlbScene(gltf.scene);
-    const nextBindings = upgradeGlbMaterials(cloned, {
-      initialMix: themeBridge.initialMix,
-      worldPalette: true,
-    });
-    return { sceneGroup: cloned, bindings: nextBindings };
-  }, [gltf.scene, themeBridge.initialMix]);
-
-  useEffect(() => {
-    const apply = (mix: number) =>
-      syncGlbMaterialBindings(bindings, mix, 0, 0, 1, elapsedRef.current);
-    apply(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(apply);
-    return () => {
-      unsub();
-      disposeGlbMaterialBindings(bindings);
-    };
-  }, [bindings, themeBridge]);
+  const { sceneGroup, bindings } = useGlbSceneInstance(url, {
+    worldPalette: true,
+    syncOnThemeChange: (b, mix) =>
+      syncGlbMaterialBindings(b, mix, 0, 0, 1, elapsedRef.current),
+  });
 
   useFrame((state) => {
     elapsedRef.current = state.clock.elapsedTime;
@@ -62,44 +41,19 @@ function ShrineWorldGlb({ url }: { url: string }) {
   });
 
   return <primitive object={sceneGroup} />;
-}
+});
 
-export default function StageArchitecture({
-  onStageMiss,
-}: StageArchitectureProps) {
-  const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
-
-  const handleWorldPointerDown = (event: ThreeEvent<PointerEvent>) => {
-    pointerDownRef.current = { x: event.clientX, y: event.clientY };
-  };
-
-  const handleWorldClick = (event: ThreeEvent<MouseEvent>) => {
-    if (!onStageMiss) return;
-    const down = pointerDownRef.current;
-    pointerDownRef.current = null;
-    if (
-      down &&
-      Math.hypot(event.clientX - down.x, event.clientY - down.y) >
-        CLICK_DRAG_THRESHOLD_PX
-    ) {
-      return;
-    }
-    onStageMiss();
-  };
-
+const StageArchitecture = memo(function StageArchitecture() {
   return (
-    <group
-      name="stage-architecture"
-      onPointerDown={handleWorldPointerDown}
-      onClick={handleWorldClick}>
-      <ErrorBoundary fallback={<ShrineGroundsFallback />}>
-        <Suspense fallback={<ShrineGroundsFallback />}>
+    <group name="stage-architecture">
+      <ErrorBoundary fallback={GROUNDS_FALLBACK}>
+        <Suspense fallback={GROUNDS_FALLBACK}>
           <ShrineWorldGlb url={STAGE_MODEL_URLS.shrineGrounds} />
         </Suspense>
       </ErrorBoundary>
 
-      <ErrorBoundary fallback={<ShrineArchitectureFallback />}>
-        <Suspense fallback={<ShrineArchitectureFallback />}>
+      <ErrorBoundary fallback={ARCH_FALLBACK}>
+        <Suspense fallback={ARCH_FALLBACK}>
           <ShrineWorldGlb url={STAGE_MODEL_URLS.shrineArchitecture} />
         </Suspense>
       </ErrorBoundary>
@@ -111,4 +65,6 @@ export default function StageArchitecture({
       </ErrorBoundary>
     </group>
   );
-}
+});
+
+export default StageArchitecture;

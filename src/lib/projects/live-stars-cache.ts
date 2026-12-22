@@ -3,6 +3,8 @@ import type { LiveStarsResult } from '@/types/projects';
 export const LIVE_STARS_CACHE_KEY = 'projects:live-stars:v1';
 export const LIVE_STARS_TTL_MS = 6 * 60 * 60 * 1000;
 
+// Cross-module contract: keep in sync with UPSTREAM_STAGE_EXHIBITS.length
+// in `src/config/projects-stage.ts` (3 upstream exhibits).
 const MAX_EXTRA_REPOS = 3;
 const REPO_FULL_NAME_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
@@ -11,7 +13,7 @@ export type LiveStarsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-export const toNonNegativeInt = (v: unknown): number | null =>
+const toNonNegativeInt = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
 
 export function sanitizeCountRecord(

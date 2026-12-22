@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { StageScopeFilter } from '@/types/projects';
 import { cn } from '@/lib/utils';
 import { STAGE_SCOPES, STAGE_SCOPE_LABELS } from './inspectable';
@@ -18,7 +19,7 @@ export interface StageOverlayControlsProps {
   onZoomOut: () => void;
 }
 
-export default function StageOverlayControls({
+const StageOverlayControls = memo(function StageOverlayControls({
   activeScope,
   scopeCounts,
   hintDismissed,
@@ -143,4 +144,6 @@ export default function StageOverlayControls({
       )}
     </>
   );
-}
+});
+
+export default StageOverlayControls;

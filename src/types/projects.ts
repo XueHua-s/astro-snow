@@ -176,6 +176,7 @@ export interface StageDioramaProps {
   onHoverExhibit: (id: string | null) => void;
   resetSignal: number;
   zoomSignal: { seq: number; delta: number };
+  reducedMotion?: boolean;
   paused?: boolean;
   onContextLost?: () => void;
   onModelsProgress?: (loaded: number, total: number) => void;

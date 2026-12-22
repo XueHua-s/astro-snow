@@ -1,5 +1,6 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { AnimeToonProfile } from './anime-toon-profiles';
+import { SHRINE_LANDMARKS } from './stage-constants';
 
 export interface AnimeToonUniforms {
   uAnimeTime: { value: number };
@@ -13,13 +14,42 @@ export interface AnimeToonUniforms {
   uAnimeSpecPower: { value: number };
 }
 
+const DIR_SHADOW_RE =
+  /directLight\.color\s*\*=\s*\(\s*directLight\.visible\s*&&\s*receiveShadow\s*\)\s*\?\s*getShadow\(\s*directionalShadowMap\[\s*i\s*\][^;]+;\s*#endif\s*RE_Direct\(\s*directLight,\s*geometryPosition,\s*geometryNormal,\s*geometryViewDir,\s*geometryClearcoatNormal,\s*material,\s*reflectedLight\s*\);/;
+
+const DIR_SHADOW_REPLACEMENT = /* glsl */ `gAnimeShadowFactor = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+		gAnimeShadowFactor = mix( gAnimeShadowFactor, smoothstep( 0.14, 0.86, gAnimeShadowFactor ), 0.32 );
+		#endif
+		RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+		gAnimeShadowFactor = 1.0;`;
+
+/**
+ * Rewrites Three.js directional shadow attenuation so cast shadows drive the
+ * anime cel ramp into `uAnimeShadowTint` (cool lavender-blue / indigo-violet)
+ * instead of multiplying `directLight.color` down to harsh black.
+ */
+export function buildAnimeLightsFragmentBegin(
+  baseChunk: string = THREE.ShaderChunk.lights_fragment_begin,
+): string {
+  const patched = baseChunk.replace(DIR_SHADOW_RE, DIR_SHADOW_REPLACEMENT);
+  if (patched === baseChunk && import.meta.env?.DEV) {
+    console.warn(
+      '[anime-toon-shaders] Failed to patch Three.js lights_fragment_begin directional shadow chunk.',
+    );
+  }
+  return `gAnimeShadowFactor = 1.0;\n${patched}`;
+}
+
 const ANIME_RE_DIRECT_BODY = /* glsl */ `
+float gAnimeShadowFactor;
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
   float ndl = dot( geometryNormal, directLight.direction );
   float hl = ndl * ANIME_WRAP_SCALE + ANIME_WRAP_BIAS;
-  float bandMid = smoothstep( 0.44, 0.54, hl );
-  float bandLit = smoothstep( 0.75, 0.84, hl );
-  vec3 celRamp = mix( uAnimeShadowTint * 0.52, vec3( 1.0 ), bandMid );
+  float shadowVis = clamp( gAnimeShadowFactor, 0.0, 1.0 );
+  float bandMid = smoothstep( 0.44, 0.54, hl ) * shadowVis;
+  float bandLit = smoothstep( 0.75, 0.84, hl ) * shadowVis;
+  float castTintDepth = mix( 0.88, 1.0, shadowVis );
+  vec3 celRamp = mix( uAnimeShadowTint * ( 0.54 * castTintDepth ), vec3( 1.0 ), bandMid );
   celRamp = mix( celRamp, uAnimeHighlightTint * 1.14, bandLit * 0.42 );
   reflectedLight.directDiffuse += directLight.color * celRamp * BRDF_Lambert( material.diffuseColor );
   if ( uAnimeSpecStrength > 0.001 ) {
@@ -42,12 +72,14 @@ transformed.z += cos( animeSwayPhase * 0.86 + 1.1 ) * 0.044 * animeCanopyMask;
 transformed.y += sin( animeSwayPhase * 1.25 ) * 0.018 * animeCanopyMask;
 `;
 
+const [KOI_POND_X, , KOI_POND_Z] = SHRINE_LANDMARKS.koiPond.center;
+
 const ANIME_WATER_SHIMMER_CHUNK = /* glsl */ `
 vec2 wUv = vAnimeWorldPos.xz * 1.55;
 float waveA = sin( wUv.x * 2.4 + uAnimeTime * 1.65 + cos( wUv.y * 1.9 - uAnimeTime * 1.2 ) );
 float waveB = sin( wUv.y * 3.1 - uAnimeTime * 1.35 + sin( wUv.x * 2.1 + uAnimeTime * 0.9 ) );
 float caustic = smoothstep( 0.62, 0.94, ( waveA * waveB ) * 0.5 + 0.5 );
-float ringDist = length( vAnimeWorldPos.xz - vec2( -5.55, 1.25 ) );
+float ringDist = length( vAnimeWorldPos.xz - vec2( ${KOI_POND_X.toFixed(2)}, ${KOI_POND_Z.toFixed(2)} ) );
 float pondRipple = smoothstep( 0.84, 0.98, sin( ringDist * 9.5 - uAnimeTime * 2.2 ) * 0.5 + 0.5 ) * smoothstep( 2.4, 0.4, ringDist );
 vec3 shimmerCol = mix( vec3( 0.82, 0.97, 1.0 ), vec3( 0.62, 0.84, 1.0 ), uAnimeThemeMix );
 outgoingLight += shimmerCol * ( caustic * 0.28 + pondRipple * 0.16 );
@@ -73,9 +105,9 @@ outgoingLight += uAnimeRimColor * ( animeRimStep * animeRimUp * uAnimeRimStrengt
 `;
 
 /**
- * Injects Genshin Impact / Makoto Shinkai 3-band colored cel shading, Fresnel
- * rim lighting, canopy breeze sway, koi pond caustics, and lantern flicker into
- * Three.js MeshToonMaterial while caching 4 lean WebGL program variants.
+ * Injects Genshin Impact / Makoto Shinkai 3-band colored cel shading, colored
+ * soft directional shadow blending, Fresnel rim lighting, canopy breeze sway,
+ * koi pond caustics, and lantern flicker into Three.js MeshToonMaterial.
  */
 export function injectAnimeCelShader(
   material: THREE.MeshToonMaterial,
@@ -83,7 +115,7 @@ export function injectAnimeCelShader(
   uniforms: AnimeToonUniforms,
 ): void {
   const variantKey = [
-    'inazuma-anime-toon-v1',
+    'inazuma-anime-toon-v2',
     profile.breezeSway ? 'sway' : 'static',
     profile.foliageWrap ? 'wrap' : 'std',
     profile.waterShimmer ? 'water' : 'solid',
@@ -152,6 +184,12 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 }
 #define RE_Direct RE_Direct_Toon
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon`,
+    );
+
+    // FIXED: Route directional cast-shadow attenuation into uAnimeShadowTint.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_begin>',
+      buildAnimeLightsFragmentBegin(),
     );
 
     if (profile.lanternPulse) {

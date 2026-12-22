@@ -10,6 +10,8 @@ import type {
   StageScopeFilter,
   UpstreamProjectItem,
 } from '@/types/projects';
+import type { InspectorMode, StageStepControls } from './ProjectInspector';
+import type { StageFallbackReason } from './StageHudHeader';
 
 export const STAGE_SCOPES: readonly StageScopeFilter[] = [
   'all',
@@ -52,7 +54,7 @@ export interface InspectableItem {
   prs?: Array<{ label: string; href: string }>;
 }
 
-export function computeStageScopeCounts(
+function computeStageScopeCounts(
   exhibits: readonly StageExhibitItem[],
 ): Record<StageScopeFilter, number> {
   let owned = 0;
@@ -64,7 +66,7 @@ export function computeStageScopeCounts(
   return { all: exhibits.length, owned, upstream };
 }
 
-export function fromStageExhibit(exhibit: StageExhibitItem): InspectableItem {
+function fromStageExhibit(exhibit: StageExhibitItem): InspectableItem {
   return {
     id: exhibit.id,
     origin: exhibit.origin,
@@ -95,7 +97,7 @@ export function fromStageExhibit(exhibit: StageExhibitItem): InspectableItem {
   };
 }
 
-export function fromResolvedProject(
+function fromResolvedProject(
   project: ResolvedProject,
   stageIds: ReadonlySet<string>,
 ): InspectableItem {
@@ -128,7 +130,7 @@ export function fromResolvedProject(
   };
 }
 
-export function fromUpstreamProject(
+function fromUpstreamProject(
   item: UpstreamProjectItem,
   stageByFullName: ReadonlyMap<string, StageExhibitItem>,
 ): InspectableItem {
@@ -193,4 +195,100 @@ export function buildInspectableCatalog(data: ProjectsPageData) {
     inspectableById,
     scopeCounts: computeStageScopeCounts(exhibits),
   };
+}
+
+export interface StageSelectionState {
+  id: string;
+  source: 'stage' | 'catalog';
+}
+
+export function resolveStagePresentation(args: {
+  webglFailed: boolean;
+  hasDioramaLoader: boolean;
+  hasHydrated: boolean;
+  webglSupported: boolean;
+  prefersReducedMotion: boolean;
+  userModeOverride: '3d' | 'lite' | null;
+  isMobile: boolean;
+  isModalBlocked: boolean;
+  selection: StageSelectionState | null;
+  inspectableById: ReadonlyMap<string, InspectableItem>;
+}) {
+  const canUse3D =
+    args.hasDioramaLoader &&
+    args.hasHydrated &&
+    args.webglSupported &&
+    !args.webglFailed;
+  const viewMode: '3d' | 'lite' = !canUse3D
+    ? 'lite'
+    : (args.userModeOverride ?? (args.prefersReducedMotion ? 'lite' : '3d'));
+  const fallbackReason: StageFallbackReason = args.webglFailed
+    ? 'error'
+    : !args.hasDioramaLoader
+      ? 'unavailable'
+      : args.hasHydrated && !args.webglSupported
+        ? 'no-webgl'
+        : args.prefersReducedMotion
+          ? 'reduced-motion'
+          : null;
+  const selectedItem = args.selection
+    ? (args.inspectableById.get(args.selection.id) ?? null)
+    : null;
+  const inspectorMode: InspectorMode = args.isMobile
+    ? 'sheet'
+    : args.selection?.source === 'stage' && viewMode === '3d'
+      ? 'in-stage'
+      : 'modal';
+  const isInStageInspectorOpen =
+    Boolean(selectedItem) &&
+    inspectorMode === 'in-stage' &&
+    !args.isModalBlocked;
+  const selectedStageId =
+    args.selection?.source === 'stage' ? args.selection.id : null;
+  const inStageItem = inspectorMode === 'in-stage' ? selectedItem : null;
+  return {
+    canUse3D,
+    viewMode,
+    fallbackReason,
+    selectedItem,
+    inStageItem,
+    inspectorMode,
+    isInStageInspectorOpen,
+    selectedStageId,
+  };
+}
+
+export function buildStageStepControls(
+  selection: StageSelectionState | null,
+  visibleStageExhibits: readonly StageExhibitItem[],
+  onSelectStageId: (id: string) => void,
+): StageStepControls | null {
+  if (selection?.source !== 'stage' || visibleStageExhibits.length <= 1) {
+    return null;
+  }
+  const index = visibleStageExhibits.findIndex((i) => i.id === selection.id);
+  if (index < 0) return null;
+  const total = visibleStageExhibits.length;
+  const stepTo = (delta: number) =>
+    onSelectStageId(visibleStageExhibits[(index + delta + total) % total].id);
+  return { index, total, onPrev: () => stepTo(-1), onNext: () => stepTo(1) };
+}
+
+export function clearIncompatibleScopeSelection(
+  prev: StageSelectionState | null,
+  scope: StageScopeFilter,
+  inspectableById: ReadonlyMap<string, InspectableItem>,
+): StageSelectionState | null {
+  if (scope === 'all' || prev?.source !== 'stage') return prev;
+  return inspectableById.get(prev.id)?.origin !== scope ? null : prev;
+}
+
+export function clearIncompatibleDomainSelection(
+  prev: StageSelectionState | null,
+  domain: ProjectDomain | 'all',
+  inspectableById: ReadonlyMap<string, InspectableItem>,
+): StageSelectionState | null {
+  if (domain === 'all' || prev?.source !== 'catalog') return prev;
+  const cur = inspectableById.get(prev.id);
+  return cur?.origin === 'owned' && cur.domain !== domain ? null : prev;
 }

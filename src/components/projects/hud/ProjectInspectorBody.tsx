@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { ProjectVisualBanner } from './ProjectMedia';
 import { ProjectLanguageBar, ProjectMetaPills } from './ProjectMetaPills';
 import type { InspectableItem } from './inspectable';
-import { sanitizeHref } from './project-meta';
+import { sanitizePrLinks } from './project-meta';
 
 export interface ProjectInspectorBodyProps {
   item: InspectableItem;
@@ -16,12 +16,7 @@ export default function ProjectInspectorBody({
   scrollRef,
 }: ProjectInspectorBodyProps) {
   const isUpstream = item.origin === 'upstream';
-  const safePrs = (item.prs ?? [])
-    .map((pr) => ({
-      label: pr.label,
-      href: sanitizeHref(pr.href),
-    }))
-    .filter((pr): pr is { label: string; href: string } => Boolean(pr.href));
+  const safePrs = sanitizePrLinks(item.prs);
 
   return (
     <div

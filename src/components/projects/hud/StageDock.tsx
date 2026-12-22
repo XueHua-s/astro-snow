@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import type { StageExhibitItem } from '@/types/projects';
 import { ProjectTinyIcon } from './ProjectMedia';
@@ -13,7 +13,7 @@ export interface StageDockProps {
   onHoverExhibit: (id: string | null) => void;
 }
 
-export default function StageDock({
+const StageDock = memo(function StageDock({
   exhibits,
   selectedExhibitId,
   hoveredExhibitId,
@@ -56,12 +56,18 @@ export default function StageDock({
     [reducedMotion],
   );
 
-  const registerButton = useCallback(
-    (id: string) => (el: HTMLButtonElement | null) => {
-      if (el) buttonMapRef.current.set(id, el);
-      else buttonMapRef.current.delete(id);
-    },
-    [],
+  const buttonRefCallbacks = useMemo(
+    () =>
+      new Map(
+        exhibits.map((item) => [
+          item.id,
+          (el: HTMLButtonElement | null) => {
+            if (el) buttonMapRef.current.set(item.id, el);
+            else buttonMapRef.current.delete(item.id);
+          },
+        ]),
+      ),
+    [exhibits],
   );
 
   if (exhibits.length === 0) return null;
@@ -77,7 +83,7 @@ export default function StageDock({
     return (
       <button
         key={exhibit.id}
-        ref={registerButton(exhibit.id)}
+        ref={buttonRefCallbacks.get(exhibit.id)}
         type="button"
         aria-pressed={isSelected}
         data-hovered={isHovered ? 'true' : undefined}
@@ -170,4 +176,6 @@ export default function StageDock({
       </nav>
     </div>
   );
-}
+});
+
+export default StageDock;

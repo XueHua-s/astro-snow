@@ -1,26 +1,32 @@
 import * as THREE from 'three';
 
-function disposeMaterial(
-  material: THREE.Material,
-  disposedTextures: Set<THREE.Texture>,
-): void {
+// FIXED: WeakSet guards prevent double-disposing shared GLB textures/geometries
+// when disposeObjectTree(scene) runs right before clearGlbCache().
+const disposedGeometryRegistry = new WeakSet<THREE.BufferGeometry>();
+const disposedMaterialRegistry = new WeakSet<THREE.Material>();
+const disposedTextureRegistry = new WeakSet<THREE.Texture>();
+
+function disposeTextureOnce(texture: THREE.Texture): void {
+  if (disposedTextureRegistry.has(texture)) return;
+  disposedTextureRegistry.add(texture);
+  texture.dispose();
+}
+
+function disposeMaterial(material: THREE.Material): void {
+  if (disposedMaterialRegistry.has(material)) return;
+  disposedMaterialRegistry.add(material);
+
   const record = material as unknown as Record<string, unknown>;
   for (const value of Object.values(record)) {
-    if (value instanceof THREE.Texture && !disposedTextures.has(value)) {
-      disposedTextures.add(value);
-      value.dispose();
+    if (value instanceof THREE.Texture) {
+      disposeTextureOnce(value);
     }
   }
 
   if (material instanceof THREE.ShaderMaterial) {
     for (const uniform of Object.values(material.uniforms)) {
-      if (
-        uniform &&
-        uniform.value instanceof THREE.Texture &&
-        !disposedTextures.has(uniform.value)
-      ) {
-        disposedTextures.add(uniform.value);
-        uniform.value.dispose();
+      if (uniform && uniform.value instanceof THREE.Texture) {
+        disposeTextureOnce(uniform.value);
       }
     }
   }
@@ -30,13 +36,9 @@ function disposeMaterial(
 
 /**
  * Recursively disposes every geometry, material, and texture attached to a
- * Three.js scene graph so WebGL GPU memory is freed deterministically.
+ * Three.js scene graph once so shared GLB buffers are never double-disposed.
  */
 export function disposeObjectTree(root: THREE.Object3D): void {
-  const disposedGeometries = new Set<THREE.BufferGeometry>();
-  const disposedMaterials = new Set<THREE.Material>();
-  const disposedTextures = new Set<THREE.Texture>();
-
   root.traverse((obj) => {
     // FIXED: Release InstancedMesh instanceMatrix/instanceColor GPU buffers.
     if (obj instanceof THREE.InstancedMesh) {
@@ -48,8 +50,8 @@ export function disposeObjectTree(root: THREE.Object3D): void {
       material?: THREE.Material | THREE.Material[];
     };
 
-    if (meshLike.geometry && !disposedGeometries.has(meshLike.geometry)) {
-      disposedGeometries.add(meshLike.geometry);
+    if (meshLike.geometry && !disposedGeometryRegistry.has(meshLike.geometry)) {
+      disposedGeometryRegistry.add(meshLike.geometry);
       meshLike.geometry.dispose();
     }
 
@@ -58,10 +60,7 @@ export function disposeObjectTree(root: THREE.Object3D): void {
         ? meshLike.material
         : [meshLike.material];
       for (const material of materials) {
-        if (!disposedMaterials.has(material)) {
-          disposedMaterials.add(material);
-          disposeMaterial(material, disposedTextures);
-        }
+        disposeMaterial(material);
       }
     }
   });

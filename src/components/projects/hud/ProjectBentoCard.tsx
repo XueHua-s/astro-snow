@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { PROJECT_DOMAIN_LABELS, type ResolvedProject } from '@/types/projects';
 import { cn } from '@/lib/utils';
 import {
@@ -15,7 +16,7 @@ export interface ProjectBentoCardProps {
   onSelectProject: (id: string) => void;
 }
 
-export default function ProjectBentoCard({
+const ProjectBentoCard = memo(function ProjectBentoCard({
   project,
   spanClass,
   isSelected,
@@ -158,4 +159,6 @@ export default function ProjectBentoCard({
       </div>
     </article>
   );
-}
+});
+
+export default ProjectBentoCard;

@@ -1,6 +1,11 @@
+import { memo } from 'react';
 import type { UpstreamProjectItem } from '@/types/projects';
 import { ProjectTinyIcon } from './ProjectMedia';
-import { formatCompactCount, sanitizeHref } from './project-meta';
+import {
+  formatCompactCount,
+  sanitizeHref,
+  sanitizePrLinks,
+} from './project-meta';
 
 export interface UpstreamStripProps {
   items: UpstreamProjectItem[];
@@ -16,7 +21,7 @@ function getRoleBadge(item: UpstreamProjectItem): string {
   return item.source === 'github-pinned' ? '生态协作' : '开源贡献';
 }
 
-export default function UpstreamStrip({
+const UpstreamStrip = memo(function UpstreamStrip({
   items,
   stageUpstreamIds,
   selectedId,
@@ -58,14 +63,7 @@ export default function UpstreamStrip({
           const repoHref = sanitizeHref(item.url);
           const isStageItem = stageUpstreamIds.has(item.id);
           const isSelected = selectedId === item.id;
-          const safePrs = (item.prs ?? [])
-            .map((pr) => ({
-              label: pr.label,
-              href: sanitizeHref(pr.href),
-            }))
-            .filter((pr): pr is { label: string; href: string } =>
-              Boolean(pr.href),
-            );
+          const safePrs = sanitizePrLinks(item.prs);
 
           return (
             <article
@@ -192,4 +190,6 @@ export default function UpstreamStrip({
       </div>
     </section>
   );
-}
+});
+
+export default UpstreamStrip;

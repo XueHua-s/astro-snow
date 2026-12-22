@@ -1,38 +1,31 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { STAGE_RADII } from '@/lib/projects/scene-theme';
 import { createAnimeSkyMaterial } from './anime-sky-shader';
 import { useSceneThemeBridge } from './scene-context';
+import { CLICK_DRAG_THRESHOLD_PX, STAGE_RADII } from './stage-constants';
 import StageArchitecture from './StageArchitecture';
-import { ShrineGroundsFallback } from './StageArchitectureFallbacks';
 
 interface CrystalStageProps {
   onStageMiss?: () => void;
-  enhanced?: boolean;
 }
 
-const CLICK_DRAG_THRESHOLD_PX = 6;
-
 /**
- * Grounded Genshin Impact Inazuma Sakura Forest & Shrine stage pairing a
- * Makoto Shinkai painted anime sky dome (cerulean sky & cel clouds in Day,
- * indigo twilight, glowing moon & twinkling stars in Night) with the 3 anime
+ * Grounded Genshin Impact Inazuma Sakura Forest & Mountaintop Shrine stage
+ * pairing a seamless 3D Makoto Shinkai painted anime sky dome with the 3 anime
  * cel-shaded shrine world GLBs.
  */
-export default function CrystalStage({
+const CrystalStage = memo(function CrystalStage({
   onStageMiss,
-  enhanced = false,
 }: CrystalStageProps) {
   const themeBridge = useSceneThemeBridge();
-  const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const animeSkyMaterial = useMemo(
     () => createAnimeSkyMaterial(themeBridge.initialMix),
     [themeBridge.initialMix],
   );
 
-  const applyThemeMix = useMemo(
-    () => (mix: number) => {
+  const applyThemeMix = useCallback(
+    (mix: number) => {
       animeSkyMaterial.uniforms.uThemeMix.value = mix;
     },
     [animeSkyMaterial],
@@ -40,7 +33,7 @@ export default function CrystalStage({
 
   useEffect(() => {
     applyThemeMix(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(applyThemeMix);
+    const unsub = themeBridge.subscribe(applyThemeMix);
     return () => {
       unsub();
       animeSkyMaterial.dispose();
@@ -49,44 +42,31 @@ export default function CrystalStage({
 
   useFrame((state) => {
     animeSkyMaterial.uniforms.uTime.value = state.clock.elapsedTime;
-    applyThemeMix(themeBridge.mixRef.current);
   });
 
-  const handleSkyPointerDown = (event: ThreeEvent<PointerEvent>) => {
-    pointerDownRef.current = { x: event.clientX, y: event.clientY };
-  };
-
-  const handleSkyClick = (event: ThreeEvent<MouseEvent>) => {
-    if (!onStageMiss) return;
-    const down = pointerDownRef.current;
-    pointerDownRef.current = null;
-    if (
-      down &&
-      Math.hypot(event.clientX - down.x, event.clientY - down.y) >
-        CLICK_DRAG_THRESHOLD_PX
-    ) {
-      return;
-    }
-    onStageMiss();
-  };
+  const handleStageClick = useCallback(
+    (event: ThreeEvent<MouseEvent>) => {
+      if (!onStageMiss || event.delta > CLICK_DRAG_THRESHOLD_PX) return;
+      onStageMiss();
+    },
+    [onStageMiss],
+  );
 
   return (
-    <group name="inazuma-shrine-stage">
+    <group name="inazuma-shrine-stage" onClick={handleStageClick}>
       <mesh
         name="anime-sky-dome"
         position={[0, 0, 0]}
         renderOrder={-10}
-        material={animeSkyMaterial}
-        onPointerDown={handleSkyPointerDown}
-        onClick={handleSkyClick}>
-        <sphereGeometry args={[STAGE_RADII.skyDomeRadius, 48, 32]} />
+        castShadow={false}
+        receiveShadow={false}
+        material={animeSkyMaterial}>
+        <sphereGeometry args={[STAGE_RADII.skyDomeRadius, 64, 48]} />
       </mesh>
 
-      {enhanced ? (
-        <StageArchitecture onStageMiss={onStageMiss} />
-      ) : (
-        <ShrineGroundsFallback />
-      )}
+      <StageArchitecture />
     </group>
   );
-}
+});
+
+export default CrystalStage;

@@ -36,6 +36,8 @@
     );
 }
 
+/* Cross-module contract: keep width/inset synced with computeInspectorViewOffset
+ * in src/components/projects/scene/stage-placements.ts. */
 .projects-stage-frame .projects-stage-inspector {
   position: absolute;
   top: 0.75rem;
@@ -67,6 +69,8 @@
     min-height: 480px;
     max-height: 600px;
   }
+  /* Cross-module contract: keep width/inset synced with computeInspectorViewOffset
+ * in src/components/projects/scene/stage-placements.ts. */
   .projects-stage-frame .projects-stage-inspector {
     width: min(340px, 44%);
     min-width: 290px;
@@ -144,7 +148,6 @@
   outline-offset: 2px;
 }
 .projects-chip[aria-pressed='true'],
-.projects-chip-active,
 .projects-segment-btn[aria-pressed='true'],
 .projects-dock-item[aria-pressed='true'],
 .projects-cta-primary {
@@ -157,7 +160,6 @@
 }
 .projects-cta-primary:hover,
 .projects-chip[aria-pressed='true']:hover,
-.projects-chip-active:hover,
 .projects-segment-btn[aria-pressed='true']:hover {
   opacity: 0.92;
 }
@@ -286,7 +288,6 @@
     border: 1px solid CanvasText;
   }
   .projects-chip[aria-pressed='true'],
-  .projects-chip-active,
   .projects-segment-btn[aria-pressed='true'],
   .projects-cta-primary,
   .projects-dock-item[aria-pressed='true'] {

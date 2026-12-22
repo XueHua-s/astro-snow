@@ -79,6 +79,16 @@ export function isExternalHref(href: string): boolean {
   return href.startsWith('http://') || href.startsWith('https://');
 }
 
+export function sanitizePrLinks(
+  prs?: ReadonlyArray<{ label: string; href: string }>,
+): Array<{ label: string; href: string }> {
+  if (!prs?.length) return [];
+  return prs.flatMap((pr) => {
+    const href = sanitizeHref(pr.href);
+    return href ? [{ label: pr.label, href }] : [];
+  });
+}
+
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
@@ -87,6 +97,16 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     tag === 'TEXTAREA' ||
     tag === 'SELECT' ||
     target.isContentEditable
+  );
+}
+
+export function isStageResetKey(e: KeyboardEvent): boolean {
+  return (
+    (e.key === 'r' || e.key === 'R') &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !isEditableTarget(e.target)
   );
 }
 
@@ -139,6 +159,15 @@ export function normalizeLanguageShares(
   }
 
   return slices;
+}
+
+export function filterProjectsByDomain(
+  projects: ResolvedProject[],
+  domain: ProjectDomain | 'all',
+): ResolvedProject[] {
+  return domain === 'all'
+    ? projects
+    : projects.filter((item) => item.domain === domain);
 }
 
 export function computeDomainCounts(

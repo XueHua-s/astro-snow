@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { FloatingFocusManager, useFloating } from '@floating-ui/react';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { cn } from '@/lib/utils';
@@ -19,16 +19,18 @@ export interface ProjectInspectorProps {
   item: InspectableItem | null;
   mode: InspectorMode;
   isBlocked: boolean;
+  suppressFocusRestore?: boolean;
   stageStep?: StageStepControls | null;
   canJumpToStage?: boolean;
   onJumpToStage?: (id: string) => void;
   onClose: () => void;
 }
 
-export default function ProjectInspector({
+const ProjectInspector = memo(function ProjectInspector({
   item,
   mode,
   isBlocked,
+  suppressFocusRestore = false,
   stageStep = null,
   canJumpToStage = false,
   onJumpToStage,
@@ -43,6 +45,11 @@ export default function ProjectInspector({
   const openerRef = useRef<HTMLElement | null>(null);
   const hadItemRef = useRef(false);
   const wasVisibleRef = useRef(false);
+  const stageStepRef = useRef(stageStep);
+
+  useEffect(() => {
+    stageStepRef.current = stageStep;
+  }, [stageStep]);
 
   const { refs, context } = useFloating({ open: isModalMode && isVisible });
   const setFloating = useCallback(
@@ -68,15 +75,14 @@ export default function ProjectInspector({
     } else if (!hasItem && hadItemRef.current) {
       const opener = openerRef.current;
       openerRef.current = null;
-      const movedToOtherDialog = Boolean(
-        document.activeElement?.closest('[role="dialog"]'),
-      );
-      if (opener?.isConnected && !movedToOtherDialog) {
+      // FIXED: Explicit `suppressFocusRestore` handles modal -> in-stage handoff
+      // deterministically without relying on JSX sibling mount order.
+      if (opener?.isConnected && !suppressFocusRestore) {
         opener.focus({ preventScroll: true });
       }
     }
     hadItemRef.current = hasItem;
-  }, [hasItem]);
+  }, [hasItem, suppressFocusRestore]);
 
   useEffect(() => {
     if (isVisible && !wasVisibleRef.current) {
@@ -120,18 +126,19 @@ export default function ProjectInspector({
         onClose();
         return;
       }
-      if (!stageStep || isEditableTarget(event.target)) return;
+      const step = stageStepRef.current;
+      if (!step || isEditableTarget(event.target)) return;
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        stageStep.onPrev();
+        step.onPrev();
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        stageStep.onNext();
+        step.onNext();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isVisible, onClose, stageStep]);
+  }, [isVisible, onClose]);
 
   useEffect(() => {
     if (!isVisible || !isModalMode) return;
@@ -250,4 +257,6 @@ export default function ProjectInspector({
       {trappedPanel}
     </>
   );
-}
+});
+
+export default ProjectInspector;

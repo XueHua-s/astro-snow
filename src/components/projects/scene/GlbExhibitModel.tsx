@@ -1,28 +1,17 @@
-import {
-  Suspense,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  type RefObject,
-} from 'react';
+import { memo, Suspense, useEffect, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ErrorBoundary } from 'react-error-boundary';
 import * as THREE from 'three';
 import type { ExhibitShape } from '@/types/projects';
 import type { ExhibitMaterialSet } from './exhibit-materials';
-import { cloneGlbScene, loadGlbAsset } from './glb-loader';
-import {
-  disposeGlbMaterialBindings,
-  syncGlbMaterialBindings,
-  upgradeGlbMaterials,
-} from './glb-materials';
+import { syncGlbMaterialBindings } from './glb-materials';
 import { useSceneThemeBridge } from './scene-context';
 import type { SculptureGeometrySet } from './sculpture-geometries';
 import SculptureShape from './SculptureShapes';
+import { EXHIBIT_ICON_HEIGHT } from './stage-constants';
+import { useGlbSceneInstance } from './useGlbSceneInstance';
 
 const SCALE_IN_DURATION_SEC = 0.35;
-const TARGET_ICON_HEIGHT = 1.25;
 
 function easeOutBack(t: number): number {
   const c1 = 1.70158;
@@ -42,12 +31,12 @@ function normalizeIconGroup(group: THREE.Object3D): void {
 
   const maxDim = Math.max(size.y, size.x * 0.96, 0.001);
   const scale =
-    maxDim > 1.42 || maxDim < 0.92 ? TARGET_ICON_HEIGHT / maxDim : 1;
+    maxDim > 1.42 || maxDim < 0.92 ? EXHIBIT_ICON_HEIGHT / maxDim : 1;
   group.scale.setScalar(scale);
   group.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
 }
 
-export function CrystalShimmerPlaceholder({
+function CrystalShimmerPlaceholder({
   accentColor,
   phase,
 }: {
@@ -92,7 +81,7 @@ interface GlbIconContentProps {
   onResolved?: (exhibitId: string) => void;
 }
 
-function GlbIconContent({
+const GlbIconContent = memo(function GlbIconContent({
   exhibitId,
   modelUrl,
   accentColor,
@@ -103,40 +92,25 @@ function GlbIconContent({
   onResolved,
 }: GlbIconContentProps) {
   const themeBridge = useSceneThemeBridge();
-  const gltf = use(loadGlbAsset(modelUrl));
   const holderRef = useRef<THREE.Group | null>(null);
   const popElapsedRef = useRef(0);
 
-  const { sceneGroup, bindings } = useMemo(() => {
-    const cloned = cloneGlbScene(gltf.scene);
-    normalizeIconGroup(cloned);
-    const nextBindings = upgradeGlbMaterials(cloned, {
-      accentColor,
-      initialMix: themeBridge.initialMix,
-    });
-    return { sceneGroup: cloned, bindings: nextBindings };
-  }, [accentColor, gltf.scene, themeBridge.initialMix]);
-
-  useEffect(() => {
-    onResolved?.(exhibitId);
-  }, [exhibitId, onResolved]);
-
-  useEffect(() => {
-    const apply = (mix: number) =>
+  const { sceneGroup, bindings } = useGlbSceneInstance(modelUrl, {
+    accentColor,
+    normalize: normalizeIconGroup,
+    syncOnThemeChange: (b, mix) =>
       syncGlbMaterialBindings(
-        bindings,
+        b,
         mix,
         hoverRef.current,
         selectRef.current,
         dimRef.current,
-      );
-    apply(themeBridge.mixRef.current);
-    const unsub = themeBridge.subscribeSnap(apply);
-    return () => {
-      unsub();
-      disposeGlbMaterialBindings(bindings);
-    };
-  }, [bindings, dimRef, hoverRef, selectRef, themeBridge]);
+      ),
+  });
+
+  useEffect(() => {
+    onResolved?.(exhibitId);
+  }, [exhibitId, onResolved]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.08);
@@ -151,6 +125,7 @@ function GlbIconContent({
       hover,
       selected,
       dim,
+      t,
     );
 
     if (holderRef.current) {
@@ -179,7 +154,7 @@ function GlbIconContent({
       <primitive object={sceneGroup} />
     </group>
   );
-}
+});
 
 interface GlbIconModelProps {
   exhibitId: string;
@@ -196,7 +171,7 @@ interface GlbIconModelProps {
   onResolved?: (exhibitId: string) => void;
 }
 
-export function GlbIconModel({
+export const GlbIconModel = memo(function GlbIconModel({
   exhibitId,
   modelUrl,
   accentColor,
@@ -249,4 +224,4 @@ export function GlbIconModel({
       </Suspense>
     </ErrorBoundary>
   );
-}
+});

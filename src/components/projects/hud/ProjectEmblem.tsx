@@ -188,32 +188,43 @@ export function ProjectEmblemSvg({
   const glowId = `emblem-glow-${uid}`;
 
   return (
-    <svg
-      viewBox="0 0 320 144"
-      className="h-full w-full text-foreground"
-      aria-hidden="true"
-      focusable="false">
-      <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={safeAccent} />
-          <stop offset="100%" stopColor="#38a3db" />
-        </linearGradient>
-        <radialGradient id={glowId} cx="50%" cy="50%" r="55%">
-          <stop offset="0%" stopColor={safeAccent} stopOpacity="0.3" />
-          <stop offset="65%" stopColor="#38a3db" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x="0" y="0" width="320" height="144" fill={`url(#${glowId})`} />
-      <g opacity="0.14" stroke="currentColor" strokeWidth="0.7">
-        <line x1="0" y1="36" x2="320" y2="36" />
-        <line x1="0" y1="108" x2="320" y2="108" />
-        <line x1="80" y1="0" x2="80" y2="144" />
-        <line x1="240" y1="0" x2="240" y2="144" />
-      </g>
-      <g className="projects-crystal-pulse">
-        {renderShapeGeometry(shape, gradId)}
-      </g>
-    </svg>
+    <div className="relative h-full w-full text-foreground" aria-hidden="true">
+      <svg
+        viewBox="0 0 320 144"
+        className="h-full w-full"
+        aria-hidden="true"
+        focusable="false">
+        <defs>
+          <radialGradient id={glowId} cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor={safeAccent} stopOpacity="0.3" />
+            <stop offset="65%" stopColor="#38a3db" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="320" height="144" fill={`url(#${glowId})`} />
+        <g opacity="0.14" stroke="currentColor" strokeWidth="0.7">
+          <line x1="0" y1="36" x2="320" y2="36" />
+          <line x1="0" y1="108" x2="320" y2="108" />
+          <line x1="80" y1="0" x2="80" y2="144" />
+          <line x1="240" y1="0" x2="240" y2="144" />
+        </g>
+      </svg>
+      {/* FIXED: Animate HTML wrapper div instead of SVG <g> for GPU compositing. */}
+      <div className="projects-crystal-pulse pointer-events-none absolute inset-0">
+        <svg
+          viewBox="0 0 320 144"
+          className="h-full w-full"
+          aria-hidden="true"
+          focusable="false">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={safeAccent} />
+              <stop offset="100%" stopColor="#38a3db" />
+            </linearGradient>
+          </defs>
+          {renderShapeGeometry(shape, gradId)}
+        </svg>
+      </div>
+    </div>
   );
 }

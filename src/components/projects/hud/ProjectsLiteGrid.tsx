@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import {
   PROJECT_DOMAIN_LABELS,
   type ProjectDomain,
@@ -32,7 +32,7 @@ function getBentoSpanClass(project: ResolvedProject, index: number): string {
   return 'projects-bento-standard';
 }
 
-export default function ProjectsLiteGrid({
+const ProjectsLiteGrid = memo(function ProjectsLiteGrid({
   projects,
   experiments,
   totalStars,
@@ -204,4 +204,6 @@ export default function ProjectsLiteGrid({
       )}
     </section>
   );
-}
+});
+
+export default ProjectsLiteGrid;
