@@ -1,196 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T21:55:42.928Z",
+  "generatedAt": "2026-12-22T08:39:48.933Z",
   "username": "XueHua-s",
   "repos": {
-    "astro-snow": {
-      "name": "astro-snow",
-      "fullName": "XueHua-s/astro-snow",
-      "url": "https://github.com/XueHua-s/astro-snow",
-      "homepageUrl": "https://xhblog.top/",
-      "description": null,
-      "stars": 5,
-      "forks": 1,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      },
-      "languages": [
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.553
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.304
-        },
-        {
-          "name": "Astro",
-          "color": "#ff5a03",
-          "share": 0.112
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.021
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.011
-        }
-      ],
-      "topics": [],
-      "license": "MIT",
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2025-12-22T16:33:41Z",
-      "pushedAt": "2026-12-21T21:29:44Z",
-      "updatedAt": "2026-11-25T09:26:02Z"
-    },
-    "PixelOS-17-Xiaomi-Mi6-sagit": {
-      "name": "PixelOS-17-Xiaomi-Mi6-sagit",
-      "fullName": "XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
-      "url": "https://github.com/XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
-      "homepageUrl": null,
-      "description": "小米 6（sagit）专用 PixelOS 17 非官方移植 · Android 17 · Snapdragon 835 · 安装包、内核补丁、构建与真机验证",
-      "stars": 3,
-      "forks": 1,
-      "primaryLanguage": {
-        "name": "Python",
-        "color": "#3572A5"
-      },
-      "languages": [
-        {
-          "name": "Python",
-          "color": "#3572A5",
-          "share": 0.784
-        },
-        {
-          "name": "C",
-          "color": "#555555",
-          "share": 0.07
-        },
-        {
-          "name": "C++",
-          "color": "#f34b7d",
-          "share": 0.058
-        },
-        {
-          "name": "Shell",
-          "color": "#89e051",
-          "share": 0.045
-        },
-        {
-          "name": "Java",
-          "color": "#b07219",
-          "share": 0.031
-        },
-        {
-          "name": "PowerShell",
-          "color": "#012456",
-          "share": 0.006
-        }
-      ],
-      "topics": [
-        "android-17",
-        "custom-rom",
-        "msm8998",
-        "pixelos",
-        "sagit",
-        "xiaomi-mi6"
-      ],
-      "license": null,
-      "latestRelease": "pixelos-17-sagit-1797878565",
-      "isFork": true,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-12-15T09:32:31Z",
-      "pushedAt": "2026-12-21T19:46:52Z",
-      "updatedAt": "2026-12-21T07:21:45Z"
-    },
-    "DroidXRay": {
-      "name": "DroidXRay",
-      "fullName": "XueHua-s/DroidXRay",
-      "url": "https://github.com/XueHua-s/DroidXRay",
-      "homepageUrl": null,
-      "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
-      "stars": 1,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "Kotlin",
-        "color": "#A97BFF"
-      },
-      "languages": [
-        {
-          "name": "Kotlin",
-          "color": "#A97BFF",
-          "share": 0.584
-        },
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.378
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.015
-        },
-        {
-          "name": "Python",
-          "color": "#3572A5",
-          "share": 0.014
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.008
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.001
-        }
-      ],
-      "topics": [
-        "ai-agents",
-        "android",
-        "android-debug",
-        "android-development",
-        "claude-code",
-        "cursor",
-        "datastore",
-        "debugging",
-        "developer-tools",
-        "jetpack-compose",
-        "kotlin",
-        "layout-inspector",
-        "mcp",
-        "mcp-server",
-        "mmkv",
-        "model-context-protocol",
-        "network-inspector",
-        "okhttp",
-        "room",
-        "sqlite"
-      ],
-      "license": "Apache-2.0",
-      "latestRelease": "v0.1.0",
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-12-20T11:02:12Z",
-      "pushedAt": "2026-12-21T19:40:27Z",
-      "updatedAt": "2026-12-21T19:27:59Z"
-    },
     "svg2lottie": {
       "name": "svg2lottie",
       "fullName": "XueHua-s/svg2lottie",
@@ -264,8 +76,196 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": true,
       "createdAt": "2026-12-09T09:19:47Z",
-      "pushedAt": "2026-12-21T00:35:14Z",
+      "pushedAt": "2026-12-22T08:37:19Z",
       "updatedAt": "2026-12-21T12:20:43Z"
+    },
+    "PixelOS-17-Xiaomi-Mi6-sagit": {
+      "name": "PixelOS-17-Xiaomi-Mi6-sagit",
+      "fullName": "XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
+      "url": "https://github.com/XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
+      "homepageUrl": null,
+      "description": "小米 6（sagit）专用 PixelOS 17 非官方移植 · Android 17 · Snapdragon 835 · 安装包、内核补丁、构建与真机验证",
+      "stars": 3,
+      "forks": 1,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "languages": [
+        {
+          "name": "Python",
+          "color": "#3572A5",
+          "share": 0.793
+        },
+        {
+          "name": "C",
+          "color": "#555555",
+          "share": 0.067
+        },
+        {
+          "name": "C++",
+          "color": "#f34b7d",
+          "share": 0.056
+        },
+        {
+          "name": "Shell",
+          "color": "#89e051",
+          "share": 0.043
+        },
+        {
+          "name": "Java",
+          "color": "#b07219",
+          "share": 0.029
+        },
+        {
+          "name": "PowerShell",
+          "color": "#012456",
+          "share": 0.006
+        }
+      ],
+      "topics": [
+        "android-17",
+        "custom-rom",
+        "msm8998",
+        "pixelos",
+        "sagit",
+        "xiaomi-mi6"
+      ],
+      "license": null,
+      "latestRelease": "pixelos-17-sagit-1797878565",
+      "isFork": true,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-12-15T09:32:31Z",
+      "pushedAt": "2026-12-21T22:48:47Z",
+      "updatedAt": "2026-12-21T07:21:45Z"
+    },
+    "astro-snow": {
+      "name": "astro-snow",
+      "fullName": "XueHua-s/astro-snow",
+      "url": "https://github.com/XueHua-s/astro-snow",
+      "homepageUrl": "https://xhblog.top/",
+      "description": null,
+      "stars": 5,
+      "forks": 1,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "languages": [
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.569
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.293
+        },
+        {
+          "name": "Astro",
+          "color": "#ff5a03",
+          "share": 0.108
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.02
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.01
+        }
+      ],
+      "topics": [],
+      "license": "MIT",
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2025-12-22T16:33:41Z",
+      "pushedAt": "2026-12-21T22:34:58Z",
+      "updatedAt": "2026-11-25T09:26:02Z"
+    },
+    "DroidXRay": {
+      "name": "DroidXRay",
+      "fullName": "XueHua-s/DroidXRay",
+      "url": "https://github.com/XueHua-s/DroidXRay",
+      "homepageUrl": null,
+      "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
+      "stars": 3,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "Kotlin",
+        "color": "#A97BFF"
+      },
+      "languages": [
+        {
+          "name": "Kotlin",
+          "color": "#A97BFF",
+          "share": 0.584
+        },
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.378
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.015
+        },
+        {
+          "name": "Python",
+          "color": "#3572A5",
+          "share": 0.014
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.008
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.001
+        }
+      ],
+      "topics": [
+        "ai-agents",
+        "android",
+        "android-debug",
+        "android-development",
+        "claude-code",
+        "cursor",
+        "datastore",
+        "debugging",
+        "developer-tools",
+        "jetpack-compose",
+        "kotlin",
+        "layout-inspector",
+        "mcp",
+        "mcp-server",
+        "mmkv",
+        "model-context-protocol",
+        "network-inspector",
+        "okhttp",
+        "room",
+        "sqlite"
+      ],
+      "license": "Apache-2.0",
+      "latestRelease": "v0.1.0",
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-12-20T11:02:12Z",
+      "pushedAt": "2026-12-21T19:40:27Z",
+      "updatedAt": "2026-12-22T05:40:45Z"
     },
     "dsh-bybit-ai-quant": {
       "name": "dsh-bybit-ai-quant",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Your AI workspace for models, agents, and productivity.",
-      "stars": 54676,
-      "forks": 5426,
+      "stars": 54696,
+      "forks": 5427,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -910,8 +910,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-21T21:48:13Z",
-      "updatedAt": "2026-12-21T21:12:25Z"
+      "pushedAt": "2026-12-22T08:38:21Z",
+      "updatedAt": "2026-12-22T07:56:00Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -919,7 +919,7 @@
       "url": "https://github.com/yukiyokotani/office-open-xml-viewer",
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
-      "stars": 921,
+      "stars": 922,
       "forks": 68,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -929,12 +929,12 @@
         {
           "name": "TypeScript",
           "color": "#3178c6",
-          "share": 0.648
+          "share": 0.65
         },
         {
           "name": "Rust",
           "color": "#dea584",
-          "share": 0.299
+          "share": 0.298
         },
         {
           "name": "JavaScript",
@@ -965,8 +965,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-21T16:02:55Z",
-      "updatedAt": "2026-12-21T15:51:04Z"
+      "pushedAt": "2026-12-22T08:25:03Z",
+      "updatedAt": "2026-12-22T03:09:39Z"
     },
     {
       "name": "naive-ui",
@@ -974,8 +974,8 @@
       "url": "https://github.com/tusen-ai/naive-ui",
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
-      "stars": 18651,
-      "forks": 1870,
+      "stars": 18650,
+      "forks": 1869,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1017,7 +1017,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-21T07:44:00Z"
+      "updatedAt": "2026-12-22T06:27:27Z"
     },
     {
       "name": "vis-timeline",
@@ -1026,7 +1026,7 @@
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
       "stars": 2593,
-      "forks": 406,
+      "forks": 407,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1061,7 +1061,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-21T17:15:04Z",
+      "pushedAt": "2026-12-22T01:46:21Z",
       "updatedAt": "2026-12-20T12:52:15Z"
     },
     {
@@ -1112,7 +1112,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-21T21:10:47Z",
+      "pushedAt": "2026-12-22T02:09:48Z",
       "updatedAt": "2026-12-20T17:03:00Z"
     }
   ]

@@ -1,4 +1,5 @@
 import { projectsConfig } from '@/config/projects';
+import { OWNED_STAGE_EXHIBIT_MAP } from '@/config/projects-stage';
 import { resumeUpstreamContributions } from '@/config/resume-community';
 import type {
   GitHubProjectsCache,
@@ -8,9 +9,9 @@ import type {
   ProjectsConfig,
   ProjectsPageData,
   ResolvedProject,
-  UpstreamProjectItem,
 } from '@/types/projects';
 import type { ResumeUpstreamContribution } from '@/types/resume';
+import { buildStageExhibits, mergeUpstreamProjects } from './resolve-stage';
 
 export interface ProjectLanguageStat {
   name: string;
@@ -93,12 +94,14 @@ function toResolvedProject(
     override?.summaryZh?.trim() ||
     repo.description?.trim() ||
     `${displayName} 开源项目仓库。`;
+  const stageSpec = OWNED_STAGE_EXHIBIT_MAP.get(repo.name);
 
   return {
     id: repo.name,
     name: repo.name,
     fullName: repo.fullName,
     displayName,
+    pinLabel: override?.pinLabel?.trim() || stageSpec?.pinLabel,
     tier: override?.tier ?? 'experiment',
     domain,
     order: override?.order ?? Number.MAX_SAFE_INTEGER,
@@ -125,6 +128,11 @@ function toResolvedProject(
     icon: override?.icon?.trim() || null,
     accentColor: override?.accentColor?.trim() || DOMAIN_ACCENTS[domain],
     exhibitShape: override?.exhibitShape ?? 'monolith',
+    isStageExhibit: Boolean(stageSpec),
+    modelUrl:
+      override?.modelUrl !== undefined
+        ? override.modelUrl
+        : (stageSpec?.modelUrl ?? null),
   };
 }
 
@@ -133,82 +141,6 @@ const compareProjects = (a: ResolvedProject, b: ResolvedProject): number =>
   b.stars - a.stars ||
   b.pushedAt.localeCompare(a.pushedAt) ||
   a.name.localeCompare(b.name);
-
-function parseGitHubRepoUrl(url: string) {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.toLowerCase();
-    const [owner, repo] = parsed.pathname.split('/').filter(Boolean);
-    if ((host !== 'github.com' && host !== 'www.github.com') || !owner || !repo)
-      return null;
-    const fullName = `${owner}/${repo}`;
-    return { fullName, repoUrl: `https://github.com/${fullName}` };
-  } catch {
-    return null;
-  }
-}
-
-function mergeUpstreamProjects(
-  pinnedExternal: unknown[],
-  resumeItems: ResumeUpstreamContribution[],
-): UpstreamProjectItem[] {
-  const merged = new Map<string, UpstreamProjectItem>();
-  const toId = (key: string) => `upstream-${key.replace(/[^a-z0-9]+/g, '-')}`;
-
-  for (const repo of pinnedExternal) {
-    if (!isValidRepo(repo)) continue;
-    const key = repo.fullName.toLowerCase();
-    merged.set(key, {
-      id: toId(key),
-      name: repo.name,
-      fullName: repo.fullName,
-      url: repo.url,
-      description:
-        repo.description?.trim() || `${repo.fullName} 开源社区项目。`,
-      stars: Math.max(0, repo.stars),
-      primaryLanguage: repo.primaryLanguage ?? null,
-      source: 'github-pinned',
-    });
-  }
-
-  for (const item of resumeItems) {
-    const meta = item.prs[0]?.href
-      ? parseGitHubRepoUrl(item.prs[0].href)
-      : null;
-    const key = (meta?.fullName ?? item.project).toLowerCase();
-    const existing = merged.get(key);
-    const prs = item.prs.map((pr) => ({ ...pr }));
-    const desc = item.description.trim();
-    merged.set(
-      key,
-      existing
-        ? {
-            ...existing,
-            name: item.project,
-            description: desc || existing.description,
-            icon: item.icon,
-            prs,
-          }
-        : {
-            id: toId(key),
-            name: item.project,
-            fullName: meta?.fullName ?? item.project,
-            url: meta?.repoUrl ?? item.prs[0]?.href ?? '',
-            description: desc,
-            icon: item.icon,
-            prs,
-            source: 'resume',
-          },
-    );
-  }
-
-  return [...merged.values()].sort((a, b) => {
-    const aHas = typeof a.stars === 'number';
-    const bHas = typeof b.stars === 'number';
-    if (aHas && bHas) return (b.stars ?? 0) - (a.stars ?? 0);
-    return aHas === bHas ? 0 : aHas ? -1 : 1;
-  });
-}
 
 export function computeProjectStats(
   projects: ResolvedProject[],
@@ -270,8 +202,16 @@ export function resolveProjectsData(
   const experiments = byTier('experiment');
   const allProjects = [...hero, ...showcase, ...experiments];
   const stats = computeProjectStats(allProjects);
-  const pinnedExternal =
-    valid && Array.isArray(valid.pinnedExternal) ? valid.pinnedExternal : [];
+  const validPinnedExternal =
+    valid && Array.isArray(valid.pinnedExternal)
+      ? valid.pinnedExternal.filter(isValidRepo)
+      : [];
+  const upstream = mergeUpstreamProjects(validPinnedExternal, resumeUpstream);
+  const stageExhibits = buildStageExhibits(
+    allProjects,
+    validPinnedExternal,
+    upstream,
+  );
 
   return {
     username,
@@ -283,7 +223,8 @@ export function resolveProjectsData(
     showcase,
     experiments,
     allProjects,
-    upstream: mergeUpstreamProjects(pinnedExternal, resumeUpstream),
+    stageExhibits,
+    upstream,
   };
 }
 

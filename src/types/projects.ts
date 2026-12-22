@@ -15,6 +15,12 @@ export type ExhibitShape =
   | 'orb'
   | 'monolith';
 
+export type StageExhibitOrigin = 'owned' | 'upstream';
+
+export type StageScopeFilter = 'all' | 'owned' | 'upstream';
+
+export type LiveStarsSource = 'live' | 'cache' | 'snapshot';
+
 export interface ProjectLanguage {
   name: string;
   color: string;
@@ -58,6 +64,7 @@ export interface ProjectExhibitOverride {
   hidden?: boolean;
   pinned?: boolean;
   displayName?: string;
+  pinLabel?: string;
   summaryZh?: string;
   highlights?: string[];
   demoUrl?: string;
@@ -66,6 +73,7 @@ export interface ProjectExhibitOverride {
   icon?: string;
   accentColor?: string;
   exhibitShape?: ExhibitShape;
+  modelUrl?: string | null;
 }
 
 export interface ProjectsConfig {
@@ -81,6 +89,7 @@ export interface ResolvedProject extends Omit<
 > {
   id: string;
   displayName: string;
+  pinLabel?: string;
   tier: ProjectTier;
   domain: ProjectDomain;
   order: number;
@@ -94,6 +103,8 @@ export interface ResolvedProject extends Omit<
   icon: string | null;
   accentColor: string;
   exhibitShape: ExhibitShape;
+  isStageExhibit?: boolean;
+  modelUrl?: string | null;
 }
 
 export interface UpstreamProjectItem {
@@ -103,10 +114,42 @@ export interface UpstreamProjectItem {
   url: string;
   description: string;
   stars?: number;
+  forks?: number;
   primaryLanguage?: Pick<ProjectLanguage, 'name' | 'color'> | null;
   icon?: string;
   prs?: { label: string; href: string }[];
   source: 'github-pinned' | 'resume';
+}
+
+export interface StageExhibitItem {
+  id: string;
+  origin: StageExhibitOrigin;
+  name: string;
+  fullName: string;
+  displayName: string;
+  pinLabel: string;
+  domain: ProjectDomain;
+  tier: ProjectTier;
+  order: number;
+  summary: string;
+  highlights: string[];
+  stars: number;
+  forks: number;
+  primaryLanguage: Pick<ProjectLanguage, 'name' | 'color'> | null;
+  languages: ProjectLanguage[];
+  topics: string[];
+  license: string | null;
+  latestRelease: string | null;
+  pushedAt: string;
+  repoUrl: string;
+  demoUrl: string | null;
+  blogPostUrl: string | null;
+  cover: string | null;
+  icon: string | null;
+  accentColor: string;
+  exhibitShape: ExhibitShape;
+  modelUrl: string | null;
+  prs?: Array<{ label: string; href: string }>;
 }
 
 export interface ProjectsPageData {
@@ -119,6 +162,7 @@ export interface ProjectsPageData {
   showcase: ResolvedProject[];
   experiments: ResolvedProject[];
   allProjects: ResolvedProject[];
+  stageExhibits: StageExhibitItem[];
   upstream: UpstreamProjectItem[];
 }
 
@@ -130,6 +174,32 @@ export interface DioramaCanvasProps {
   resetSignal: number;
   paused?: boolean;
   onContextLost?: () => void;
+}
+
+export interface StageDioramaProps {
+  exhibits: StageExhibitItem[];
+  activeScope: StageScopeFilter;
+  selectedExhibitId: string | null;
+  hoveredExhibitId: string | null;
+  isInStageInspectorOpen: boolean;
+  onSelectExhibit: (id: string | null) => void;
+  onHoverExhibit: (id: string | null) => void;
+  resetSignal: number;
+  zoomSignal: { seq: number; delta: number };
+  paused?: boolean;
+  onContextLost?: () => void;
+  onModelsProgress?: (loaded: number, total: number) => void;
+}
+
+export interface LiveStarsSnapshot {
+  starsByFullName: Record<string, number>;
+  forksByFullName: Record<string, number>;
+  syncedAt: string;
+  source?: LiveStarsSource;
+}
+
+export interface LiveStarsResult extends LiveStarsSnapshot {
+  source: LiveStarsSource;
 }
 
 export const PROJECT_DOMAIN_LABELS: Record<ProjectDomain | 'all', string> = {

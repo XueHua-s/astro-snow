@@ -20,7 +20,7 @@ export const projectsConfig: ProjectsConfig = {
       pinned: true,
       exhibitShape: 'prism',
       accentColor: '#e9536a',
-      icon: '/img/resume/fast-md5-web.jpeg',
+      icon: '/img/projects/icons/fast-md5-web.svg',
       demoUrl: 'https://www.npmjs.com/package/fast-md5-web',
       summaryZh:
         '基于 Rust WebAssembly 与 Web Worker Pool 的浏览器端大文件 MD5 引擎，174 个文件实测较 spark-md5 提速 16 倍。',
@@ -36,6 +36,7 @@ export const projectsConfig: ProjectsConfig = {
       order: 2,
       exhibitShape: 'ribbons',
       accentColor: '#38a3db',
+      icon: '/img/projects/icons/svg2lottie.svg',
       demoUrl: 'https://svg2lottie.pages.dev/',
       blogPostUrl: '/blog/post/50',
       cover: '/img/svg2lottie/playground-icon-dogfood.webp',
@@ -53,6 +54,7 @@ export const projectsConfig: ProjectsConfig = {
       order: 3,
       exhibitShape: 'radar',
       accentColor: '#56b4e9',
+      icon: '/img/projects/icons/droidxray.svg',
       blogPostUrl: '/blog/post/52',
       cover: '/img/droidxray/overview-mi6-topology.webp',
       summaryZh:
@@ -69,6 +71,7 @@ export const projectsConfig: ProjectsConfig = {
       order: 4,
       exhibitShape: 'towers',
       accentColor: '#f18bb3',
+      icon: '/img/projects/icons/dsh-bybit-ai-quant.svg',
       summaryZh:
         '安全优先的 Bybit 量化研究、多角色 AI 投研与 NautilusTrader 离线回测插件，结合 TypeScript 面板与独立 Python 策略引擎。',
       highlights: [
@@ -125,6 +128,7 @@ export const projectsConfig: ProjectsConfig = {
       order: 3,
       exhibitShape: 'monolith',
       accentColor: '#ed6ea0',
+      icon: '/img/projects/icons/astro-snow.webp',
       demoUrl: 'https://xhblog.top/',
       blogPostUrl: '/blog/post/40',
       summaryZh:
@@ -141,6 +145,7 @@ export const projectsConfig: ProjectsConfig = {
       order: 4,
       exhibitShape: 'monolith',
       accentColor: '#4cc3f7',
+      icon: '/img/projects/icons/pixelos-mi6-sagit.svg',
       blogPostUrl: '/blog/post/51',
       cover: '/img/pixelos-mi6-a17/geek-panel-hud.webp',
       summaryZh:

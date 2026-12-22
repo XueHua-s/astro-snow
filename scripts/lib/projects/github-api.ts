@@ -4,6 +4,7 @@ import type {
 } from '../../../src/types/projects';
 import {
   mapGraphQLPinnedToSnapshot,
+  mergeRestRepoSnapshot,
   type GraphQLPinnedRepoNode,
   type GraphQLRepoEnrichment,
   type RestGitHubRepo,
@@ -212,4 +213,28 @@ export async function fetchGraphQLEnrichment(
   }
 
   return { enrichmentByRepo, pinnedOwnedNames, pinnedExternal, hasPinnedData };
+}
+
+export async function refreshPinnedExternalRest(
+  existingPinned: readonly GitHubRepoSnapshot[],
+  token: string | null,
+): Promise<GitHubRepoSnapshot[]> {
+  const results = await Promise.allSettled(
+    existingPinned.map(async (previous) => {
+      const [owner, repo] = previous.fullName.split('/');
+      if (!owner || !repo) return previous;
+      const url = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const response = await fetch(url, {
+        headers: buildHeaders(token),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (!response.ok) return previous;
+      const payload = (await response.json()) as RestGitHubRepo;
+      return mergeRestRepoSnapshot(payload, null, previous, null);
+    }),
+  );
+
+  return results.map((outcome, index) =>
+    outcome.status === 'fulfilled' ? outcome.value : existingPinned[index],
+  );
 }

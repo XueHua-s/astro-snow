@@ -14,6 +14,7 @@ import {
   fetchGraphQLEnrichment,
   fetchOwnedReposRest,
   filterReposByConfig,
+  refreshPinnedExternalRest,
   type GraphQLEnrichmentResult,
 } from './lib/projects/github-api';
 import { mergeRestRepoSnapshot } from './lib/projects/mappers';
@@ -69,17 +70,35 @@ async function main() {
       );
     }
 
+    const pinnedExternal = graphQL?.hasPinnedData
+      ? graphQL.pinnedExternal
+      : existingCache?.pinnedExternal.length
+        ? await refreshPinnedExternalRest(
+            existingCache.pinnedExternal,
+            auth.token,
+          )
+        : [];
+
+    const hasContentChanged =
+      !existingCache ||
+      existingCache.username !== username ||
+      JSON.stringify(existingCache.repos) !== JSON.stringify(repos) ||
+      JSON.stringify(existingCache.pinnedExternal) !==
+        JSON.stringify(pinnedExternal);
+
     const nextCache: GitHubProjectsCache = {
       schemaVersion: 1,
-      generatedAt: new Date().toISOString(),
+      generatedAt: hasContentChanged
+        ? new Date().toISOString()
+        : existingCache.generatedAt,
       username,
       repos,
-      pinnedExternal: graphQL?.hasPinnedData
-        ? graphQL.pinnedExternal
-        : (existingCache?.pinnedExternal ?? []),
+      pinnedExternal,
     };
 
-    await saveProjectsCache(nextCache, PROJECTS_CACHE_FILE);
+    if (hasContentChanged) {
+      await saveProjectsCache(nextCache, PROJECTS_CACHE_FILE);
+    }
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     const totalStars = Object.values(repos).reduce(

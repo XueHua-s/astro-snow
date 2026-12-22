@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { projectsConfig } from '@/config/projects';
 import { resumeUpstreamContributions } from '@/config/resume-community';
@@ -134,18 +136,44 @@ describe('resolveProjectsData', () => {
 
     const fastMd5 = result.hero[0];
     expect(fastMd5.cover).toBeNull();
-    expect(fastMd5.icon).toBe('/img/resume/fast-md5-web.jpeg');
+    expect(fastMd5.icon).toBe('/img/projects/icons/fast-md5-web.svg');
+    expect(fastMd5.isStageExhibit).toBe(true);
+    expect(fastMd5.modelUrl).toBe('/models/projects/icon-fast-md5-web.glb');
+    expect(fastMd5.pinLabel).toBe('fast-md5-web');
+
+    const raiden = result.hero[4];
+    expect(raiden.isStageExhibit).toBe(false);
+    expect(raiden.modelUrl).toBeNull();
 
     const bybit = result.hero[3];
     expect(bybit.demoUrl).toBeNull();
+    expect(bybit.icon).toBe('/img/projects/icons/dsh-bybit-ai-quant.svg');
+    expect(bybit.pinLabel).toBe('bybit-quant');
 
     const sfacg = result.showcase[0];
     expect(sfacg.summary).not.toContain('markodown');
     expect(sfacg.summary).toContain('Markdown');
+    expect(sfacg.isStageExhibit).toBe(false);
 
     const astroSnow = result.showcase[1];
     expect(astroSnow.summary).toContain('Astro 5');
     expect(astroSnow.blogPostUrl).toBe('/blog/post/40');
+    expect(astroSnow.icon).toBe('/img/projects/icons/astro-snow.webp');
+    expect(astroSnow.isStageExhibit).toBe(true);
+
+    const pixelos = result.showcase[2];
+    expect(pixelos.icon).toBe('/img/projects/icons/pixelos-mi6-sagit.svg');
+    expect(pixelos.pinLabel).toBe('PixelOS 17');
+    expect(pixelos.isStageExhibit).toBe(true);
+
+    expect(result.stageExhibits.map((item) => item.id)).toEqual([
+      'fast-md5-web',
+      'svg2lottie',
+      'DroidXRay',
+      'dsh-bybit-ai-quant',
+      'astro-snow',
+      'PixelOS-17-Xiaomi-Mi6-sagit',
+    ]);
 
     expect(result.totalStars).toBe(135);
     expect(result.totalForks).toBe(14);
@@ -192,10 +220,28 @@ describe('resolveProjectsData', () => {
     const cherry = result.upstream[0];
     expect(cherry.fullName).toBe('CherryHQ/cherry-studio');
     expect(cherry.stars).toBe(54676);
-    expect(cherry.icon).toBe('/img/resume/cherry.png');
+    expect(cherry.icon).toBe('/img/projects/icons/cherry-studio.svg');
     expect(cherry.prs?.[0]?.label).toBe('#23831');
     expect(cherry.description).toContain('Doc2X');
     expect(cherry.source).toBe('github-pinned');
+
+    const naiveUi = result.upstream.find(
+      (item) => item.fullName === 'tusen-ai/naive-ui',
+    );
+    expect(naiveUi?.icon).toBe('/img/projects/icons/naive-ui.svg');
+
+    const isort = result.upstream.find(
+      (item) => item.fullName === 'PyCQA/isort',
+    );
+    expect(isort?.icon).toBe('/img/projects/icons/isort.png');
+
+    const ooxml = result.upstream.find(
+      (item) => item.fullName === 'yukiyokotani/office-open-xml-viewer',
+    );
+    expect(ooxml?.icon).toBe('/img/projects/icons/office-open-xml-viewer.png');
+
+    // Verify /resume icon definitions stay untouched
+    expect(resumeUpstreamContributions[0].icon).toBe('/img/resume/cherry.png');
 
     const unzipper = result.upstream.find(
       (item) => item.fullName === 'ZJONSSON/node-unzipper',
@@ -329,9 +375,10 @@ describe('resolveProjectsData', () => {
       'mystery-tool 开源项目仓库。',
     );
     expect(malformedResult.upstream).toEqual([]);
+    expect(malformedResult.stageExhibits).toEqual([]);
   });
 
-  it('resolves the committed live cache cleanly via getProjectsPageData', () => {
+  it('resolves the committed live cache cleanly via getProjectsPageData including 9 stage exhibits', () => {
     const liveData = getProjectsPageData();
 
     expect(liveData.username).toBe('XueHua-s');
@@ -347,6 +394,82 @@ describe('resolveProjectsData', () => {
     ).toBe(true);
     expect(liveData.upstream.length).toBeGreaterThanOrEqual(7);
     expect(liveData.totalStars).toBeGreaterThan(100);
+
+    // Exact 9 curated 3D stage exhibits (6 owned + 3 upstream)
+    expect(liveData.stageExhibits).toHaveLength(9);
+    expect(liveData.stageExhibits.map((ex) => ex.order)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ]);
+    expect(liveData.stageExhibits.map((ex) => ex.origin)).toEqual([
+      'owned',
+      'owned',
+      'owned',
+      'owned',
+      'owned',
+      'owned',
+      'upstream',
+      'upstream',
+      'upstream',
+    ]);
+    expect(liveData.stageExhibits.map((ex) => ex.pinLabel)).toEqual([
+      'fast-md5-web',
+      'svg2lottie',
+      'DroidXRay',
+      'bybit-quant',
+      'astro-snow',
+      'PixelOS 17',
+      'Cherry Studio',
+      'Naive UI',
+      'OOXML Viewer',
+    ]);
+    expect(liveData.stageExhibits.map((ex) => ex.modelUrl)).toEqual([
+      '/models/projects/icon-fast-md5-web.glb',
+      '/models/projects/icon-svg2lottie.glb',
+      '/models/projects/icon-droidxray.glb',
+      '/models/projects/icon-dsh-bybit-ai-quant.glb',
+      '/models/projects/icon-astro-snow.glb',
+      '/models/projects/icon-pixelos-mi6-sagit.glb',
+      '/models/projects/icon-cherry-studio.glb',
+      '/models/projects/icon-naive-ui.glb',
+      '/models/projects/icon-office-open-xml-viewer.glb',
+    ]);
+
+    const stageFlaggedOwned = liveData.allProjects.filter(
+      (project) => project.isStageExhibit,
+    );
+    expect(stageFlaggedOwned).toHaveLength(6);
+
+    const cherry = liveData.stageExhibits[6];
+    expect(cherry.fullName).toBe('CherryHQ/cherry-studio');
+    expect(cherry.displayName).toBe('Cherry Studio');
+    expect(cherry.accentColor).toBe('#ea5e5d');
+    expect(cherry.domain).toBe('ai-agent');
+    expect(cherry.stars).toBeGreaterThanOrEqual(54000);
+    expect(cherry.languages.length).toBeGreaterThan(0);
+    expect(cherry.prs?.[0]?.label).toBe('#23831');
+
+    const naive = liveData.stageExhibits[7];
+    expect(naive.fullName).toBe('tusen-ai/naive-ui');
+    expect(naive.accentColor).toBe('#5fbc21');
+    expect(naive.domain).toBe('acg-web');
+    expect(naive.prs?.map((pr) => pr.label)).toEqual(['#5582', '#5669']);
+
+    const ooxml = liveData.stageExhibits[8];
+    expect(ooxml.fullName).toBe('yukiyokotani/office-open-xml-viewer');
+    expect(ooxml.displayName).toBe('OOXML Viewer');
+    expect(ooxml.accentColor).toBe('#38bdf8');
+    expect(ooxml.domain).toBe('wasm-perf');
+    expect(ooxml.prs?.map((pr) => pr.label)).toEqual(['#1425', '#1437']);
+
+    // Every icon configured on stageExhibits exists in source/img/projects/icons/
+    const publicDir = join(process.cwd(), 'source');
+    for (const exhibit of liveData.stageExhibits) {
+      expect(exhibit.icon).toMatch(/^\/img\/projects\/icons\//);
+      expect(existsSync(join(publicDir, exhibit.icon!.slice(1)))).toBe(true);
+    }
+    const isort = liveData.upstream.find((u) => u.fullName === 'PyCQA/isort');
+    expect(isort?.icon).toBe('/img/projects/icons/isort.png');
+    expect(existsSync(join(publicDir, isort!.icon!.slice(1)))).toBe(true);
   });
 });
 
