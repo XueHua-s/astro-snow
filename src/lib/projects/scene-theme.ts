@@ -6,13 +6,11 @@ export {
   STAGE_CENTERPIECE_POSITION,
   STAGE_RADII,
   type CameraPreset,
-  type ExhibitPlacement,
   type StageExhibitPlacement,
   type StagePillarPlacement,
   type Vec3Tuple,
 } from '@/components/projects/scene/stage-constants';
 export {
-  computeExhibitPlacements,
   computeInspectorViewOffset,
   computeStageExhibitPlacements,
 } from '@/components/projects/scene/stage-placements';

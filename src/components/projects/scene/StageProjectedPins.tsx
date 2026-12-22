@@ -1,10 +1,17 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
+import { useStore } from '@nanostores/react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { StageExhibitPlacement } from '@/lib/projects/scene-theme';
 import { cn } from '@/lib/utils';
+import { drawerOpen, searchOpen } from '@/store/ui';
 import type { StageExhibitItem, StageScopeFilter } from '@/types/projects';
-import { useIsPinsSuppressed } from './ProjectedPins';
 
 export type StagePinElementMap = Map<string, HTMLButtonElement>;
 
@@ -28,6 +35,7 @@ interface StageProjectedPinsOverlayProps {
 }
 
 const PROJECTION_INTERVAL_SECONDS = 1 / 20;
+const MOBILE_QUERY = '(max-width: 768px)';
 const PIN_COLLISION_X = 126;
 const PIN_COLLISION_Y = 28;
 const PIN_MIN_Y = 30;
@@ -46,7 +54,34 @@ interface ProjectedPinCandidate {
   hovered: boolean;
 }
 
-export const useIsStagePinsSuppressed = useIsPinsSuppressed;
+function subscribeMobileQuery(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function getIsMobileViewport(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function getServerIsMobile(): boolean {
+  return false;
+}
+
+export function useIsStagePinsSuppressed(
+  selectedExhibitId: string | null,
+): boolean {
+  const isSearchOpen = useStore(searchOpen);
+  const isDrawerOpen = useStore(drawerOpen);
+  const isMobile = useSyncExternalStore(
+    subscribeMobileQuery,
+    getIsMobileViewport,
+    getServerIsMobile,
+  );
+  return selectedExhibitId !== null || isSearchOpen || isDrawerOpen || isMobile;
+}
 
 function formatCompactStars(stars: number): string {
   return stars >= 1000 ? `${(stars / 1000).toFixed(1)}k` : String(stars);

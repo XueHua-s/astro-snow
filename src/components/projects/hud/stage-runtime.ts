@@ -6,11 +6,9 @@ export type StageDioramaLoader = () => Promise<{
   default: ComponentType<StageDioramaProps>;
 }>;
 
-// FIXED: Stage 3 wires this single line to `() => import('../scene/StageDioramaCanvas')`
-// after merging `scene-coder`'s sibling share branch.
-// STAGE-3-WIRE: () => import('../scene/StageDioramaCanvas')
-export const defaultLoadStageDiorama: StageDioramaLoader | undefined =
-  undefined;
+// FIXED: Lazy-load StageDioramaCanvas so Three.js/R3F stays isolated to /blog/projects.
+export const defaultLoadStageDiorama: StageDioramaLoader = () =>
+  import('../scene/StageDioramaCanvas');
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 

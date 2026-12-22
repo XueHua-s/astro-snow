@@ -1,9 +1,5 @@
-import type { ResolvedProject, StageExhibitItem } from '@/types/projects';
-import {
-  STAGE_RADII,
-  type ExhibitPlacement,
-  type StageExhibitPlacement,
-} from './stage-constants';
+import type { StageExhibitItem } from '@/types/projects';
+import { STAGE_RADII, type StageExhibitPlacement } from './stage-constants';
 
 const OWNED_ARC_ANGLES_6_DEG = [-102, -61.2, -20.4, 20.4, 61.2, 102] as const;
 const ICON_NOMINAL_HEIGHT = 1.25;
@@ -15,11 +11,6 @@ const UPSTREAM_PEDESTAL_HEIGHT = 0.48;
 const UPSTREAM_PEDESTAL_RADIUS = 0.84;
 const UPSTREAM_HOVER_CLEARANCE = 0.28;
 const STAGE_FOCUS_DISTANCE = 4.65;
-
-const HERO_FOCUS_DISTANCE = 5.35;
-const HERO_PLAZA_ANCHOR_Z = 1.9;
-const OUTER_FOCUS_DISTANCE = 4.85;
-const OUTER_BASE_Y = 0.14;
 
 function roundCoord(value: number): number {
   return Math.round(value * 1000) / 1000;
@@ -208,83 +199,4 @@ export function computeStageExhibitPlacements(
       computeUpstreamStagePlacement(item, i, upstream.length),
     ),
   ];
-}
-
-/** Legacy diorama placement calculator kept for DioramaCanvas compatibility. */
-export function computeExhibitPlacements(
-  projects: readonly ResolvedProject[],
-): ExhibitPlacement[] {
-  if (projects.length === 0) return [];
-  const heroes = projects.filter((p) => p.tier === 'hero');
-  const outer = projects.filter((p) => p.tier !== 'hero');
-  const placements: ExhibitPlacement[] = [];
-
-  for (let i = 0; i < heroes.length; i += 1) {
-    const project = heroes[i];
-    const maxSpan = Math.min(
-      Math.PI * 0.88,
-      Math.max(0.62, (heroes.length - 1) * 0.5),
-    );
-    const t = heroes.length <= 1 ? 0.5 : i / (heroes.length - 1);
-    const angle = heroes.length <= 1 ? 0 : -maxSpan / 2 + t * maxSpan;
-    const boost =
-      heroes.length <= 1 ? 0.16 : 0.16 * Math.cos((t - 0.5) * Math.PI);
-    const x = roundCoord(Math.sin(angle) * STAGE_RADII.heroArc);
-    const z = roundCoord(
-      -Math.cos(angle) * STAGE_RADII.heroArc + STAGE_RADII.heroArcZOffset,
-    );
-    const y = roundCoord(STAGE_RADII.heroTerraceBaseY + boost);
-    const sculptureY = roundCoord(y + 0.54 + 1.05);
-    const dx = -x;
-    const dz = HERO_PLAZA_ANCHOR_Z - z;
-    const len = Math.hypot(dx, dz) || 1;
-    placements.push({
-      projectId: project.id,
-      tier: project.tier,
-      position: [x, y, z],
-      sculpturePosition: [x, sculptureY, z],
-      pinAnchor: [x, roundCoord(sculptureY + 1.04), z],
-      rotationY: roundCoord(-angle * 0.85),
-      pedestalRadius: OWNED_PEDESTAL_RADIUS,
-      pedestalHeight: 0.54,
-      cameraPosition: [
-        roundCoord(x + (dx / len) * HERO_FOCUS_DISTANCE),
-        roundCoord(y + 2.55),
-        roundCoord(z + (dz / len) * HERO_FOCUS_DISTANCE),
-      ],
-      cameraTarget: [x, roundCoord(sculptureY - 0.08), z],
-    });
-  }
-
-  for (let i = 0; i < outer.length; i += 1) {
-    const project = outer[i];
-    const oddShift =
-      outer.length % 2 === 1 ? Math.PI / (outer.length * 3.2) : 0;
-    const angle =
-      (Math.PI * 2 * i) / outer.length + Math.PI / outer.length + oddShift;
-    const sinA = Math.sin(angle);
-    const cosA = Math.cos(angle);
-    const x = roundCoord(sinA * STAGE_RADII.outerOrbitRing);
-    const z = roundCoord(cosA * STAGE_RADII.outerOrbitRing);
-    const y = roundCoord(OUTER_BASE_Y + 0.14 * Math.sin(angle * 2));
-    const sculptureY = roundCoord(y + 0.42 + 0.96);
-    placements.push({
-      projectId: project.id,
-      tier: project.tier,
-      position: [x, y, z],
-      sculpturePosition: [x, sculptureY, z],
-      pinAnchor: [x, roundCoord(sculptureY + 0.96), z],
-      rotationY: roundCoord(angle + Math.PI),
-      pedestalRadius: 0.72,
-      pedestalHeight: 0.42,
-      cameraPosition: [
-        roundCoord(x + sinA * OUTER_FOCUS_DISTANCE),
-        roundCoord(y + 2.38),
-        roundCoord(z + cosA * OUTER_FOCUS_DISTANCE),
-      ],
-      cameraTarget: [x, roundCoord(sculptureY - 0.05), z],
-    });
-  }
-
-  return placements;
 }

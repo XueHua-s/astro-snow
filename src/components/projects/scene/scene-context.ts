@@ -40,7 +40,9 @@ export const SceneThemeContext = createContext<SceneThemeBridge | null>(null);
 export function useSceneThemeBridge(): SceneThemeBridge {
   const bridge = useContext(SceneThemeContext);
   if (!bridge) {
-    throw new Error('useSceneThemeBridge must be used within DioramaCanvas');
+    throw new Error(
+      'useSceneThemeBridge must be used within StageDioramaCanvas',
+    );
   }
   return bridge;
 }

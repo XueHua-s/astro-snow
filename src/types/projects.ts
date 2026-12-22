@@ -166,16 +166,6 @@ export interface ProjectsPageData {
   upstream: UpstreamProjectItem[];
 }
 
-export interface DioramaCanvasProps {
-  projects: ResolvedProject[];
-  activeDomain: ProjectDomain | 'all';
-  selectedProjectId: string | null;
-  onSelectProject: (id: string | null) => void;
-  resetSignal: number;
-  paused?: boolean;
-  onContextLost?: () => void;
-}
-
 export interface StageDioramaProps {
   exhibits: StageExhibitItem[];
   activeScope: StageScopeFilter;

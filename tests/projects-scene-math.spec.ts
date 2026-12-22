@@ -12,7 +12,6 @@ import {
   supportsWebGL2,
 } from '@/lib/projects/capability';
 import {
-  computeExhibitPlacements,
   computeInspectorViewOffset,
   computeStageExhibitPlacements,
   createSeededRandom,
@@ -23,55 +22,12 @@ import {
   STAGE_ARCH_PILLARS,
   STAGE_CAMERA_FOV,
   STAGE_CENTERPIECE_POSITION,
-  STAGE_RADII,
 } from '@/lib/projects/scene-theme';
 import type {
   ExhibitShape,
-  ProjectTier,
-  ResolvedProject,
   StageExhibitItem,
   StageExhibitOrigin,
 } from '@/types/projects';
-
-function makeProject(
-  id: string,
-  tier: ProjectTier,
-  order: number,
-  exhibitShape: ExhibitShape = 'monolith',
-): ResolvedProject {
-  return {
-    id,
-    name: id,
-    fullName: `XueHua-s/${id}`,
-    displayName: id,
-    tier,
-    domain: 'acg-web',
-    order,
-    pinned: tier === 'hero',
-    summary: `${id} summary`,
-    highlights: [],
-    repoUrl: `https://github.com/XueHua-s/${id}`,
-    demoUrl: null,
-    blogPostUrl: null,
-    cover: null,
-    icon: null,
-    accentColor: '#e9536a',
-    exhibitShape,
-    description: `${id} description`,
-    stars: 10,
-    forks: 1,
-    primaryLanguage: { name: 'TypeScript', color: '#3178c6' },
-    languages: [{ name: 'TypeScript', color: '#3178c6', share: 1 }],
-    topics: [],
-    license: 'MIT',
-    latestRelease: null,
-    isFork: false,
-    isPinnedOnProfile: tier === 'hero',
-    createdAt: '2025-01-01T00:00:00Z',
-    pushedAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-  };
-}
 
 function makeStageExhibit(
   id: string,
@@ -407,35 +363,6 @@ describe('computeInspectorViewOffset and camera zoom helpers', () => {
 
     expect(computeWheelZoomDistance(14, -120)).toBeLessThan(14);
     expect(computeWheelZoomDistance(14, 120)).toBeGreaterThan(14);
-  });
-});
-
-describe('computeExhibitPlacements (legacy compatibility)', () => {
-  it('returns an empty array for empty projects input', () => {
-    expect(computeExhibitPlacements([])).toEqual([]);
-  });
-
-  it('places 5 hero exhibits on the elevated inner arc and outer exhibits dynamically', () => {
-    const projects = [
-      makeProject('hero-1', 'hero', 1, 'prism'),
-      makeProject('hero-2', 'hero', 2, 'ribbons'),
-      makeProject('hero-3', 'hero', 3, 'radar'),
-      makeProject('hero-4', 'hero', 4, 'towers'),
-      makeProject('hero-5', 'hero', 5, 'orb'),
-      makeProject('show-1', 'showcase', 6),
-      makeProject('show-2', 'showcase', 7),
-      makeProject('show-3', 'showcase', 8),
-      makeProject('show-4', 'showcase', 9),
-      makeProject('show-5', 'showcase', 10),
-    ];
-
-    const placements = computeExhibitPlacements(projects);
-    expect(placements).toHaveLength(10);
-    const outer = placements.filter((p) => p.tier === 'showcase');
-    for (const item of outer) {
-      const radius = Math.hypot(item.position[0], item.position[2]);
-      expect(radius).toBeCloseTo(STAGE_RADII.outerOrbitRing, 2);
-    }
   });
 });
 

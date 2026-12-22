@@ -7,24 +7,21 @@ export interface CameraPreset {
   readonly target: Vec3Tuple;
 }
 
-export interface ExhibitPlacement {
+export interface StageExhibitPlacement {
+  readonly exhibitId: string;
   readonly projectId: string;
+  readonly origin: StageExhibitOrigin;
   readonly tier: ProjectTier;
   readonly position: Vec3Tuple;
   readonly sculpturePosition: Vec3Tuple;
   readonly pinAnchor: Vec3Tuple;
+  readonly iconBaseY: number;
+  readonly crownBoost: number;
   readonly rotationY: number;
   readonly pedestalRadius: number;
   readonly pedestalHeight: number;
   readonly cameraPosition: Vec3Tuple;
   readonly cameraTarget: Vec3Tuple;
-}
-
-export interface StageExhibitPlacement extends ExhibitPlacement {
-  readonly exhibitId: string;
-  readonly origin: StageExhibitOrigin;
-  readonly iconBaseY: number;
-  readonly crownBoost: number;
 }
 
 export interface StagePillarPlacement {
