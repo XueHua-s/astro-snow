@@ -68,7 +68,7 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
       }
 
       if (petalMatRef.current) {
-        petalMatRef.current.emissiveIntensity = 0.18 + mix * 0.44;
+        petalMatRef.current.emissiveIntensity = 0.12 + mix * 0.16;
         petalMatRef.current.opacity = 0.84 + mix * 0.08;
       }
       if (moteMatRef.current) {
@@ -95,7 +95,7 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
     const camPos = state.camera.position;
 
     if (petalMatRef.current) {
-      petalMatRef.current.emissiveIntensity = 0.18 + mix * 0.44;
+      petalMatRef.current.emissiveIntensity = 0.12 + mix * 0.16;
     }
     if (moteMatRef.current) {
       moteMatRef.current.emissiveIntensity = 0.55 + mix * 0.95;
@@ -121,7 +121,7 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
         const x = Math.sin(orbitAngle) * radial;
         const z = Math.cos(orbitAngle) * radial;
 
-        // FIXED: Exclude petals within distance < 4.5 of camera to kill lens blobs
+        // FIXED: Exclude petals within distance < 6.8 of camera to kill lens blobs
         const distToCam = Math.hypot(x - camPos.x, y - camPos.y, z - camPos.z);
         const camFade =
           distToCam <= PETAL_FIELD_BOUNDS.cameraExcludeMin
@@ -188,7 +188,7 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
           ref={petalMatRef}
           color="#ffffff"
           emissive="#ffe7f4"
-          emissiveIntensity={0.22}
+          emissiveIntensity={0.14}
           roughness={0.32}
           metalness={0.08}
           side={THREE.DoubleSide}

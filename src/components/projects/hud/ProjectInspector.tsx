@@ -110,7 +110,7 @@ export default function ProjectInspector({
 
   const panelClass =
     mode === 'in-stage'
-      ? 'glass glass-overlay projects-stage-inspector flex flex-col overflow-hidden transition-opacity duration-200'
+      ? 'glass glass-overlay projects-stage-inspector absolute flex flex-col overflow-hidden transition-opacity duration-200'
       : mode === 'modal'
         ? 'glass glass-overlay relative z-10 flex max-h-[82svh] w-full max-w-[520px] flex-col overflow-hidden transition-opacity duration-200'
         : 'glass glass-overlay fixed inset-x-3 bottom-3 z-40 flex max-h-[80svh] flex-col overflow-hidden transition-opacity duration-200';

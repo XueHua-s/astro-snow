@@ -1,11 +1,13 @@
 ---
-import '@/styles/projects.css';
 import { blogLayoutConfig } from '@/config/blogLayoutConfig';
 import Footer from '@/components/layout/Footer';
 import ProjectsExperience from '@/components/projects/ProjectsExperience';
 import Layout from '@/layouts/Layout.astro';
 import { getProjectsPageData } from '@/lib/projects/resolve';
 import { getSiteStats } from '@/lib/stats';
+// FIXED: Import projects.css AFTER Layout.astro so page-scoped styles cascade
+// after global liquid-glass surfaces.css.
+import '@/styles/projects.css';
 
 const pageData = getProjectsPageData();
 const siteStats = await getSiteStats();

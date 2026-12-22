@@ -6,8 +6,15 @@ import { sanitizeAccentColor, sanitizeHref } from './project-meta';
 
 type BannerProject = Pick<
   InspectableItem,
-  'displayName' | 'cover' | 'exhibitShape' | 'accentColor'
+  'displayName' | 'cover' | 'icon' | 'exhibitShape' | 'accentColor'
 >;
+
+export function isLocalProjectIcon(
+  src: string | null | undefined,
+): src is string {
+  const safe = sanitizeHref(src, { allowRelative: true });
+  return Boolean(safe && safe.startsWith('/img/projects/icons/'));
+}
 
 interface ProjectVisualBannerProps {
   project: BannerProject;
@@ -23,13 +30,19 @@ export function ProjectVisualBanner({
   compact = false,
   coverOnly = false,
 }: ProjectVisualBannerProps) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null);
+  const [failedIconSrc, setFailedIconSrc] = useState<string | null>(null);
   const safeCover = sanitizeHref(project.cover, { allowRelative: true });
-  const showCover = Boolean(safeCover) && failedSrc !== safeCover;
+  const showCover = Boolean(safeCover) && failedCoverSrc !== safeCover;
+  const safeIcon = isLocalProjectIcon(project.icon) ? project.icon : null;
+  const showIconShowcase =
+    !showCover && Boolean(safeIcon) && failedIconSrc !== safeIcon;
 
   if (coverOnly && !showCover) {
     return null;
   }
+
+  const accent = sanitizeAccentColor(project.accentColor);
 
   return (
     <div
@@ -44,9 +57,29 @@ export function ProjectVisualBanner({
           alt={`${project.displayName} 预览图`}
           loading="lazy"
           decoding="async"
-          onError={() => setFailedSrc(safeCover)}
+          onError={() => setFailedCoverSrc(safeCover)}
           className="h-full w-full object-cover"
         />
+      ) : showIconShowcase && safeIcon ? (
+        <div
+          className="flex-center relative h-full w-full overflow-hidden"
+          style={{
+            background: `radial-gradient(circle at 24% 22%, color-mix(in srgb, ${accent} 24%, transparent), transparent 62%), radial-gradient(circle at 82% 80%, hsl(var(--shoka-blue) / 0.16), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${accent} 10%, transparent), hsl(var(--glass-surface-hsl) / 0.06))`,
+          }}>
+          <div className="flex-center rounded-2xl border border-white/25 bg-white/60 p-2.5 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/45">
+            <img
+              src={safeIcon}
+              alt={`${project.displayName} 品牌图标`}
+              loading="lazy"
+              decoding="async"
+              onError={() => setFailedIconSrc(safeIcon)}
+              className={cn(
+                'max-w-[140px] rounded-xl object-contain drop-shadow-md',
+                compact ? 'h-14 w-14' : 'h-16 w-16',
+              )}
+            />
+          </div>
+        </div>
       ) : (
         <ProjectEmblemSvg
           shape={project.exhibitShape}

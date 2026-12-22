@@ -34,8 +34,8 @@ export const PETAL_FIELD_BOUNDS = {
   moteYMin: 0.25,
   moteYMax: 4.6,
   moteYSpan: 4.35,
-  cameraExcludeMin: 4.5,
-  cameraExcludeFadeEnd: 6.2,
+  cameraExcludeMin: 6.8,
+  cameraExcludeFadeEnd: 9.5,
 } as const;
 
 /**
@@ -73,7 +73,7 @@ export function createPetalSeeds(count: number): PetalSeed[] {
       tumbleY: (rand() - 0.5) * 1.6,
       tumbleZ: (rand() - 0.5) * 1.4,
       phase: rand() * Math.PI * 2,
-      baseScale: 0.62 + rand() * 0.72,
+      baseScale: 0.38 + rand() * 0.4,
       colorIndex: i % 3,
     });
   }

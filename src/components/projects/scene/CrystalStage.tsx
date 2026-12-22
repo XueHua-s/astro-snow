@@ -211,7 +211,8 @@ export default function CrystalStage({
             clearcoatRoughness={0.16}
           />
         </mesh>
-        <mesh position={[0, 0.39, 0]}>
+        {/* FIXED: Keep chamfer top cap (0.412) 0.008u below heroDeck top (0.420) to eliminate Z-fighting */}
+        <mesh position={[0, 0.382, 0]}>
           <cylinderGeometry args={[5.62, 5.74, 0.06, 64]} />
           <meshPhysicalMaterial
             ref={heroChamferMatRef}

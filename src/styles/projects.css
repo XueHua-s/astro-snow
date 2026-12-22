@@ -6,8 +6,10 @@
   --projects-pill-border: hsl(var(--glass-surface-hsl) / 0.16);
 }
 
-/* FIXED: Declare 992px before 768px because tailwind.config.mjs orders md before tablet. */
-.projects-stage-frame {
+/* FIXED: Scope under .projects-page-shell / .projects-stage-frame so .glass
+ * (position: relative) and .glass-panel never override stage backdrop or
+ * In-Stage Inspector positioning; declare 992px before 768px. */
+.projects-page-shell .projects-stage-frame {
   height: 70svh;
   min-height: 540px;
   max-height: 760px;
@@ -17,14 +19,14 @@
     linear-gradient(180deg, hsl(206 72% 92% / 0.94), hsl(338 58% 94% / 0.9));
 }
 
-.dark .projects-stage-frame {
+.dark .projects-page-shell .projects-stage-frame {
   background:
     radial-gradient(at 15% 15%, hsl(338 56% 32% / 0.32), transparent 68%),
     radial-gradient(at 88% 20%, hsl(204 62% 32% / 0.28), transparent 68%),
     hsl(var(--glass-tint-hsl) / 0.88);
 }
 
-.projects-stage-inspector {
+.projects-stage-frame .projects-stage-inspector {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
@@ -50,12 +52,12 @@
 }
 
 @media (max-width: 992px) {
-  .projects-stage-frame {
+  .projects-page-shell .projects-stage-frame {
     height: 62svh;
     min-height: 480px;
     max-height: 600px;
   }
-  .projects-stage-inspector {
+  .projects-stage-frame .projects-stage-inspector {
     width: min(340px, 44%);
     min-width: 290px;
   }
@@ -70,7 +72,7 @@
 }
 
 @media (max-width: 768px) {
-  .projects-stage-frame {
+  .projects-page-shell .projects-stage-frame {
     height: 52svh;
     min-height: 340px;
     max-height: 420px;
@@ -258,13 +260,13 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .projects-stage-frame {
+  .projects-page-shell .projects-stage-frame {
     background: hsl(var(--glass-tint-hsl) / 0.98) !important;
   }
 }
 
 @media (forced-colors: active) {
-  .projects-stage-frame {
+  .projects-page-shell .projects-stage-frame {
     background: Canvas !important;
   }
   .projects-chip,

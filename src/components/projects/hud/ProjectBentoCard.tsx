@@ -1,6 +1,10 @@
 import { PROJECT_DOMAIN_LABELS, type ResolvedProject } from '@/types/projects';
 import { cn } from '@/lib/utils';
-import { ProjectTinyIcon, ProjectVisualBanner } from './ProjectMedia';
+import {
+  isLocalProjectIcon,
+  ProjectTinyIcon,
+  ProjectVisualBanner,
+} from './ProjectMedia';
 import { ProjectLanguageBar, ProjectMetaPills } from './ProjectMetaPills';
 import { TIER_LABELS, isExternalHref, sanitizeHref } from './project-meta';
 
@@ -23,6 +27,8 @@ export default function ProjectBentoCard({
     allowRelative: true,
   });
 
+  const bannerShowsIcon = !project.cover && isLocalProjectIcon(project.icon);
+
   return (
     <article
       data-selected={isSelected ? 'true' : undefined}
@@ -44,10 +50,10 @@ export default function ProjectBentoCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <ProjectTinyIcon
-                src={project.icon}
+                src={bannerShowsIcon ? null : project.icon}
                 alt=""
                 accentColor={project.accentColor}
-                size="lg"
+                size={bannerShowsIcon ? 'md' : 'lg'}
               />
               <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-[hsl(var(--glass-primary-hsl))]">
                 {project.displayName}
