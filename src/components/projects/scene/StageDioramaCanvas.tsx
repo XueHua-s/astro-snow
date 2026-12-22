@@ -223,7 +223,7 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
             ? STAGE_CAMERA_FOV.mobile
             : STAGE_CAMERA_FOV.desktop,
           near: 0.1,
-          far: 120,
+          far: 180,
           position: initialCameraPos,
         }}
         gl={{
@@ -238,11 +238,7 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
         <SceneThemeContext.Provider value={themeBridge}>
           <SceneEnvironment />
           <SceneLighting focusTarget={focusLightTarget} />
-          <CrystalStage
-            onStageMiss={handleStageMiss}
-            enhanced
-            hasSelection={selectedExhibitId !== null}
-          />
+          <CrystalStage onStageMiss={handleStageMiss} enhanced />
           <StageSculptures
             exhibits={exhibits}
             placements={placements}

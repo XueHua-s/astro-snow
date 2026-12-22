@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 import {
   createCuppedSakuraPetalGeometry,
-  createMoteSeeds,
+  createFireflySeeds,
   createPetalSeeds,
   PETAL_FIELD_BOUNDS,
 } from './petal-geometry';
@@ -14,42 +14,87 @@ interface PetalSnowFieldProps {
   coarsePointer: boolean;
 }
 
-const DESKTOP_PETAL_COUNT = 110;
-const MOBILE_PETAL_COUNT = 60;
-const DESKTOP_MOTE_COUNT = 80;
-const MOBILE_MOTE_COUNT = 40;
+const DESKTOP_PETAL_COUNT = 128;
+const MOBILE_PETAL_COUNT = 64;
+const DESKTOP_FIREFLY_COUNT = 88;
+const MOBILE_FIREFLY_COUNT = 44;
 
+function wrapSpan(value: number, span: number): number {
+  return (((value % span) + span) % span) - span * 0.5;
+}
+
+/**
+ * Dual-layer Inazuma shrine atmosphere:
+ * 1. Drifting anime sakura petals sweeping gently on a spring breeze across
+ *    the grove in both Day and Night modes.
+ * 2. Warm glowing golden anime fireflies (萤火虫) pulsing softly around the
+ *    Koi Pond, Central Shrine, Torii lanterns, and sakura roots at night.
+ */
 export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
   const themeBridge = useSceneThemeBridge();
   const petalCount = coarsePointer ? MOBILE_PETAL_COUNT : DESKTOP_PETAL_COUNT;
-  const moteCount = coarsePointer ? MOBILE_MOTE_COUNT : DESKTOP_MOTE_COUNT;
+  const fireflyCount = coarsePointer
+    ? MOBILE_FIREFLY_COUNT
+    : DESKTOP_FIREFLY_COUNT;
 
   const petalMeshRef = useRef<THREE.InstancedMesh | null>(null);
   const petalMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
-  const moteMeshRef = useRef<THREE.InstancedMesh | null>(null);
-  const moteMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const fireflyMeshRef = useRef<THREE.InstancedMesh | null>(null);
+  const fireflyMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
   const petalGeometry = useMemo(() => createCuppedSakuraPetalGeometry(), []);
-  const moteGeometry = useMemo(
-    () => new THREE.OctahedronGeometry(0.038, 0),
+  const fireflyGeometry = useMemo(
+    () => new THREE.SphereGeometry(0.044, 8, 8),
     [],
   );
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const petalSeeds = useMemo(() => createPetalSeeds(petalCount), [petalCount]);
-  const moteSeeds = useMemo(() => createMoteSeeds(moteCount), [moteCount]);
+  const fireflySeeds = useMemo(
+    () => createFireflySeeds(fireflyCount),
+    [fireflyCount],
+  );
+
+  const colorScratch = useMemo(
+    () => ({
+      dayPetals: SCENE_THEME_PALETTES.light.petalColors.map(
+        (hex) => new THREE.Color(hex),
+      ),
+      nightPetals: SCENE_THEME_PALETTES.dark.petalColors.map(
+        (hex) => new THREE.Color(hex),
+      ),
+      dayFireflies: SCENE_THEME_PALETTES.light.fireflyColors.map(
+        (hex) => new THREE.Color(hex),
+      ),
+      nightFireflies: SCENE_THEME_PALETTES.dark.fireflyColors.map(
+        (hex) => new THREE.Color(hex),
+      ),
+      blended: [new THREE.Color(), new THREE.Color(), new THREE.Color()],
+      dayFireflyEmissive: new THREE.Color('#fff1c2'),
+      nightFireflyEmissive: new THREE.Color('#ffbe42'),
+      dayPetalEmissive: new THREE.Color('#ffdce9'),
+      nightPetalEmissive: new THREE.Color('#e88ec4'),
+    }),
+    [],
+  );
 
   const applyThemeColors = useMemo(
     () => (mix: number) => {
-      const lightCols = SCENE_THEME_PALETTES.light.petalColors;
-      const darkCols = SCENE_THEME_PALETTES.dark.petalColors;
-      const blended = [0, 1, 2].map((idx) =>
-        new THREE.Color(lightCols[idx]).lerp(
-          new THREE.Color(darkCols[idx]),
-          mix,
-        ),
-      );
+      const {
+        dayPetals,
+        nightPetals,
+        dayFireflies,
+        nightFireflies,
+        blended,
+        dayFireflyEmissive,
+        nightFireflyEmissive,
+        dayPetalEmissive,
+        nightPetalEmissive,
+      } = colorScratch;
 
       if (petalMeshRef.current) {
+        for (let idx = 0; idx < 3; idx += 1) {
+          blended[idx].copy(dayPetals[idx]).lerp(nightPetals[idx], mix);
+        }
         for (let i = 0; i < petalSeeds.length; i += 1) {
           petalMeshRef.current.setColorAt(i, blended[petalSeeds[i].colorIndex]);
         }
@@ -58,25 +103,41 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
         }
       }
 
-      if (moteMeshRef.current) {
-        for (let i = 0; i < moteSeeds.length; i += 1) {
-          moteMeshRef.current.setColorAt(i, blended[moteSeeds[i].colorIndex]);
+      if (fireflyMeshRef.current) {
+        for (let idx = 0; idx < 3; idx += 1) {
+          blended[idx].copy(dayFireflies[idx]).lerp(nightFireflies[idx], mix);
         }
-        if (moteMeshRef.current.instanceColor) {
-          moteMeshRef.current.instanceColor.needsUpdate = true;
+        for (let i = 0; i < fireflySeeds.length; i += 1) {
+          fireflyMeshRef.current.setColorAt(
+            i,
+            blended[fireflySeeds[i].colorIndex],
+          );
+        }
+        if (fireflyMeshRef.current.instanceColor) {
+          fireflyMeshRef.current.instanceColor.needsUpdate = true;
         }
       }
 
       if (petalMatRef.current) {
-        petalMatRef.current.emissiveIntensity = 0.12 + mix * 0.16;
-        petalMatRef.current.opacity = 0.84 + mix * 0.08;
+        petalMatRef.current.emissive
+          .copy(dayPetalEmissive)
+          .lerp(nightPetalEmissive, mix);
+        petalMatRef.current.emissiveIntensity = 0.24 + mix * 0.34;
+        petalMatRef.current.opacity = 0.88 + mix * 0.06;
       }
-      if (moteMatRef.current) {
-        moteMatRef.current.emissiveIntensity = 0.55 + mix * 0.95;
-        moteMatRef.current.opacity = 0.65 + mix * 0.24;
+      if (fireflyMatRef.current) {
+        fireflyMatRef.current.emissive
+          .copy(dayFireflyEmissive)
+          .lerp(nightFireflyEmissive, mix);
+        fireflyMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+          0.45,
+          2.8,
+          mix,
+        );
+        fireflyMatRef.current.opacity = THREE.MathUtils.lerp(0.26, 0.94, mix);
       }
     },
-    [moteSeeds, petalSeeds],
+    [colorScratch, fireflySeeds, petalSeeds],
   );
 
   useEffect(() => {
@@ -85,9 +146,9 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
     return () => {
       unsub();
       petalGeometry.dispose();
-      moteGeometry.dispose();
+      fireflyGeometry.dispose();
     };
-  }, [applyThemeColors, moteGeometry, petalGeometry, themeBridge]);
+  }, [applyThemeColors, fireflyGeometry, petalGeometry, themeBridge]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -95,33 +156,46 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
     const camPos = state.camera.position;
 
     if (petalMatRef.current) {
-      petalMatRef.current.emissiveIntensity = 0.12 + mix * 0.16;
+      petalMatRef.current.emissiveIntensity = 0.24 + mix * 0.34;
     }
-    if (moteMatRef.current) {
-      moteMatRef.current.emissiveIntensity = 0.55 + mix * 0.95;
+    if (fireflyMatRef.current) {
+      fireflyMatRef.current.emissive
+        .copy(colorScratch.dayFireflyEmissive)
+        .lerp(colorScratch.nightFireflyEmissive, mix);
+      fireflyMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        0.45,
+        2.8,
+        mix,
+      );
+      fireflyMatRef.current.opacity = THREE.MathUtils.lerp(0.26, 0.94, mix);
     }
 
     const petalMesh = petalMeshRef.current;
     if (petalMesh) {
       for (let i = 0; i < petalSeeds.length; i += 1) {
         const seed = petalSeeds[i];
-        const wrapped =
+        const wrappedY =
           (((seed.yOffset - t * seed.fallSpeed) % PETAL_FIELD_BOUNDS.ySpan) +
             PETAL_FIELD_BOUNDS.ySpan) %
           PETAL_FIELD_BOUNDS.ySpan;
-        const y = PETAL_FIELD_BOUNDS.yMin + wrapped;
-        const normY = wrapped / PETAL_FIELD_BOUNDS.ySpan;
+        const y = PETAL_FIELD_BOUNDS.yMin + wrappedY;
+        const normY = wrappedY / PETAL_FIELD_BOUNDS.ySpan;
         const edgeScale =
           THREE.MathUtils.smoothstep(normY, 0, 0.14) *
           (1 - THREE.MathUtils.smoothstep(normY, 0.86, 1));
 
-        const orbitAngle = seed.angle + t * seed.swirlSpeed;
-        const radial =
-          seed.radius + Math.sin(t * 0.9 + seed.phase) * seed.swayRadius;
-        const x = Math.sin(orbitAngle) * radial;
-        const z = Math.cos(orbitAngle) * radial;
+        const x =
+          wrapSpan(seed.startX + t * seed.driftX, PETAL_FIELD_BOUNDS.xSpan) +
+          Math.sin(t * 1.15 + seed.phase) * seed.swayAmp;
+        const z =
+          wrapSpan(
+            seed.startZ + t * seed.driftZ + 1.5,
+            PETAL_FIELD_BOUNDS.zSpan,
+          ) -
+          1.5 +
+          Math.cos(t * 0.92 + seed.phase) * seed.swayAmp * 0.65;
 
-        // FIXED: Exclude petals within distance < 6.8 of camera to kill lens blobs
+        // FIXED: Exclude petals near camera lens to eliminate foreground blobs.
         const distToCam = Math.hypot(x - camPos.x, y - camPos.y, z - camPos.z);
         const camFade =
           distToCam <= PETAL_FIELD_BOUNDS.cameraExcludeMin
@@ -145,35 +219,37 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
       petalMesh.instanceMatrix.needsUpdate = true;
     }
 
-    const moteMesh = moteMeshRef.current;
-    if (moteMesh) {
-      for (let i = 0; i < moteSeeds.length; i += 1) {
-        const seed = moteSeeds[i];
-        const wrapped =
-          (seed.yOffset + t * seed.riseSpeed) % PETAL_FIELD_BOUNDS.moteYSpan;
-        const y = PETAL_FIELD_BOUNDS.moteYMin + wrapped;
-        const normY = wrapped / PETAL_FIELD_BOUNDS.moteYSpan;
-        const lifeFade =
-          THREE.MathUtils.smoothstep(normY, 0, 0.18) *
-          (1 - THREE.MathUtils.smoothstep(normY, 0.82, 1));
-        const twinkle = 0.55 + 0.45 * Math.sin(t * 3.1 + seed.phase * 2.1);
+    const fireflyMesh = fireflyMeshRef.current;
+    if (fireflyMesh) {
+      const themeScale = THREE.MathUtils.lerp(0.42, 1.24, mix);
+      for (let i = 0; i < fireflySeeds.length; i += 1) {
+        const seed = fireflySeeds[i];
+        const angle = seed.phase + t * seed.orbitSpeed;
+        const x = seed.anchorX + Math.sin(angle) * seed.radius;
+        const z = seed.anchorZ + Math.cos(angle * 0.92) * seed.radius;
+        const y =
+          seed.yBase + Math.sin(t * seed.bobSpeed + seed.phase) * seed.bobAmp;
+        const pulse =
+          0.35 +
+          0.65 *
+            Math.pow(
+              0.5 + 0.5 * Math.sin(t * seed.pulseSpeed + seed.phase * 2.3),
+              1.6,
+            );
 
-        const angle = seed.angle + t * seed.orbitSpeed;
-        const x = Math.sin(angle) * seed.radius;
-        const z = Math.cos(angle) * seed.radius;
         const distToCam = Math.hypot(x - camPos.x, y - camPos.y, z - camPos.z);
         const camFade =
-          distToCam <= 3.2
+          distToCam <= 3.0
             ? 0
-            : THREE.MathUtils.smoothstep(distToCam, 3.2, 4.8);
+            : THREE.MathUtils.smoothstep(distToCam, 3.0, 4.8);
 
         dummy.position.set(x, y, z);
-        dummy.rotation.set(t * 0.8 + seed.phase, t * 1.1, 0);
-        dummy.scale.setScalar(seed.baseScale * lifeFade * twinkle * camFade);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(seed.baseScale * themeScale * pulse * camFade);
         dummy.updateMatrix();
-        moteMesh.setMatrixAt(i, dummy.matrix);
+        fireflyMesh.setMatrixAt(i, dummy.matrix);
       }
-      moteMesh.instanceMatrix.needsUpdate = true;
+      fireflyMesh.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -187,30 +263,30 @@ export default function PetalSnowField({ coarsePointer }: PetalSnowFieldProps) {
         <meshStandardMaterial
           ref={petalMatRef}
           color="#ffffff"
-          emissive="#ffe7f4"
-          emissiveIntensity={0.14}
-          roughness={0.32}
-          metalness={0.08}
+          emissive="#ffdce9"
+          emissiveIntensity={0.24}
+          roughness={0.35}
+          metalness={0.02}
           side={THREE.DoubleSide}
           transparent
-          opacity={0.86}
+          opacity={0.88}
           depthWrite={false}
         />
       </instancedMesh>
       <instancedMesh
-        ref={moteMeshRef}
-        name="stardust-motes"
-        args={[moteGeometry, undefined, moteCount]}
+        ref={fireflyMeshRef}
+        name="shrine-fireflies"
+        args={[fireflyGeometry, undefined, fireflyCount]}
         frustumCulled={false}>
         <meshStandardMaterial
-          ref={moteMatRef}
-          color="#ffffff"
-          emissive="#dff4ff"
-          emissiveIntensity={0.7}
-          roughness={0.15}
-          metalness={0.25}
+          ref={fireflyMatRef}
+          color="#fff4c4"
+          emissive="#ffbe42"
+          emissiveIntensity={0.45}
+          roughness={0.12}
+          metalness={0.0}
           transparent
-          opacity={0.75}
+          opacity={0.26}
           depthWrite={false}
         />
       </instancedMesh>

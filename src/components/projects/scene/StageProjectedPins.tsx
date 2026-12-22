@@ -146,7 +146,7 @@ export function StagePinProjector({
       }
 
       const hovered = placement.exhibitId === hoveredExhibitId;
-      const tier = distance < 13.8 ? 'near' : distance < 20.5 ? 'mid' : 'far';
+      const tier = distance < 20.5 ? 'near' : distance < 25.5 ? 'mid' : 'far';
       const baseScale = tier === 'near' ? 1 : tier === 'mid' ? 0.93 : 0.86;
       const baseOpacity = tier === 'near' ? 0.96 : tier === 'mid' ? 0.86 : 0.68;
       const dimmed = button.dataset.dimmed === 'true';

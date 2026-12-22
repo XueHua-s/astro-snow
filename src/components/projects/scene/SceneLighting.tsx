@@ -183,13 +183,13 @@ export default function SceneLighting({
       />
       <directionalLight
         ref={keyRef}
-        position={[8.5, 14.0, 10.5]}
+        position={[10.5, 15.0, 12.0]}
         color={light.keyLightColor}
         intensity={light.keyLightIntensity}
       />
       <directionalLight
         ref={rimRef}
-        position={[-7.5, 9.5, -11.0]}
+        position={[-8.0, 10.5, -13.0]}
         color={light.rimLightColor}
         intensity={light.rimLightIntensity}
       />

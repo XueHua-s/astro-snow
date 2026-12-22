@@ -1,16 +1,25 @@
 import * as THREE from 'three';
 
-function disposeMaterial(material: THREE.Material): void {
+function disposeMaterial(
+  material: THREE.Material,
+  disposedTextures: Set<THREE.Texture>,
+): void {
   const record = material as unknown as Record<string, unknown>;
   for (const value of Object.values(record)) {
-    if (value instanceof THREE.Texture) {
+    if (value instanceof THREE.Texture && !disposedTextures.has(value)) {
+      disposedTextures.add(value);
       value.dispose();
     }
   }
 
   if (material instanceof THREE.ShaderMaterial) {
     for (const uniform of Object.values(material.uniforms)) {
-      if (uniform && uniform.value instanceof THREE.Texture) {
+      if (
+        uniform &&
+        uniform.value instanceof THREE.Texture &&
+        !disposedTextures.has(uniform.value)
+      ) {
+        disposedTextures.add(uniform.value);
         uniform.value.dispose();
       }
     }
@@ -26,6 +35,7 @@ function disposeMaterial(material: THREE.Material): void {
 export function disposeObjectTree(root: THREE.Object3D): void {
   const disposedGeometries = new Set<THREE.BufferGeometry>();
   const disposedMaterials = new Set<THREE.Material>();
+  const disposedTextures = new Set<THREE.Texture>();
 
   root.traverse((obj) => {
     // FIXED: Release InstancedMesh instanceMatrix/instanceColor GPU buffers.
@@ -50,7 +60,7 @@ export function disposeObjectTree(root: THREE.Object3D): void {
       for (const material of materials) {
         if (!disposedMaterials.has(material)) {
           disposedMaterials.add(material);
-          disposeMaterial(material);
+          disposeMaterial(material, disposedTextures);
         }
       }
     }

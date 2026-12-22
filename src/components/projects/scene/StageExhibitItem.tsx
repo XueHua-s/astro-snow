@@ -61,7 +61,7 @@ export default function StageExhibitItem({
 
   const isOwned = exhibit.origin === 'owned';
   const phase = index * 1.13 + (isOwned ? 0 : 2.1);
-  const iconHoverBaseY = placement.pedestalHeight + (isOwned ? 0.3 : 0.28);
+  const iconHoverBaseY = placement.iconBaseY - placement.position[1];
 
   const materials = useMemo(
     () =>

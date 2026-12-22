@@ -4,6 +4,7 @@ import {
   type GLTF,
 } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAnimeToonGradientMap } from '@/components/projects/scene/anime-toon-materials';
 import {
   clearGlbCache,
   loadGlbAsset,
@@ -14,7 +15,6 @@ import {
   syncGlbMaterialBindings,
   upgradeGlbMaterials,
 } from '@/components/projects/scene/glb-materials';
-import { WORLD_SLOT_PROFILES } from '@/components/projects/scene/world-materials';
 import {
   clampPinX,
   hitsTopLeftSafeZone,
@@ -56,18 +56,15 @@ describe('glb-loader epoch race protection & failed promise eviction', () => {
     const firstPromise = loadGlbAsset('/models/projects/icon-svg2lottie.glb');
     expect(loadSpy).toHaveBeenCalledTimes(1);
 
-    // Simulate leaving /blog/projects while the GLB is still downloading
     clearGlbCache();
 
     const stale = createMockGltf();
     callbacks[0](stale.gltf);
     await firstPromise;
 
-    // Stale GLTF must be disposed immediately and NOT cached
     expect(stale.geoDispose).toHaveBeenCalledTimes(1);
     expect(stale.matDispose).toHaveBeenCalledTimes(1);
 
-    // Re-entering /blog/projects must initiate a fresh fetch instead of reusing stale GLTF
     const secondPromise = loadGlbAsset('/models/projects/icon-svg2lottie.glb');
     expect(loadSpy).toHaveBeenCalledTimes(2);
 
@@ -140,7 +137,6 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
     expect(clampPinX(10, 70, 1200)).toBe(78);
     expect(clampPinX(1190, 70, 1200)).toBe(1122);
     expect(clampPinX(600, 70, 1200)).toBe(600);
-    // Narrow viewport centers safely without inverting bounds
     expect(clampPinX(10, 70, 120)).toBe(60);
 
     const laidOut = layoutProjectedPins(
@@ -161,7 +157,6 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
   });
 
   it('pushes pins outside the expanded 430x98 top-left safe zone accounting for half-width', () => {
-    // Anchor at x=470 is > 430, but left edge (470 - 70 = 400) intrudes on StageOverlayControls
     expect(hitsTopLeftSafeZone(470, 70, 70)).toBe(true);
     expect(hitsTopLeftSafeZone(510, 70, 70)).toBe(false);
 
@@ -181,7 +176,6 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
       );
     }
 
-    // Multiple pins in the safe zone must settle downward without stacking/oscillating
     const inside1 = laidOut.find((p) => p.id === 'inside-1')!;
     const inside2 = laidOut.find((p) => p.id === 'inside-2')!;
     expect(Math.abs(inside2.y - inside1.y)).toBeGreaterThanOrEqual(
@@ -206,41 +200,55 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
   });
 });
 
-describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
-  it('maps all 13 world-island + world-flora MAT_* slots and syncs Light/Dark mood cleanly', () => {
-    expect(STAGE_MODEL_URLS.worldIsland).toBe(
-      '/models/projects/world-island.glb',
+describe('Inazuma Shrine anime cel-shading materials & Japanese pedestal restyling', () => {
+  it('maps all 15 MAT_ANIME_* slots to MeshToonMaterial with cool shadow ramps, foliage map/VC, and night festival glow', () => {
+    expect(STAGE_MODEL_URLS.shrineGrounds).toBe(
+      '/models/projects/shrine-grounds.glb',
     );
-    expect(STAGE_MODEL_URLS.worldFlora).toBe(
-      '/models/projects/world-flora.glb',
+    expect(STAGE_MODEL_URLS.shrineArchitecture).toBe(
+      '/models/projects/shrine-architecture.glb',
+    );
+    expect(STAGE_MODEL_URLS.shrineSakuraGrove).toBe(
+      '/models/projects/shrine-sakura-grove.glb',
     );
 
-    const allWorldSlots = [
-      'MAT_COURTYARD_PORCELAIN',
-      'MAT_ISLAND_STONE',
-      'MAT_ISLAND_CLIFF',
-      'MAT_TREE_BARK',
-      'MAT_WATER_MIRROR',
-      'MAT_CRYSTAL_VEIN',
-      'MAT_LANTERN_GLOW',
-      'MAT_EMISSIVE_TRIM',
-      'MAT_SAKURA_BLOSSOM_LIGHT',
-      'MAT_SAKURA_BLOSSOM_MID',
-      'MAT_SAKURA_BLOSSOM_DEEP',
-      'MAT_STAGE_TRIM_SILVER',
-      'MAT_STAGE_TRIM_GOLD',
+    const allAnimeSlots = [
+      'MAT_ANIME_GRASS',
+      'MAT_ANIME_MOSS',
+      'MAT_ANIME_FLAGSTONE',
+      'MAT_ANIME_GRANITE',
+      'MAT_ANIME_WATER',
+      'MAT_ANIME_VERMILION',
+      'MAT_ANIME_DARK_WOOD',
+      'MAT_ANIME_ROOF_SLATE',
+      'MAT_ANIME_GOLD',
+      'MAT_ANIME_SHIMENAWA',
+      'MAT_ANIME_SHIDE',
+      'MAT_ANIME_SHOJI_GLOW',
+      'MAT_ANIME_LANTERN_GLOW',
+      'MAT_ANIME_SAKURA_BARK',
+      'MAT_ANIME_SAKURA_FOLIAGE',
     ] as const;
 
+    const sakuraTex = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const plainGeo = new THREE.BoxGeometry(1, 1, 1);
+    const vcGeo = new THREE.BoxGeometry(1, 1, 1);
+    const colorCount = vcGeo.attributes.position.count;
+    vcGeo.setAttribute(
+      'color',
+      new THREE.BufferAttribute(new Float32Array(colorCount * 3).fill(1), 3),
+    );
+
     const root = new THREE.Group();
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    for (const slot of allWorldSlots) {
+    for (const slot of allAnimeSlots) {
+      const hasVC =
+        slot === 'MAT_ANIME_GRASS' || slot === 'MAT_ANIME_SAKURA_FOLIAGE';
       const mat = new THREE.MeshStandardMaterial({
         name: slot,
         color: '#cccccc',
-        metalness: slot.includes('TRIM_') ? 0.88 : 0.05,
-        roughness: 0.4,
+        map: slot === 'MAT_ANIME_SAKURA_FOLIAGE' ? sakuraTex : null,
       });
-      root.add(new THREE.Mesh(geometry, mat));
+      root.add(new THREE.Mesh(hasVC ? vcGeo : plainGeo, mat));
     }
 
     const bindings = upgradeGlbMaterials(root, {
@@ -248,62 +256,187 @@ describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
       worldPalette: true,
     });
 
-    // 12 specialized dual-theme world slots (including champagne gold) + 1 brushed silver = 13 total
-    expect(bindings.worldSlots).toHaveLength(
-      Object.keys(WORLD_SLOT_PROFILES).length,
-    );
-    expect(bindings.metals).toHaveLength(1);
-    expect(bindings.allCloned).toHaveLength(allWorldSlots.length);
+    expect(bindings.animeSlots).toHaveLength(allAnimeSlots.length);
+    expect(bindings.allCloned).toHaveLength(allAnimeSlots.length);
 
-    const bySlot = new Map(bindings.worldSlots.map((b) => [b.slot, b]));
-    const porcelain = bySlot.get('MAT_COURTYARD_PORCELAIN')!.material;
-    const stone = bySlot.get('MAT_ISLAND_STONE')!.material;
-    const cliff = bySlot.get('MAT_ISLAND_CLIFF')!.material;
-    const gold = bySlot.get('MAT_STAGE_TRIM_GOLD')!.material;
-    const lantern = bySlot.get('MAT_LANTERN_GLOW')!.material;
-    const sakuraLight = bySlot.get('MAT_SAKURA_BLOSSOM_LIGHT')!.material;
-    const water = bySlot.get('MAT_WATER_MIRROR')!.material;
+    const bySlot = new Map(bindings.animeSlots.map((b) => [b.slot, b]));
+    const foliage = bySlot.get('MAT_ANIME_SAKURA_FOLIAGE')!;
+    const shoji = bySlot.get('MAT_ANIME_SHOJI_GLOW')!;
+    const lantern = bySlot.get('MAT_ANIME_LANTERN_GLOW')!;
+    const water = bySlot.get('MAT_ANIME_WATER')!;
+    const flagstone = bySlot.get('MAT_ANIME_FLAGSTONE')!;
+    const grass = bySlot.get('MAT_ANIME_GRASS')!;
 
-    // Light Mode: crisp 3-step luminance separation & gentle lantern glow
-    expect(porcelain.color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeGreaterThan(
-      stone.color.getHSL({ h: 0, s: 0, l: 0 }).l,
-    );
-    expect(stone.color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeGreaterThan(
-      cliff.color.getHSL({ h: 0, s: 0, l: 0 }).l,
-    );
-    const dayLanternGlow = lantern.emissiveIntensity;
-    const daySakuraGlow = sakuraLight.emissiveIntensity;
-    const dayGoldGlow = gold.emissiveIntensity;
-    expect(water.transparent).toBe(true);
-    expect(gold).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    for (const item of bindings.animeSlots) {
+      expect(item.material).toBeInstanceOf(THREE.MeshToonMaterial);
+      expect(item.material.gradientMap).toBeInstanceOf(THREE.DataTexture);
+    }
 
-    // Dark Mode: radiant lantern glow, gleaming champagne gold, moonlit sakura
-    syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
-    expect(lantern.emissiveIntensity).toBeGreaterThan(dayLanternGlow * 2);
-    expect(gold.emissiveIntensity).toBeGreaterThan(dayGoldGlow * 2);
-    expect(sakuraLight.emissiveIntensity).toBeGreaterThan(daySakuraGlow);
-    expect(porcelain).toBeInstanceOf(THREE.MeshPhysicalMaterial);
-    expect(cliff).toBeInstanceOf(THREE.MeshStandardMaterial);
-    expect(cliff).not.toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    // Sakura foliage preserves embedded blossom sprite, cutout alphaTest, DoubleSide & COLOR_0
+    expect(foliage.material.map).toBe(sakuraTex);
+    expect(foliage.material.alphaTest).toBeCloseTo(0.35);
+    expect(foliage.material.side).toBe(THREE.DoubleSide);
+    expect(foliage.material.vertexColors).toBe(true);
+    expect(grass.material.vertexColors).toBe(true);
+    expect(flagstone.material.vertexColors).toBe(false);
 
-    // Non-world GLB (pedestal/icon) keeps accent-driven MAT_EMISSIVE_TRIM
-    const iconRoot = new THREE.Group();
-    iconRoot.add(
-      new THREE.Mesh(
-        geometry,
-        new THREE.MeshStandardMaterial({ name: 'MAT_EMISSIVE_TRIM' }),
-      ),
+    // Day shadows shift cool lavender-blue (blue > red), never muddy grey
+    expect(flagstone.uniforms.uAnimeShadowTint.value.b).toBeGreaterThan(
+      flagstone.uniforms.uAnimeShadowTint.value.r,
     );
-    const iconBindings = upgradeGlbMaterials(iconRoot, {
-      accentColor: '#38bdf8',
-      initialMix: 0,
-      overrideEmissiveWithAccent: true,
-    });
-    expect(iconBindings.worldSlots).toHaveLength(0);
-    expect(iconBindings.emissives).toHaveLength(1);
+    expect(water.material.transparent).toBe(true);
+    expect(water.material.depthWrite).toBe(false);
+
+    const dayShojiGlow = shoji.material.emissiveIntensity;
+    const dayLanternGlow = lantern.material.emissiveIntensity;
+
+    // Dark Mode ramps shoji & lanterns into warm festival glow and advances time uniform
+    syncGlbMaterialBindings(bindings, 1, 0, 0, 1, 3.25);
+    expect(shoji.material.emissiveIntensity).toBeGreaterThan(dayShojiGlow * 3);
+    expect(lantern.material.emissiveIntensity).toBeGreaterThan(
+      dayLanternGlow * 3,
+    );
+    expect(foliage.uniforms.uAnimeTime.value).toBeCloseTo(3.25);
+    expect(foliage.uniforms.uAnimeThemeMix.value).toBe(1);
+
+    // Shared toon gradient texture auto-recreates cleanly after full scene disposal
+    const firstGrad = getAnimeToonGradientMap();
+    firstGrad.dispose();
+    const freshGrad = getAnimeToonGradientMap();
+    expect(freshGrad).not.toBe(firstGrad);
 
     disposeGlbMaterialBindings(bindings);
-    disposeGlbMaterialBindings(iconBindings);
-    geometry.dispose();
+    freshGrad.dispose();
+    sakuraTex.dispose();
+    plainGeo.dispose();
+    vcGeo.dispose();
+  });
+
+  it('restyles stage-pedestal.glb into weathered Japanese granite/cedar/brass/lacquer and isolates VC cache keys', () => {
+    const plainGeo = new THREE.BoxGeometry(1, 1, 1);
+    const vcGeo = new THREE.BoxGeometry(1, 1, 1);
+    vcGeo.setAttribute(
+      'color',
+      new THREE.BufferAttribute(
+        new Float32Array(vcGeo.attributes.position.count * 3).fill(1),
+        3,
+      ),
+    );
+
+    const pedestalRoot = new THREE.Group();
+    for (const slot of [
+      'MAT_STAGE_PORCELAIN',
+      'MAT_STAGE_TRIM_SILVER',
+      'MAT_STAGE_TRIM_GOLD',
+      'MAT_CRYSTAL_ACCENT',
+      'MAT_EMISSIVE_TRIM',
+    ]) {
+      pedestalRoot.add(
+        new THREE.Mesh(
+          plainGeo,
+          new THREE.MeshStandardMaterial({ name: slot }),
+        ),
+      );
+    }
+
+    const pedBindings = upgradeGlbMaterials(pedestalRoot, {
+      accentColor: '#ed6ea0',
+      initialMix: 0,
+      overrideEmissiveWithAccent: true,
+      pedestalStyle: true,
+    });
+    expect(pedBindings.animeSlots.map((b) => b.slot)).toEqual([
+      'PEDESTAL_GRANITE',
+      'PEDESTAL_CEDAR',
+      'PEDESTAL_BRASS',
+      'PEDESTAL_LACQUER',
+    ]);
+    expect(pedBindings.emissives).toHaveLength(1);
+    expect(pedBindings.emissives[0].intensityScale).toBeLessThan(0.7);
+
+    // Sharing one raw MAT_ANIME_GRANITE across VC & non-VC meshes must split vertexColors cleanly
+    const sharedMat = new THREE.MeshStandardMaterial({
+      name: 'MAT_ANIME_GRANITE',
+    });
+    const splitRoot = new THREE.Group();
+    const meshNoVc = new THREE.Mesh(plainGeo, sharedMat);
+    const meshWithVc = new THREE.Mesh(vcGeo, sharedMat);
+    splitRoot.add(meshNoVc, meshWithVc);
+
+    const splitBindings = upgradeGlbMaterials(splitRoot, {
+      initialMix: 0,
+      worldPalette: true,
+    });
+    const matNoVc = meshNoVc.material as unknown as THREE.MeshToonMaterial;
+    const matWithVc = meshWithVc.material as unknown as THREE.MeshToonMaterial;
+    expect(matNoVc).toBeInstanceOf(THREE.MeshToonMaterial);
+    expect(matWithVc).toBeInstanceOf(THREE.MeshToonMaterial);
+    expect(matNoVc.vertexColors).toBe(false);
+    expect(matWithVc.vertexColors).toBe(true);
+    expect(matNoVc).not.toBe(matWithVc);
+
+    disposeGlbMaterialBindings(pedBindings);
+    disposeGlbMaterialBindings(splitBindings);
+    plainGeo.dispose();
+    vcGeo.dispose();
+  });
+
+  it('preserves embedded source.map on MAT_ICON_ARTWORK with dual-theme self-illumination and clean texture teardown', () => {
+    const geometry = new THREE.PlaneGeometry(1, 1);
+    const artworkTex = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const genericTex = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+    const artworkTexDispose = vi.spyOn(artworkTex, 'dispose');
+    const genericTexDispose = vi.spyOn(genericTex, 'dispose');
+
+    const root = new THREE.Group();
+    const artMesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_ICON_ARTWORK',
+        color: '#cccccc',
+        map: artworkTex,
+      }),
+    );
+    const texturedMesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial({
+        name: 'MAT_CUSTOM_BADGE',
+        color: '#8899aa',
+        map: genericTex,
+      }),
+    );
+    root.add(artMesh, texturedMesh);
+
+    const bindings = upgradeGlbMaterials(root, {
+      accentColor: '#e9536a',
+      initialMix: 0,
+    });
+
+    expect(bindings.artworks).toHaveLength(2);
+    const [artMat, genericMat] = bindings.artworks;
+    expect(artMat.map).toBe(artworkTex);
+    expect(artMat.emissiveMap).toBe(artworkTex);
+    expect(artMat.color.getHex()).toBe(0xffffff);
+    expect(artMat.emissive.getHex()).toBe(0xffffff);
+    expect(artMat.clearcoat).toBeCloseTo(0.2);
+    expect(artMat.roughness).toBeCloseTo(0.44);
+    expect(artMat.metalness).toBeCloseTo(0.04);
+    expect(artMat.emissiveIntensity).toBeCloseTo(0.1);
+    expect(artMat.envMapIntensity).toBeCloseTo(0.55);
+
+    expect(genericMat.map).toBe(genericTex);
+    expect(genericMat.emissiveMap).toBe(genericTex);
+
+    syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
+    expect(artMat.emissiveIntensity).toBeCloseTo(0.2);
+    expect(artMat.envMapIntensity).toBeCloseTo(0.42);
+    expect(genericMat.emissiveIntensity).toBeCloseTo(0.2);
+
+    disposeGlbMaterialBindings(bindings);
+    expect(artworkTexDispose).not.toHaveBeenCalled();
+
+    disposeObjectTree(root);
+    expect(artworkTexDispose).toHaveBeenCalledTimes(1);
+    expect(genericTexDispose).toHaveBeenCalledTimes(1);
   });
 });

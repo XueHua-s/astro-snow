@@ -6,10 +6,10 @@ import {
 import { disposeObjectTree } from './scene-dispose';
 
 export const STAGE_MODEL_URLS = {
-  centerpiece: '/models/projects/stage-centerpiece.glb',
   pedestal: '/models/projects/stage-pedestal.glb',
-  worldIsland: '/models/projects/world-island.glb',
-  worldFlora: '/models/projects/world-flora.glb',
+  shrineGrounds: '/models/projects/shrine-grounds.glb',
+  shrineArchitecture: '/models/projects/shrine-architecture.glb',
+  shrineSakuraGrove: '/models/projects/shrine-sakura-grove.glb',
 } as const;
 
 let sharedLoader: GLTFLoader | null = null;

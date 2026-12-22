@@ -17,10 +17,10 @@ test.use({
 });
 
 const EXPECTED_GLB_FILES = [
-  'stage-centerpiece.glb',
+  'shrine-grounds.glb',
+  'shrine-architecture.glb',
+  'shrine-sakura-grove.glb',
   'stage-pedestal.glb',
-  'world-island.glb',
-  'world-flora.glb',
   'icon-fast-md5-web.glb',
   'icon-svg2lottie.glb',
   'icon-droidxray.glb',
@@ -278,7 +278,16 @@ async function waitForAllGlbModelsLoaded(
     .toBe(EXPECTED_GLB_FILES.length);
 
   expect(tracker.failed).toEqual([]);
-  expect(tracker.requested.has('stage-arch-pillar.glb')).toBe(false);
+  for (const obsolete of [
+    'stage-arch-pillar.glb',
+    'stage-centerpiece.glb',
+    'world-island.glb',
+    'world-flora.glb',
+  ]) {
+    expect(tracker.requested.has(obsolete), `obsolete GLB ${obsolete}`).toBe(
+      false,
+    );
+  }
   for (const filename of EXPECTED_GLB_FILES) {
     expect(tracker.loaded.has(filename), `missing GLB ${filename}`).toBe(true);
   }

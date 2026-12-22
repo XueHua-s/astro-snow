@@ -14,25 +14,25 @@
   min-height: 540px;
   max-height: 760px;
   background:
-    radial-gradient(at 14% 12%, hsl(342 84% 84% / 0.44), transparent 58%),
-    radial-gradient(at 86% 14%, hsl(204 90% 76% / 0.56), transparent 60%),
+    radial-gradient(at 18% 12%, hsl(210 88% 66% / 0.52), transparent 58%),
+    radial-gradient(at 84% 16%, hsl(340 86% 88% / 0.42), transparent 60%),
     linear-gradient(
       180deg,
-      hsl(207 78% 76% / 0.94),
-      hsl(208 72% 85% / 0.92) 52%,
-      hsl(338 64% 90% / 0.9)
+      hsl(210 82% 58% / 0.96),
+      hsl(204 88% 76% / 0.94) 50%,
+      hsl(338 78% 92% / 0.92)
     );
 }
 
 .dark .projects-page-shell .projects-stage-frame {
   background:
-    radial-gradient(at 18% 16%, hsl(334 58% 36% / 0.34), transparent 62%),
-    radial-gradient(at 84% 18%, hsl(206 68% 34% / 0.32), transparent 64%),
+    radial-gradient(at 52% 14%, hsl(265 62% 34% / 0.34), transparent 56%),
+    radial-gradient(at 20% 24%, hsl(334 56% 36% / 0.28), transparent 62%),
     linear-gradient(
       180deg,
-      hsl(224 46% 11% / 0.96),
-      hsl(232 38% 17% / 0.94) 56%,
-      hsl(224 42% 12% / 0.92)
+      hsl(228 54% 11% / 0.98),
+      hsl(242 42% 18% / 0.96) 54%,
+      hsl(276 34% 24% / 0.94)
     );
 }
 

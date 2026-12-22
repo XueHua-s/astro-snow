@@ -5,7 +5,7 @@ import {
 } from '@/lib/projects/scene-theme';
 
 export interface AccentPointLightSpec {
-  readonly key: 'sakura' | 'cyan' | 'torii' | 'lantern' | 'under';
+  readonly key: 'shrine' | 'torii' | 'pond' | 'east';
   readonly position: Vec3Tuple;
   readonly colors: readonly [light: string, dark: string];
   readonly intensities: readonly [light: number, dark: number];
@@ -35,34 +35,43 @@ export interface SceneRigRefs {
 const { light, dark } = SCENE_THEME_PALETTES;
 
 /**
- * Lean 3-point sanctuary fill rig (sakura wrap, sky wrap, and warm Torii
- * lantern glow) paired with hemisphere ground-bounce so cliffs and canopies
- * stay vivid at minimal per-pixel PBR shader cost.
+ * Inazuma Sakura Shrine 4-point festival lighting rig:
+ * - Soft daylight bounce across the courtyard, pond, and sakura groves
+ * - Rich warm amber festival pools around the Central Shrine shoji/chochin,
+ *   Grand Vermilion Torii lanterns, Koi Pond, and East terrace in Night Mode.
  */
 export const SANCTUARY_POINT_LIGHTS: readonly AccentPointLightSpec[] = [
   {
-    key: 'sakura',
-    position: [-9.5, 6.2, 5.2],
-    colors: [light.sakuraFillColor, dark.sakuraFillColor],
-    intensities: [light.sakuraFillIntensity, dark.sakuraFillIntensity],
-    distance: 34,
-    decay: 1.35,
-  },
-  {
-    key: 'cyan',
-    position: [9.5, 5.6, -5.8],
-    colors: [light.cyanFillColor, dark.cyanFillColor],
-    intensities: [light.cyanFillIntensity, dark.cyanFillIntensity],
-    distance: 34,
-    decay: 1.35,
+    key: 'shrine',
+    position: [0, 2.75, -0.85],
+    colors: ['#ffe6c2', '#ffaa44'],
+    intensities: [0.65, 16.0],
+    distance: 16,
+    decay: 1.45,
   },
   {
     key: 'torii',
-    position: [0, 3.3, -7.2],
-    colors: ['#fff4e4', '#ffd08e'],
-    intensities: [0.32, 2.55],
-    distance: 20,
-    decay: 1.45,
+    position: [0, 1.55, 5.4],
+    colors: ['#ffeed8', '#ffb352'],
+    intensities: [0.4, 10.5],
+    distance: 15,
+    decay: 1.5,
+  },
+  {
+    key: 'pond',
+    position: [-5.6, 2.2, 1.2],
+    colors: ['#b8e4ff', '#ffbe6c'],
+    intensities: [0.55, 5.5],
+    distance: 15,
+    decay: 1.5,
+  },
+  {
+    key: 'east',
+    position: [4.6, 2.6, 1.5],
+    colors: ['#ffe0ef', '#ffba72'],
+    intensities: [0.45, 4.2],
+    distance: 15,
+    decay: 1.5,
   },
 ];
 

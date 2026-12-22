@@ -1,46 +1,41 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { STAGE_RADII } from '@/lib/projects/scene-theme';
-import { createCloudSeaMaterial } from './cloud-sea-shader';
+import { createAnimeSkyMaterial } from './anime-sky-shader';
 import { useSceneThemeBridge } from './scene-context';
 import StageArchitecture from './StageArchitecture';
-import { WorldIslandFallback } from './StageArchitectureFallbacks';
+import { ShrineGroundsFallback } from './StageArchitectureFallbacks';
 
 interface CrystalStageProps {
   onStageMiss?: () => void;
   enhanced?: boolean;
-  hasSelection?: boolean;
 }
 
 const CLICK_DRAG_THRESHOLD_PX = 6;
 
 /**
- * Floating Sakura-Snow Sanctuary stage combining a dual-layer parallax
- * Celestial Cloud-Sea GLSL backdrop with the sculpted Blender sky-island
- * (`world-island.glb` + `world-flora.glb`) and astrolabe centerpiece.
+ * Grounded Genshin Impact Inazuma Sakura Forest & Shrine stage pairing a
+ * Makoto Shinkai painted anime sky dome (cerulean sky & cel clouds in Day,
+ * indigo twilight, glowing moon & twinkling stars in Night) with the 3 anime
+ * cel-shaded shrine world GLBs.
  */
 export default function CrystalStage({
   onStageMiss,
   enhanced = false,
-  hasSelection = false,
 }: CrystalStageProps) {
   const themeBridge = useSceneThemeBridge();
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
-  const cloudSeaMaterial = useMemo(
-    () =>
-      createCloudSeaMaterial(
-        themeBridge.initialMix,
-        STAGE_RADII.cloudSeaRadius,
-      ),
+  const animeSkyMaterial = useMemo(
+    () => createAnimeSkyMaterial(themeBridge.initialMix),
     [themeBridge.initialMix],
   );
 
   const applyThemeMix = useMemo(
     () => (mix: number) => {
-      cloudSeaMaterial.uniforms.uThemeMix.value = mix;
+      animeSkyMaterial.uniforms.uThemeMix.value = mix;
     },
-    [cloudSeaMaterial],
+    [animeSkyMaterial],
   );
 
   useEffect(() => {
@@ -48,20 +43,20 @@ export default function CrystalStage({
     const unsub = themeBridge.subscribeSnap(applyThemeMix);
     return () => {
       unsub();
-      cloudSeaMaterial.dispose();
+      animeSkyMaterial.dispose();
     };
-  }, [applyThemeMix, cloudSeaMaterial, themeBridge]);
+  }, [animeSkyMaterial, applyThemeMix, themeBridge]);
 
   useFrame((state) => {
-    cloudSeaMaterial.uniforms.uTime.value = state.clock.elapsedTime;
+    animeSkyMaterial.uniforms.uTime.value = state.clock.elapsedTime;
     applyThemeMix(themeBridge.mixRef.current);
   });
 
-  const handleCloudPointerDown = (event: ThreeEvent<PointerEvent>) => {
+  const handleSkyPointerDown = (event: ThreeEvent<PointerEvent>) => {
     pointerDownRef.current = { x: event.clientX, y: event.clientY };
   };
 
-  const handleCloudClick = (event: ThreeEvent<MouseEvent>) => {
+  const handleSkyClick = (event: ThreeEvent<MouseEvent>) => {
     if (!onStageMiss) return;
     const down = pointerDownRef.current;
     pointerDownRef.current = null;
@@ -76,25 +71,21 @@ export default function CrystalStage({
   };
 
   return (
-    <group name="crystal-stage">
-      {/* Single-pass dual-layer parallax Celestial Cloud-Sea GLSL backdrop */}
+    <group name="inazuma-shrine-stage">
       <mesh
-        name="celestial-cloud-sea"
-        position={[0, STAGE_RADII.cloudSeaY, -1.0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={cloudSeaMaterial}
-        onPointerDown={handleCloudPointerDown}
-        onClick={handleCloudClick}>
-        <circleGeometry args={[STAGE_RADII.cloudSeaRadius, 72]} />
+        name="anime-sky-dome"
+        position={[0, 0, 0]}
+        renderOrder={-10}
+        material={animeSkyMaterial}
+        onPointerDown={handleSkyPointerDown}
+        onClick={handleSkyClick}>
+        <sphereGeometry args={[STAGE_RADII.skyDomeRadius, 48, 32]} />
       </mesh>
 
       {enhanced ? (
-        <StageArchitecture
-          hasSelection={hasSelection}
-          onStageMiss={onStageMiss}
-        />
+        <StageArchitecture onStageMiss={onStageMiss} />
       ) : (
-        <WorldIslandFallback />
+        <ShrineGroundsFallback />
       )}
     </group>
   );

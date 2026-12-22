@@ -19,8 +19,8 @@ import {
   MOBILE_OVERVIEW_CAMERA_PRESET,
   OVERVIEW_CAMERA_PRESET,
   SCENE_THEME_PALETTES,
+  SHRINE_LANDMARKS,
   STAGE_CAMERA_FOV,
-  STAGE_CENTERPIECE_POSITION,
   STAGE_RADII,
 } from '@/lib/projects/scene-theme';
 import type {
@@ -86,7 +86,7 @@ function pointToSegmentDistance2D(
 }
 
 describe('scene-theme tokens and deterministic PRNG', () => {
-  it('provides IBL-calibrated light and dark palettes harmonized with astro-snow', () => {
+  it('provides Makoto Shinkai / Inazuma dual-theme palettes harmonized with astro-snow', () => {
     const light = getScenePalette(false);
     const dark = getScenePalette(true);
 
@@ -94,12 +94,6 @@ describe('scene-theme tokens and deterministic PRNG', () => {
     expect(dark).toEqual(SCENE_THEME_PALETTES.dark);
     expect(light.mode).toBe('light');
     expect(dark.mode).toBe('dark');
-    expect(light.canvasBg).toBe('#edf2fa');
-    expect(light.stageBase).toBe('#dce6f7');
-    expect(light.stageEdge).toBe('#9bb7df');
-    expect(light.porcelainColor).toBe('#e5edf9');
-    expect(dark.canvasBg).toBe('#141925');
-    expect(dark.stageBase).toBe('#162038');
     expect(light.sakuraPrimary).toBe('#e9536a');
     expect(dark.sakuraPrimary).toBe('#f18bb3');
     expect(light.skyPrimary).toBe('#38a3db');
@@ -116,6 +110,7 @@ describe('scene-theme tokens and deterministic PRNG', () => {
       expect(palette.rimLightIntensity).toBeGreaterThan(0);
       expect(palette.focusLightIntensity).toBeGreaterThan(0);
       expect(palette.petalColors).toHaveLength(3);
+      expect(palette.fireflyColors).toHaveLength(3);
       for (const hex of [
         palette.canvasBg,
         palette.sakuraPrimary,
@@ -139,6 +134,7 @@ describe('scene-theme tokens and deterministic PRNG', () => {
         palette.cyanFillColor,
         palette.fogColor,
         ...palette.petalColors,
+        ...palette.fireflyColors,
       ]) {
         expect(hex).toMatch(hexRegex);
       }
@@ -166,7 +162,7 @@ describe('scene-theme tokens and deterministic PRNG', () => {
   });
 });
 
-describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
+describe('computeStageExhibitPlacements (Inazuma Shrine v3 layout)', () => {
   const nineExhibits: StageExhibitItem[] = [
     makeStageExhibit('fast-md5-web', 'owned', 1, 'prism'),
     makeStageExhibit('svg2lottie', 'owned', 2, 'ribbons'),
@@ -183,7 +179,7 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
     expect(computeStageExhibitPlacements([])).toEqual([]);
   });
 
-  it('places 6 owned on bilateral horseshoe and 3 upstream with clear centerpiece sightlines', () => {
+  it('matches exact shrine_layout.json v3 coordinates with unobstructed shrine & peer sightlines', () => {
     const placements = computeStageExhibitPlacements(nineExhibits);
     expect(placements).toHaveLength(9);
 
@@ -192,54 +188,52 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
     expect(owned).toHaveLength(6);
     expect(upstream).toHaveLength(3);
 
-    // Exact bilateral angles on Hero Horseshoe Arc (R=4.85, zOffset=0.35)
-    const expectedDeg = [-102, -61.2, -20.4, 20.4, 61.2, 102];
-    for (let i = 0; i < 6; i += 1) {
-      const p = owned[i];
-      const rad = (expectedDeg[i] * Math.PI) / 180;
-      expect(p.position[0]).toBeCloseTo(Math.sin(rad) * 4.85, 2);
-      expect(p.position[2]).toBeCloseTo(-Math.cos(rad) * 4.85 + 0.35, 2);
-      expect(p.position[1]).toBeGreaterThanOrEqual(0.42);
-      // No owned exhibit sits directly at 0deg behind centerpiece
-      expect(Math.abs(p.position[0])).toBeGreaterThan(1.4);
-      // Tight pin anchor sits cleanly 0.42u above nominal 1.25u icon top
-      expect(p.pinAnchor[1]).toBeCloseTo(p.iconBaseY + 1.25 + 0.42, 2);
+    // Exact 6 owned courtyard plinths (bilateral symmetry around Central Shrine)
+    expect(owned[0].position).toEqual([-3.45, 0.48, 3.35]);
+    expect(owned[1].position).toEqual([-6.75, 0.56, -1.25]);
+    expect(owned[2].position).toEqual([-4.65, 0.72, -4.85]);
+    expect(owned[3].position).toEqual([4.65, 0.72, -4.85]);
+    expect(owned[4].position).toEqual([6.75, 0.56, -1.25]);
+    expect(owned[5].position).toEqual([3.45, 0.48, 3.35]);
+
+    for (const p of owned) {
+      expect(p.pedestalRadius).toBe(0.92);
+      expect(p.pedestalHeight).toBe(0.46);
+      expect(p.iconBaseY).toBeCloseTo(p.position[1] + 0.46 + 0.26, 3);
+      expect(p.pinAnchor[1]).toBeCloseTo(p.iconBaseY + 1.25 + 0.38, 2);
     }
 
-    // Bilateral symmetry
-    expect(owned[0].position[0]).toBeCloseTo(-owned[5].position[0], 2);
-    expect(owned[1].position[0]).toBeCloseTo(-owned[4].position[0], 2);
-    expect(owned[2].position[0]).toBeCloseTo(-owned[3].position[0], 2);
+    // Bilateral symmetry for all 3 owned pairs
+    expect(owned[0].position[0]).toBeCloseTo(-owned[5].position[0], 3);
+    expect(owned[1].position[0]).toBeCloseTo(-owned[4].position[0], 3);
+    expect(owned[2].position[0]).toBeCloseTo(-owned[3].position[0], 3);
 
-    // 3 Upstream satellite islands at R=7.35 + elevated rear crown
-    expect(upstream[0].position[1]).toBe(0.28);
-    expect(upstream[0].position[0]).toBeCloseTo(-7.332, 2);
-    expect(upstream[1].position).toEqual([0, 0.68, -7.15]);
-    expect(upstream[2].position[1]).toBe(0.28);
-    expect(upstream[2].position[0]).toBeCloseTo(7.332, 2);
+    // Exact 3 upstream sanctuary plinths
+    expect(upstream[0].position).toEqual([-8.35, 0.46, 2.45]);
+    expect(upstream[1].position).toEqual([10.35, 0.86, -4.95]);
+    expect(upstream[2].position).toEqual([8.35, 0.46, 2.45]);
+    for (const p of upstream) {
+      expect(p.pedestalRadius).toBe(0.82);
+      expect(p.pedestalHeight).toBe(0.42);
+      expect(p.iconBaseY).toBeCloseTo(p.position[1] + 0.42 + 0.24, 3);
+    }
 
-    // Sightline from desktop overview [0, 6.6, 14.4] over centerpiece top (2.77)
-    // clears rear-crown Upstream #2 icon center by > 1.0 unit
-    const camY = OVERVIEW_CAMERA_PRESET.position[1];
-    const camZ = OVERVIEW_CAMERA_PRESET.position[2];
-    const centerTopY = STAGE_CENTERPIECE_POSITION[1] + 2.35;
-    const centerZ = STAGE_CENTERPIECE_POSITION[2];
-    const sightlineYAtRear =
-      camY +
-      ((centerTopY - camY) * (camZ - upstream[1].position[2])) /
-        (camZ - centerZ);
-    expect(upstream[1].sculpturePosition[1] - sightlineYAtRear).toBeGreaterThan(
-      1.0,
-    );
-
-    // Zero overlap between any pair of exhibits or centerpiece
+    // Zero overlap between any pair of exhibits, Central Shrine, or Grand Torii
+    const shrinePos = SHRINE_LANDMARKS.centralShrine.position;
+    const toriiPos = SHRINE_LANDMARKS.grandTorii.position;
     for (let i = 0; i < placements.length; i += 1) {
       const a = placements[i];
-      const distCenter = Math.hypot(
-        a.position[0] - STAGE_CENTERPIECE_POSITION[0],
-        a.position[2] - STAGE_CENTERPIECE_POSITION[2],
+      const distShrine = Math.hypot(
+        a.position[0] - shrinePos[0],
+        a.position[2] - shrinePos[2],
       );
-      expect(distCenter).toBeGreaterThan(a.pedestalRadius + 1.4);
+      expect(distShrine).toBeGreaterThan(a.pedestalRadius + 3.2);
+
+      const distTorii = Math.hypot(
+        a.position[0] - toriiPos[0],
+        a.position[2] - toriiPos[2],
+      );
+      expect(distTorii).toBeGreaterThan(a.pedestalRadius + 2.5);
 
       for (let j = i + 1; j < placements.length; j += 1) {
         const b = placements[j];
@@ -247,21 +241,21 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
           a.position[0] - b.position[0],
           a.position[2] - b.position[2],
         );
-        expect(dist).toBeGreaterThan(a.pedestalRadius + b.pedestalRadius + 0.6);
+        expect(dist).toBeGreaterThan(a.pedestalRadius + b.pedestalRadius + 1.8);
       }
     }
 
-    // Unobstructed focus camera corridor for every exhibit (clears centerpiece & peers)
+    // Unobstructed focus camera corridor for every exhibit
     for (const current of placements) {
-      const centerClearance = pointToSegmentDistance2D(
-        STAGE_CENTERPIECE_POSITION[0],
-        STAGE_CENTERPIECE_POSITION[2],
+      const shrineClearance = pointToSegmentDistance2D(
+        shrinePos[0],
+        shrinePos[2],
         current.cameraPosition[0],
         current.cameraPosition[2],
         current.cameraTarget[0],
         current.cameraTarget[2],
       );
-      expect(centerClearance).toBeGreaterThan(1.45);
+      expect(shrineClearance).toBeGreaterThan(2.2);
 
       for (const other of placements) {
         if (other.exhibitId === current.exhibitId) continue;
@@ -277,16 +271,14 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
       }
     }
 
-    // Celestia sky-island framing presets & cloud-sea / reflecting-pool constants
+    // Inazuma Shrine v3 overview camera & sky dome bounds
     expect(STAGE_CAMERA_FOV.desktop).toBe(35);
     expect(STAGE_CAMERA_FOV.mobile).toBe(40);
-    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.1, 16.8]);
-    expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 0.56, -0.45]);
-    expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 9.0, 22.4]);
-    expect(STAGE_RADII.cloudSeaY).toBeLessThan(-2.68);
-    expect(STAGE_RADII.waterDaisRadius).toBeLessThan(
-      STAGE_RADII.waterOuterRadius,
-    );
+    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.65, 20.8]);
+    expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 1.48, -0.7]);
+    expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 9.6, 25.4]);
+    expect(STAGE_RADII.skyDomeRadius).toBeGreaterThanOrEqual(60);
+    expect(STAGE_RADII.waterSurfaceY).toBe(0.42);
   });
 
   it('handles dynamic owned and upstream counts cleanly without position collisions', () => {
@@ -342,20 +334,20 @@ describe('computeInspectorViewOffset and camera zoom helpers', () => {
   });
 
   it('steps zoom in on positive delta and out on negative delta within limits', () => {
-    const zoomedIn = computeSteppedZoomDistance(14, 1);
-    const zoomedOut = computeSteppedZoomDistance(14, -1);
-    expect(zoomedIn).toBeLessThan(14);
-    expect(zoomedOut).toBeGreaterThan(14);
+    const zoomedIn = computeSteppedZoomDistance(18, 1);
+    const zoomedOut = computeSteppedZoomDistance(18, -1);
+    expect(zoomedIn).toBeLessThan(18);
+    expect(zoomedOut).toBeGreaterThan(18);
 
     expect(computeSteppedZoomDistance(4, 3)).toBeGreaterThanOrEqual(
       CAMERA_LIMITS.minDistance,
     );
-    expect(computeSteppedZoomDistance(25, -3)).toBeLessThanOrEqual(
+    expect(computeSteppedZoomDistance(32, -3)).toBeLessThanOrEqual(
       CAMERA_LIMITS.maxDistance,
     );
 
-    expect(computeWheelZoomDistance(14, -120)).toBeLessThan(14);
-    expect(computeWheelZoomDistance(14, 120)).toBeGreaterThan(14);
+    expect(computeWheelZoomDistance(18, -120)).toBeLessThan(18);
+    expect(computeWheelZoomDistance(18, 120)).toBeGreaterThan(18);
   });
 });
 

@@ -1,13 +1,17 @@
 import * as THREE from 'three';
-import { createSeededRandom } from '@/lib/projects/scene-theme';
+import {
+  createSeededRandom,
+  SHRINE_LANDMARKS,
+} from '@/lib/projects/scene-theme';
 
 export interface PetalSeed {
-  angle: number;
-  radius: number;
+  startX: number;
+  startZ: number;
   yOffset: number;
   fallSpeed: number;
-  swirlSpeed: number;
-  swayRadius: number;
+  driftX: number;
+  driftZ: number;
+  swayAmp: number;
   tumbleX: number;
   tumbleY: number;
   tumbleZ: number;
@@ -16,31 +20,58 @@ export interface PetalSeed {
   colorIndex: number;
 }
 
-export interface MoteSeed {
-  angle: number;
+export interface FireflySeed {
+  anchorX: number;
+  anchorZ: number;
   radius: number;
-  yOffset: number;
-  riseSpeed: number;
+  yBase: number;
+  bobAmp: number;
+  bobSpeed: number;
   orbitSpeed: number;
+  pulseSpeed: number;
   phase: number;
   baseScale: number;
   colorIndex: number;
 }
 
 export const PETAL_FIELD_BOUNDS = {
-  yMin: -1.8,
-  yMax: 10.6,
-  ySpan: 12.4,
-  moteYMin: 0.25,
-  moteYMax: 4.6,
-  moteYSpan: 4.35,
-  cameraExcludeMin: 6.8,
-  cameraExcludeFadeEnd: 9.5,
+  yMin: 0.25,
+  yMax: 10.25,
+  ySpan: 10.0,
+  xSpan: 28,
+  zSpan: 24,
+  cameraExcludeMin: 6.2,
+  cameraExcludeFadeEnd: 9.0,
 } as const;
+
+const FIREFLY_CLUSTERS: readonly (readonly [number, number, number, number])[] =
+  [
+    // [centerX, centerZ, radius, minY]
+    [
+      SHRINE_LANDMARKS.koiPond.center[0],
+      SHRINE_LANDMARKS.koiPond.center[2],
+      3.4,
+      0.7,
+    ],
+    [
+      SHRINE_LANDMARKS.centralShrine.position[0],
+      SHRINE_LANDMARKS.centralShrine.position[2],
+      4.8,
+      1.35,
+    ],
+    [
+      SHRINE_LANDMARKS.grandTorii.position[0],
+      SHRINE_LANDMARKS.grandTorii.position[2],
+      4.4,
+      0.55,
+    ],
+    [7.2, -1.2, 4.2, 0.85],
+    [-8.6, -2.5, 4.0, 0.9],
+  ];
 
 /**
  * Builds a subtly cupped 3D sakura petal geometry (arched cross-section and
- * notched upper tip) so petals catch specular rim light instead of looking flat.
+ * notched upper tip) so petals catch warm sunlight and moonlight rim cleanly.
  */
 export function createCuppedSakuraPetalGeometry(): THREE.BufferGeometry {
   const vertices = new Float32Array([
@@ -63,35 +94,40 @@ export function createPetalSeeds(count: number): PetalSeed[] {
   const items: PetalSeed[] = [];
   for (let i = 0; i < count; i += 1) {
     items.push({
-      angle: rand() * Math.PI * 2,
-      radius: 1.5 + rand() * 10.6,
+      startX: (rand() - 0.5) * PETAL_FIELD_BOUNDS.xSpan,
+      startZ: (rand() - 0.5) * PETAL_FIELD_BOUNDS.zSpan - 1.5,
       yOffset: rand() * PETAL_FIELD_BOUNDS.ySpan,
-      fallSpeed: 0.34 + rand() * 0.52,
-      swirlSpeed: (rand() > 0.5 ? 1 : -1) * (0.05 + rand() * 0.12),
-      swayRadius: 0.22 + rand() * 0.58,
-      tumbleX: (rand() - 0.5) * 1.8,
-      tumbleY: (rand() - 0.5) * 1.6,
-      tumbleZ: (rand() - 0.5) * 1.4,
+      fallSpeed: 0.36 + rand() * 0.44,
+      driftX: 0.52 + rand() * 0.65,
+      driftZ: 0.18 + rand() * 0.32,
+      swayAmp: 0.25 + rand() * 0.52,
+      tumbleX: (rand() - 0.5) * 2.1,
+      tumbleY: (rand() - 0.5) * 1.8,
+      tumbleZ: (rand() - 0.5) * 1.6,
       phase: rand() * Math.PI * 2,
-      baseScale: 0.38 + rand() * 0.4,
+      baseScale: 0.42 + rand() * 0.44,
       colorIndex: i % 3,
     });
   }
   return items;
 }
 
-export function createMoteSeeds(count: number): MoteSeed[] {
+export function createFireflySeeds(count: number): FireflySeed[] {
   const rand = createSeededRandom(202609);
-  const items: MoteSeed[] = [];
+  const items: FireflySeed[] = [];
   for (let i = 0; i < count; i += 1) {
+    const cluster = FIREFLY_CLUSTERS[i % FIREFLY_CLUSTERS.length];
     items.push({
-      angle: rand() * Math.PI * 2,
-      radius: 0.9 + rand() * 7.4,
-      yOffset: rand() * PETAL_FIELD_BOUNDS.moteYSpan,
-      riseSpeed: 0.16 + rand() * 0.28,
-      orbitSpeed: (rand() > 0.5 ? 1 : -1) * (0.04 + rand() * 0.08),
+      anchorX: cluster[0],
+      anchorZ: cluster[1],
+      radius: 0.45 + rand() * cluster[2],
+      yBase: cluster[3] + rand() * 2.35,
+      bobAmp: 0.16 + rand() * 0.36,
+      bobSpeed: 0.75 + rand() * 0.95,
+      orbitSpeed: (rand() > 0.5 ? 1 : -1) * (0.08 + rand() * 0.16),
+      pulseSpeed: 1.8 + rand() * 2.4,
       phase: rand() * Math.PI * 2,
-      baseScale: 0.72 + rand() * 0.72,
+      baseScale: 0.78 + rand() * 0.72,
       colorIndex: i % 3,
     });
   }

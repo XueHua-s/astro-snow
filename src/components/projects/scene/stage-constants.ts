@@ -29,33 +29,48 @@ export const STAGE_CAMERA_FOV = {
   mobile: 40,
 } as const;
 
-// Calibrated against exact Celestia world-island.glb + world-flora.glb bounds
-// (Y in [-2.68, 4.70], X in [-9.84, 9.93]) so the inverted spire & twin golden
-// rings clear StageDock and the 4-point Celestia star halo retains sky margin.
+// Exact camera presets from Inazuma Sakura Shrine v3 layout (shrine_layout.json):
+// frames Grand Vermilion Torii, Central Shrine pavilion, Koi Pond, sacred
+// sakura grove, and all 9 exhibit pedestals with clean sky headroom.
 export const OVERVIEW_CAMERA_PRESET: CameraPreset = {
-  position: [0, 7.1, 16.8],
-  target: [0, 0.56, -0.45],
+  position: [0, 7.65, 20.8],
+  target: [0, 1.48, -0.7],
 };
 
 export const MOBILE_OVERVIEW_CAMERA_PRESET: CameraPreset = {
-  position: [0, 9.0, 22.4],
-  target: [0, 0.56, -0.45],
+  position: [0, 9.6, 25.4],
+  target: [0, 1.48, -0.7],
 };
 
-export const STAGE_RADII = {
-  heroArc: 4.85,
-  heroArcZOffset: 0.35,
-  heroTerraceBaseY: 0.42,
-  outerOrbitRing: 7.35,
-  cloudSeaRadius: 26,
-  cloudSeaY: -3.6,
-  waterSurfaceY: 0.372,
-  waterDaisRadius: 1.34,
-  waterOuterRadius: 2.22,
+export const SHRINE_LANDMARKS = {
+  centralShrine: {
+    position: [0, 1.24, -2.35] as Vec3Tuple,
+    width: 3.4,
+    depth: 2.55,
+    height: 3.22,
+  },
+  grandTorii: {
+    position: [0, -0.62, 5.75] as Vec3Tuple,
+    pillarHalfSpan: 1.46,
+    kasagiHalfSpan: 1.94,
+    height: 2.75,
+  },
+  koiPond: {
+    center: [-5.55, 0.42, 1.25] as Vec3Tuple,
+    radiusX: 2.15,
+    radiusZ: 1.48,
+    waterSurfaceY: 0.42,
+  },
+  emaRack: {
+    position: [-9.5, 0.78, -4.95] as Vec3Tuple,
+    yaw: 0.42,
+  },
 } as const;
 
-export const STAGE_CENTERPIECE_POSITION: Vec3Tuple = [
-  0,
-  STAGE_RADII.heroTerraceBaseY,
-  STAGE_RADII.heroArcZOffset,
-];
+export const STAGE_RADII = {
+  skyDomeRadius: 72,
+  courtyardCenterZ: -0.7,
+  heroArc: 5.5,
+  outerOrbitRing: 8.6,
+  waterSurfaceY: SHRINE_LANDMARKS.koiPond.waterSurfaceY,
+} as const;

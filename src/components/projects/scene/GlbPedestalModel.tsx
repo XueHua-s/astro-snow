@@ -42,9 +42,10 @@ function normalizePedestalGroup(
   const scaleXZ = targetRadius / radiusNow;
   const scaleY = size.y > 0.001 ? targetHeight / size.y : 1;
   group.scale.set(scaleXZ, scaleY, scaleXZ);
+  // FIXED: Seat flush atop carved shrine granite plinths (+0.002 avoids base Z-fight).
   group.position.set(
     -center.x * scaleXZ,
-    -box.min.y * scaleY,
+    -box.min.y * scaleY + 0.002,
     -center.z * scaleXZ,
   );
 }
@@ -67,6 +68,7 @@ function GlbPedestalContent({
       accentColor,
       initialMix: themeBridge.initialMix,
       overrideEmissiveWithAccent: true,
+      pedestalStyle: true,
     });
     return { sceneGroup: cloned, bindings: nextBindings };
   }, [
@@ -94,13 +96,14 @@ function GlbPedestalContent({
     };
   }, [bindings, dimRef, hoverRef, selectRef, themeBridge]);
 
-  useFrame(() => {
+  useFrame((state) => {
     syncGlbMaterialBindings(
       bindings,
       themeBridge.mixRef.current,
       hoverRef.current,
       selectRef.current,
       dimRef.current,
+      state.clock.elapsedTime,
     );
   });
 
@@ -108,8 +111,9 @@ function GlbPedestalContent({
 }
 
 /**
- * Loads `/models/projects/stage-pedestal.glb` normalized to exact placement
- * bounds, falling back seamlessly to a smooth beveled procedural plinth.
+ * Loads `/models/projects/stage-pedestal.glb` normalized to exact shrine plinth
+ * bounds and restyled at runtime into weathered dark Japanese granite, dark
+ * cedar lacquer, muted antique brass, and smoked indigo top inlay.
  */
 export default function GlbPedestalModel(props: GlbPedestalModelProps) {
   const isOwned = props.origin === 'owned';
