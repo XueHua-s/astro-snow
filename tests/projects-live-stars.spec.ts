@@ -301,4 +301,177 @@ describe('fetchLiveGitHubStars', () => {
     expect(result.source).toBe('snapshot');
     expect(result.starsByFullName).toEqual({});
   });
+
+  it('exits immediately without fetching or caching when signal is already aborted', async () => {
+    const storage = createMemoryStorage();
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const controller = new AbortController();
+    controller.abort();
+
+    const result = await fetchLiveGitHubStars(
+      'XueHua-s',
+      ['CherryHQ/cherry-studio'],
+      { fetchImpl, storage, signal: controller.signal },
+    );
+
+    expect(result.source).toBe('snapshot');
+    expect(result.starsByFullName).toEqual({});
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('never writes partial aborted/timed-out results into 6h localStorage cache', async () => {
+    const storage = createMemoryStorage();
+    const externalController = new AbortController();
+
+    const partialAbortFetch = vi.fn(
+      (input: RequestInfo | URL, init?: RequestInit) => {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        if (url.endsWith('/repos/CherryHQ/cherry-studio')) {
+          return Promise.resolve(
+            makeJsonResponse({
+              full_name: 'CherryHQ/cherry-studio',
+              stargazers_count: 55100,
+              forks_count: 5400,
+            }),
+          );
+        }
+        // Owned endpoint hangs until external abort fires
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+          setTimeout(() => externalController.abort(), 15);
+        });
+      },
+    ) as unknown as typeof fetch;
+
+    const abortedResult = await fetchLiveGitHubStars(
+      'XueHua-s',
+      ['CherryHQ/cherry-studio'],
+      {
+        fetchImpl: partialAbortFetch,
+        storage,
+        signal: externalController.signal,
+      },
+    );
+
+    expect(abortedResult.source).toBe('snapshot');
+    expect(abortedResult.starsByFullName).toEqual({});
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    // Timeout abort after fast upstream resolves must also refuse to cache
+    const partialTimeoutFetch = vi.fn(
+      (input: RequestInfo | URL, init?: RequestInit) => {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : input.url;
+        if (url.endsWith('/repos/CherryHQ/cherry-studio')) {
+          return Promise.resolve(
+            makeJsonResponse({
+              full_name: 'CherryHQ/cherry-studio',
+              stargazers_count: 55100,
+              forks_count: 5400,
+            }),
+          );
+        }
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      },
+    ) as unknown as typeof fetch;
+
+    const timedOutResult = await fetchLiveGitHubStars(
+      'XueHua-s',
+      ['CherryHQ/cherry-studio'],
+      { fetchImpl: partialTimeoutFetch, storage, timeoutMs: 20 },
+    );
+
+    expect(timedOutResult.source).toBe('snapshot');
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('refuses to mark totalStars live when owned endpoint fails, and skips 6h cache when any upstream fails', async () => {
+    const storage = createMemoryStorage();
+
+    // Case 1: owned fails (403), upstream succeeds -> must stay snapshot & never cache
+    const ownedFailedFetch = vi.fn((input: RequestInfo | URL) => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.includes('/users/XueHua-s/repos')) {
+        return Promise.resolve(makeJsonResponse({ message: 'Forbidden' }, 403));
+      }
+      return Promise.resolve(
+        makeJsonResponse({
+          full_name: 'CherryHQ/cherry-studio',
+          stargazers_count: 55200,
+          forks_count: 5450,
+        }),
+      );
+    }) as unknown as typeof fetch;
+
+    const ownedFailResult = await fetchLiveGitHubStars(
+      'XueHua-s',
+      ['CherryHQ/cherry-studio'],
+      { fetchImpl: ownedFailedFetch, storage },
+    );
+    expect(ownedFailResult.source).toBe('snapshot');
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    // Case 2: owned succeeds, one upstream fails -> live in-memory only, no 6h cache write
+    const partialUpstreamFailFetch = vi.fn((input: RequestInfo | URL) => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.includes('/users/XueHua-s/repos')) {
+        return Promise.resolve(
+          makeJsonResponse([
+            {
+              full_name: 'XueHua-s/svg2lottie',
+              stargazers_count: 10,
+              forks_count: 2,
+            },
+          ]),
+        );
+      }
+      if (url.endsWith('/repos/CherryHQ/cherry-studio')) {
+        return Promise.resolve(
+          makeJsonResponse({
+            full_name: 'CherryHQ/cherry-studio',
+            stargazers_count: 55200,
+            forks_count: 5450,
+          }),
+        );
+      }
+      return Promise.resolve(
+        makeJsonResponse({ message: 'Server Error' }, 502),
+      );
+    }) as unknown as typeof fetch;
+
+    const partialResult = await fetchLiveGitHubStars(
+      'XueHua-s',
+      ['CherryHQ/cherry-studio', 'tusen-ai/naive-ui'],
+      { fetchImpl: partialUpstreamFailFetch, storage },
+    );
+    expect(partialResult.source).toBe('live');
+    expect(partialResult.starsByFullName['XueHua-s/svg2lottie']).toBe(10);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
 });

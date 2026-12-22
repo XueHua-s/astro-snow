@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { FloatingFocusManager, useFloating } from '@floating-ui/react';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { cn } from '@/lib/utils';
 import { closeModal, openModal } from '@/store/ui';
@@ -33,19 +34,38 @@ export default function ProjectInspector({
   onJumpToStage,
   onClose,
 }: ProjectInspectorProps) {
-  const isVisible = Boolean(item) && !isBlocked;
+  const hasItem = Boolean(item);
+  const isVisible = hasItem && !isBlocked;
   const isModalMode = mode === 'modal' || mode === 'sheet';
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const scrimRef = useRef<HTMLButtonElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const hadItemRef = useRef(false);
   const wasVisibleRef = useRef(false);
 
+  const { refs, context } = useFloating({ open: isModalMode && isVisible });
+  const setFloating = useCallback(
+    (element: HTMLElement | null) => refs.setFloating(element),
+    [refs],
+  );
+  const getInsideElements = useCallback(
+    () => (scrimRef.current ? [scrimRef.current] : []),
+    [],
+  );
+
+  // FIXED: Capture and restore openerRef strictly on item open/close transitions
+  // so transient SearchDialog/MobileDrawer overlays cannot overwrite openerRef
+  // with a soon-to-be-hidden dialog input.
   useEffect(() => {
-    if (isVisible && !wasVisibleRef.current) {
+    if (hasItem && !hadItemRef.current) {
       const active = document.activeElement;
-      openerRef.current = active instanceof HTMLElement ? active : null;
-      closeButtonRef.current?.focus({ preventScroll: true });
-    } else if (!isVisible && wasVisibleRef.current) {
+      openerRef.current =
+        active instanceof HTMLElement &&
+        !active.closest('#search-dialog, #mobile-drawer')
+          ? active
+          : null;
+    } else if (!hasItem && hadItemRef.current) {
       const opener = openerRef.current;
       openerRef.current = null;
       const movedToOtherDialog = Boolean(
@@ -55,6 +75,13 @@ export default function ProjectInspector({
         opener.focus({ preventScroll: true });
       }
     }
+    hadItemRef.current = hasItem;
+  }, [hasItem]);
+
+  useEffect(() => {
+    if (isVisible && !wasVisibleRef.current) {
+      closeButtonRef.current?.focus({ preventScroll: true });
+    }
     wasVisibleRef.current = isVisible;
   }, [isVisible]);
 
@@ -63,6 +90,27 @@ export default function ProjectInspector({
       scrollRef.current.scrollTop = 0;
     }
   }, [item?.id]);
+
+  // FIXED: Keep astro:before-preparation bound for the entire item lifecycle
+  // (even while blocked by SearchDialog/MobileDrawer) and clear openerRef first
+  // so internal/search navigations never flash the modal or yank focus back.
+  useEffect(() => {
+    if (!hasItem) return;
+    const handleBeforePreparation = () => {
+      openerRef.current = null;
+      onClose();
+    };
+    document.addEventListener(
+      'astro:before-preparation',
+      handleBeforePreparation,
+    );
+    return () => {
+      document.removeEventListener(
+        'astro:before-preparation',
+        handleBeforePreparation,
+      );
+    };
+  }, [hasItem, onClose]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -81,19 +129,8 @@ export default function ProjectInspector({
         stageStep.onNext();
       }
     };
-    const handleBeforePreparation = () => onClose();
     document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener(
-      'astro:before-preparation',
-      handleBeforePreparation,
-    );
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener(
-        'astro:before-preparation',
-        handleBeforePreparation,
-      );
-    };
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isVisible, onClose, stageStep]);
 
   useEffect(() => {
@@ -117,6 +154,7 @@ export default function ProjectInspector({
 
   const panelContent = (
     <aside
+      ref={isModalMode ? setFloating : undefined}
       data-pagefind-ignore
       data-inspector-mode={mode}
       role="dialog"
@@ -160,6 +198,21 @@ export default function ProjectInspector({
 
   if (mode === 'in-stage') return panelContent;
 
+  // FIXED: Trap keyboard focus and mark background inert for modal/sheet modes
+  // via FloatingFocusManager while keeping in-stage non-modal and unobtrusive.
+  const trappedPanel = (
+    <FloatingFocusManager
+      context={context}
+      disabled={!isVisible}
+      modal
+      initialFocus={-1}
+      returnFocus={false}
+      outsideElementsInert
+      getInsideElements={getInsideElements}>
+      {panelContent}
+    </FloatingFocusManager>
+  );
+
   if (mode === 'modal') {
     return (
       <div
@@ -169,6 +222,7 @@ export default function ProjectInspector({
         )}>
         {isVisible && (
           <button
+            ref={scrimRef}
             type="button"
             tabIndex={-1}
             aria-label="关闭项目详情遮罩"
@@ -176,7 +230,7 @@ export default function ProjectInspector({
             className="glass-scrim fixed inset-0 bg-black/35"
           />
         )}
-        {panelContent}
+        {trappedPanel}
       </div>
     );
   }
@@ -185,6 +239,7 @@ export default function ProjectInspector({
     <>
       {isVisible && (
         <button
+          ref={scrimRef}
           type="button"
           tabIndex={-1}
           aria-label="关闭项目详情遮罩"
@@ -192,7 +247,7 @@ export default function ProjectInspector({
           className="glass-scrim fixed inset-0 z-[39] bg-black/35"
         />
       )}
-      {panelContent}
+      {trappedPanel}
     </>
   );
 }

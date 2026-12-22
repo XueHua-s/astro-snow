@@ -6,6 +6,7 @@ import type {
 import {
   collectRepoCounts,
   getSafeLocalStorage,
+  isRecord,
   LIVE_STARS_CACHE_KEY,
   LIVE_STARS_TTL_MS,
   normalizeExtraRepos,
@@ -44,6 +45,10 @@ export async function fetchLiveGitHubStars(
   extraFullNames: string[] = [],
   options: FetchLiveStarsOptions = {},
 ): Promise<LiveStarsResult> {
+  // FIXED: Exit immediately when the caller's AbortSignal is already aborted
+  // so no network requests or cache writes occur on cancelled navigations.
+  if (options.signal?.aborted) return EMPTY_SNAPSHOT;
+
   const cleanUser = username.trim();
   if (!cleanUser) return EMPTY_SNAPSHOT;
 
@@ -73,10 +78,7 @@ export async function fetchLiveGitHubStars(
     options.timeoutMs ?? LIVE_STARS_TIMEOUT_MS,
   );
   const onExternalAbort = () => controller.abort();
-  if (options.signal?.aborted) controller.abort();
-  else {
-    options.signal?.addEventListener('abort', onExternalAbort, { once: true });
-  }
+  options.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
   const fetchJson = async (url: string): Promise<unknown> => {
     const res = await fetchFn(url, {
@@ -95,36 +97,61 @@ export async function fetchLiveGitHubStars(
     const settled = await Promise.allSettled(
       [ownedUrl, ...extraUrls].map(fetchJson),
     );
+
+    // FIXED: Never write to the 6h localStorage cache or report live data when
+    // either the caller cancelled or the internal timeout aborted mid-flight.
+    if (options.signal?.aborted || controller.signal.aborted) {
+      return EMPTY_SNAPSHOT;
+    }
+
+    let ownedOk = false;
+    let allUpstreamOk = true;
     const starsByFullName: Record<string, number> = {};
     const forksByFullName: Record<string, number> = {};
 
     settled.forEach((outcome, index) => {
-      if (outcome.status !== 'fulfilled') return;
-      if (index === 0 && Array.isArray(outcome.value)) {
-        for (const item of outcome.value) {
-          collectRepoCounts(item, starsByFullName, forksByFullName);
+      if (index === 0) {
+        if (outcome.status === 'fulfilled' && Array.isArray(outcome.value)) {
+          ownedOk = true;
+          for (const item of outcome.value) {
+            collectRepoCounts(item, starsByFullName, forksByFullName);
+          }
         }
-      } else if (index > 0) {
+        return;
+      }
+
+      if (
+        outcome.status === 'fulfilled' &&
+        isRecord(outcome.value) &&
+        typeof outcome.value.full_name === 'string'
+      ) {
         collectRepoCounts(outcome.value, starsByFullName, forksByFullName);
+      } else {
+        allUpstreamOk = false;
       }
     });
 
+    // FIXED: Do not mark totalStars as `live` if the owned-repos request failed;
+    // only persist to 6h localStorage when both owned and all upstream succeeded.
     if (
-      !Object.keys(starsByFullName).length &&
-      !Object.keys(forksByFullName).length
+      !ownedOk ||
+      (!Object.keys(starsByFullName).length &&
+        !Object.keys(forksByFullName).length)
     ) {
       return EMPTY_SNAPSHOT;
     }
 
     const syncedAt = new Date(now).toISOString();
-    writeLiveStarsCache(
-      storage,
-      cacheKey,
-      now,
-      syncedAt,
-      starsByFullName,
-      forksByFullName,
-    );
+    if (ownedOk && allUpstreamOk) {
+      writeLiveStarsCache(
+        storage,
+        cacheKey,
+        now,
+        syncedAt,
+        starsByFullName,
+        forksByFullName,
+      );
+    }
     return { starsByFullName, forksByFullName, syncedAt, source: 'live' };
   } catch {
     return EMPTY_SNAPSHOT;

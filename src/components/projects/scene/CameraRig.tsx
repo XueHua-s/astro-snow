@@ -81,10 +81,11 @@ export default function CameraRig({
     controls.minAzimuthAngle = -Infinity;
     controls.maxAzimuthAngle = Infinity;
 
-    // FIXED: Restore vertical swipe scrolling on mobile after OrbitControls init
-    if (coarsePointer) {
-      dom.style.touchAction = 'pan-y';
-    } else {
+    // FIXED: Unconditionally set touchAction = 'pan-y' after OrbitControls init
+    // so vertical touch scroll works on hybrid laptops and iPads with keyboards;
+    // mouse drag is unaffected by CSS touch-action.
+    dom.style.touchAction = 'pan-y';
+    if (!coarsePointer) {
       dom.style.cursor = 'grab';
     }
 
@@ -129,7 +130,7 @@ export default function CameraRig({
       dom.removeEventListener('wheel', handleWheel);
       if (camera instanceof THREE.PerspectiveCamera) camera.clearViewOffset();
       dom.style.cursor = '';
-      if (coarsePointer) dom.style.touchAction = '';
+      dom.style.touchAction = '';
       controls.dispose();
       controlsRef.current = null;
       hasViewOffsetRef.current = false;
@@ -192,10 +193,11 @@ export default function CameraRig({
   }, [camera, invalidate, zoomSignal]);
 
   useEffect(() => {
-    const targetOffset =
-      !coarsePointer && isInStageInspectorOpen
-        ? computeInspectorViewOffset(size.width, true)
-        : 0;
+    // FIXED: isInStageInspectorOpen is already gated by !isMobile, so tablets
+    // with coarse pointers also need horizontal view-offset framing.
+    const targetOffset = isInStageInspectorOpen
+      ? computeInspectorViewOffset(size.width, true)
+      : 0;
     if (prefersReducedMotion()) currentViewOffsetRef.current = targetOffset;
     hasViewOffsetRef.current = syncCameraViewOffset(
       camera,
@@ -205,14 +207,7 @@ export default function CameraRig({
       hasViewOffsetRef.current,
     );
     invalidate();
-  }, [
-    camera,
-    coarsePointer,
-    invalidate,
-    isInStageInspectorOpen,
-    size.height,
-    size.width,
-  ]);
+  }, [camera, invalidate, isInStageInspectorOpen, size.height, size.width]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -250,10 +245,9 @@ export default function CameraRig({
       camera.position.copy(controls.target).add(scratchOffset);
     }
 
-    const targetOffset =
-      !coarsePointer && isInStageInspectorOpen
-        ? computeInspectorViewOffset(size.width, true)
-        : 0;
+    const targetOffset = isInStageInspectorOpen
+      ? computeInspectorViewOffset(size.width, true)
+      : 0;
     const currentOffset = currentViewOffsetRef.current;
     if (Math.abs(currentOffset - targetOffset) >= 0.35) {
       const nextOffset = prefersReducedMotion()

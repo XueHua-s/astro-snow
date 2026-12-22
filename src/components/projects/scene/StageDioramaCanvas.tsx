@@ -148,6 +148,13 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
     const { gl, scene } = state;
     const canvas = gl.domElement;
 
+    // FIXED: Make gl.forceContextLoss idempotent so astro:before-swap + R3F v9
+    // teardown or real context loss never logs `context already lost`.
+    const rawForceContextLoss = gl.forceContextLoss.bind(gl);
+    gl.forceContextLoss = () => {
+      if (!gl.getContext().isContextLost()) rawForceContextLoss();
+    };
+
     const handleContextLost = (event: Event) => {
       event.preventDefault();
       setContextLost(true);
@@ -165,7 +172,6 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
       }
       disposeObjectTree(scene);
       clearGlbCache();
-      gl.renderLists.dispose();
       gl.dispose();
       gl.forceContextLoss();
     });

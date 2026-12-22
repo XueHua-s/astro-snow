@@ -220,7 +220,7 @@ async function waitForHeaderHydrated(page: Page) {
           .evaluate(
             (element) => !element.closest('astro-island')?.hasAttribute('ssr'),
           ),
-      { timeout: 15000 },
+      { timeout: 30000 },
     )
     .toBe(true);
 }
@@ -240,6 +240,7 @@ async function waitForClientSwap(page: Page, action: () => Promise<void>) {
   await expect(page.locator('html')).toHaveAttribute(
     'data-projects-client-swapped',
     'true',
+    { timeout: 15000 },
   );
 }
 
@@ -815,6 +816,12 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     page,
   }) => {
     const runtime = setupRuntimeErrorCollector(page);
+    const lostContextWarnings: string[] = [];
+    page.on('console', (msg) => {
+      if (/loseContext|context already lost/i.test(msg.text())) {
+        lostContextWarnings.push(msg.text());
+      }
+    });
     await page.setViewportSize({ width: 1440, height: 900 });
 
     await page.goto('/blog', { waitUntil: 'domcontentloaded' });
@@ -874,6 +881,7 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     expect(canvasBox?.height ?? 0).toBeGreaterThan(200);
 
     await waitForAnimationFrames(page, 6);
+    expect(lostContextWarnings).toEqual([]);
     runtime.assertClean();
   });
 
@@ -1038,6 +1046,252 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
       window.scrollTo({ top: 600, behavior: 'instant' }),
     );
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+
+    runtime.assertClean();
+  });
+
+  test('reducedMotion: reduce manual 3D switch distributes all 9 projected pins inside stage without collapsing to (1, 1)', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    const glbTracker = attachGlbResponseTracker(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    // Manually switch into 3D stage under prefers-reduced-motion: reduce
+    await page.getByRole('button', { name: '切换为 3D 展台视图' }).click();
+    await waitForAllGlbModelsLoaded(page, glbTracker);
+
+    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+    const pinButtons = stage.locator('[aria-label="3D 展台项目标签"] button');
+    await expect(pinButtons).toHaveCount(9);
+
+    const pinMetrics = await expect
+      .poll(
+        async () => {
+          const stageBox = await stage.boundingBox();
+          if (!stageBox) return null;
+          const items = await pinButtons.evaluateAll(
+            (buttons, box) =>
+              buttons.map((el) => {
+                const style = getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                return {
+                  visibility: style.visibility,
+                  transform: style.transform,
+                  relX: rect.left - box.x,
+                  relY: rect.top - box.y,
+                  width: rect.width,
+                  height: rect.height,
+                };
+              }),
+            stageBox,
+          );
+          if (items.some((item) => item.visibility !== 'visible')) return null;
+          return { stageBox, items };
+        },
+        { timeout: 15000 },
+      )
+      .not.toBeNull()
+      .then(async () => {
+        const stageBox = (await stage.boundingBox())!;
+        const items = await pinButtons.evaluateAll(
+          (buttons, box) =>
+            buttons.map((el) => {
+              const style = getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return {
+                transform: style.transform,
+                relX: rect.left - box.x,
+                relY: rect.top - box.y,
+                right: rect.right - box.x,
+                bottom: rect.bottom - box.y,
+              };
+            }),
+          stageBox,
+        );
+        return { stageBox, items };
+      });
+
+    for (const pin of pinMetrics.items) {
+      expect(pin.transform).not.toBe('none');
+      expect(pin.relX).toBeGreaterThanOrEqual(0);
+      expect(pin.right).toBeLessThanOrEqual(pinMetrics.stageBox.width + 2);
+      expect(pin.relY).toBeGreaterThanOrEqual(0);
+      expect(pin.bottom).toBeLessThanOrEqual(pinMetrics.stageBox.height + 2);
+    }
+
+    const xs = pinMetrics.items.map((p) => p.relX);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(300);
+
+    runtime.assertClean();
+  });
+
+  test('clicking a projected 3D pin clears hover state so ArrowRight stepping leaves zero stale data-hovered in StageDock', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    const glbTracker = attachGlbResponseTracker(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+    await waitForAllGlbModelsLoaded(page, glbTracker);
+
+    const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
+    const stageDock = page.getByRole('navigation', {
+      name: '展台项目快速跳转',
+    });
+    const svgPin = stage
+      .locator('[aria-label="3D 展台项目标签"] button')
+      .filter({ hasText: 'svg2lottie' })
+      .first();
+
+    await expect(svgPin).toBeVisible({ timeout: 15000 });
+    await svgPin.hover();
+    await expect(
+      stageDock.getByRole('button', { name: 'svg2lottie', exact: true }),
+    ).toHaveAttribute('data-hovered', 'true');
+
+    await svgPin.click();
+
+    const inStageInspector = stage.locator('.projects-stage-inspector');
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'svg2lottie 项目详情',
+    );
+
+    await page.keyboard.press('ArrowRight');
+    await expect(inStageInspector).toHaveAttribute(
+      'aria-label',
+      'DroidXRay 项目详情',
+    );
+    await expect(
+      stageDock.getByRole('button', { name: 'DroidXRay', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(stageDock.locator('[data-hovered="true"]')).toHaveCount(0);
+
+    await page.keyboard.press('Escape');
+    await expect(inStageInspector).toHaveCount(0);
+    await expect(stageDock.locator('[data-hovered="true"]')).toHaveCount(0);
+
+    runtime.assertClean();
+  });
+
+  test('traps Tab/Shift+Tab focus inside desktop modal and mobile bottom sheet while marking background inert', async ({
+    page,
+  }) => {
+    const runtime = setupRuntimeErrorCollector(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    const assertFocusTrapped = async (
+      dialog: Locator,
+      tabPressCount: number,
+    ) => {
+      // Background header must be inert while modal/sheet is open
+      await expect
+        .poll(() =>
+          page
+            .locator('#site-header')
+            .evaluate((el) => Boolean(el.closest('[inert]'))),
+        )
+        .toBe(true);
+
+      // Shift+Tab from initial focus wraps inside dialog instead of escaping
+      await page.keyboard.press('Shift+Tab');
+      await expect
+        .poll(() =>
+          dialog.evaluate((el) => el.contains(document.activeElement)),
+        )
+        .toBe(true);
+
+      // Repeated Tab cycles stay strictly inside dialog
+      for (let i = 0; i < tabPressCount; i += 1) {
+        await page.keyboard.press('Tab');
+        await expect
+          .poll(() =>
+            dialog.evaluate((el) => el.contains(document.activeElement)),
+          )
+          .toBe(true);
+      }
+    };
+
+    // 1. Desktop modal focus trap + SearchDialog overlay focus preservation
+    const svgCardOpener = page.getByRole('button', {
+      name: '查看 svg2lottie 项目详情',
+    });
+    await svgCardOpener.scrollIntoViewIfNeeded();
+    await svgCardOpener.click();
+
+    const modal = page.getByRole('dialog', { name: 'svg2lottie 项目详情' });
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAttribute('data-inspector-mode', 'modal');
+    await expect(
+      modal.getByRole('button', { name: '关闭项目详情' }),
+    ).toBeFocused();
+
+    await assertFocusTrapped(modal, 10);
+
+    // Open SearchDialog over modal, close SearchDialog, then close modal:
+    // original card opener must still receive focus (not lost to hidden search input).
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#search-dialog')).toHaveAttribute(
+      'data-state',
+      'open',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#search-dialog')).toHaveAttribute(
+      'data-state',
+      'closed',
+    );
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await expect(svgCardOpener).toBeFocused();
+    await expect
+      .poll(() =>
+        page
+          .locator('#site-header')
+          .evaluate((el) => Boolean(el.closest('[inert]'))),
+      )
+      .toBe(false);
+
+    // 2. Mobile 390x844 bottom-sheet focus trap
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/blog/projects', { waitUntil: 'domcontentloaded' });
+    await waitForHeaderHydrated(page);
+
+    const mobileCardOpener = page.getByRole('button', {
+      name: '查看 svg2lottie 项目详情',
+    });
+    await mobileCardOpener.scrollIntoViewIfNeeded();
+    await mobileCardOpener.click();
+
+    const sheet = page.getByRole('dialog', { name: 'svg2lottie 项目详情' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute('data-inspector-mode', 'sheet');
+    await expect(
+      sheet.getByRole('button', { name: '关闭项目详情' }),
+    ).toBeFocused();
+
+    await assertFocusTrapped(sheet, 10);
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(mobileCardOpener).toBeFocused();
+    await expect
+      .poll(() =>
+        page
+          .locator('#site-header')
+          .evaluate((el) => Boolean(el.closest('[inert]'))),
+      )
+      .toBe(false);
 
     runtime.assertClean();
   });

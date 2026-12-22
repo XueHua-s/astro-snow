@@ -141,6 +141,9 @@ export function useProjectsStageState({
   const dismissHint = useCallback(() => setHintDismissed(true), []);
   const selectStageExhibit = useCallback((id: string | null) => {
     setHintDismissed(true);
+    // FIXED: Clear hover state on selection change because projected pins unmount
+    // immediately without firing mouseleave/blur, which otherwise strands hover.
+    setHoveredExhibitId(null);
     setSelection(id ? { id, source: 'stage' } : null);
   }, []);
   const selectCatalogItem = useCallback((id: string) => {

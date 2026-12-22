@@ -12,6 +12,7 @@ export const STAGE_MODEL_URLS = {
 } as const;
 
 let sharedLoader: GLTFLoader | null = null;
+let cacheEpoch = 0;
 const gltfPromiseCache = new Map<string, Promise<GLTF>>();
 const resolvedGltfCache = new Map<string, GLTF>();
 
@@ -30,15 +31,30 @@ export function loadGlbAsset(url: string): Promise<GLTF> {
   const existing = gltfPromiseCache.get(url);
   if (existing) return existing;
 
+  const epoch = cacheEpoch;
+  let settledWithError = false;
+  let trackedPromise: Promise<GLTF> | null = null;
   const promise = new Promise<GLTF>((resolve, reject) => {
     getLoader().load(
       url,
       (gltf) => {
+        // FIXED: Discard in-flight GLB loads from a stale epoch after
+        // clearGlbCache() so orphaned scenes are disposed and never re-cached.
+        if (epoch !== cacheEpoch) {
+          disposeObjectTree(gltf.scene);
+          resolve(gltf);
+          return;
+        }
         resolvedGltfCache.set(url, gltf);
         resolve(gltf);
       },
       undefined,
       (error) => {
+        settledWithError = true;
+        // FIXED: Evict rejected promises so transient network failures can retry.
+        if (trackedPromise && gltfPromiseCache.get(url) === trackedPromise) {
+          gltfPromiseCache.delete(url);
+        }
         reject(
           error instanceof Error
             ? error
@@ -47,8 +63,11 @@ export function loadGlbAsset(url: string): Promise<GLTF> {
       },
     );
   });
+  trackedPromise = promise;
 
-  gltfPromiseCache.set(url, promise);
+  if (!settledWithError && epoch === cacheEpoch) {
+    gltfPromiseCache.set(url, promise);
+  }
   return promise;
 }
 
@@ -70,6 +89,7 @@ export function cloneGlbScene(source: THREE.Object3D): THREE.Group {
  * fresh GPU buffers instead of referencing disposed geometries.
  */
 export function clearGlbCache(): void {
+  cacheEpoch += 1;
   for (const gltf of resolvedGltfCache.values()) {
     disposeObjectTree(gltf.scene);
   }

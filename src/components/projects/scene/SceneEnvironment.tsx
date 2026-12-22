@@ -36,6 +36,9 @@ export default function SceneEnvironment() {
     const room = new RoomEnvironment();
     const envTarget = pmrem.fromScene(room, 0.04);
     room.dispose();
+    // FIXED: Release PMREMGenerator temporary baking targets immediately after
+    // fromScene() finishes; envTarget.texture remains valid until cleanup.
+    pmrem.dispose();
 
     scene.environment = envTarget.texture;
     applyEnvironmentTheme(themeBridge.mixRef.current);
@@ -49,7 +52,6 @@ export default function SceneEnvironment() {
         scene.environment = null;
       }
       envTarget.dispose();
-      pmrem.dispose();
     };
   }, [applyEnvironmentTheme, gl, invalidate, scene, themeBridge]);
 

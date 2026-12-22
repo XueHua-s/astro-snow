@@ -176,7 +176,13 @@ function ArchPillarGlb({ placement }: { placement: StagePillarPlacement }) {
     syncGlbMaterialBindings(bindings, themeBridge.mixRef.current, 0, 0, 1);
   });
 
-  return <primitive object={sceneGroup} scale={placement.scale} />;
+  // FIXED: Apply placement.scale on an outer group so R3F never overwrites the
+  // normalized scale/offset computed by normalizeArchitectureBounds(sceneGroup).
+  return (
+    <group scale={placement.scale}>
+      <primitive object={sceneGroup} />
+    </group>
+  );
 }
 
 export default function StageArchitecture({

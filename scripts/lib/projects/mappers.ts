@@ -23,40 +23,40 @@ export interface RestGitHubRepo {
 }
 
 export interface GraphQLLanguageEdge {
-  size: number;
-  node: {
-    name: string;
-    color: string | null;
-  };
+  size?: number | null;
+  node?: {
+    name?: string | null;
+    color?: string | null;
+  } | null;
 }
 
 export interface GraphQLRepoEnrichment {
   name: string;
-  usesCustomOpenGraphImage: boolean;
-  primaryLanguage: { name: string; color: string | null } | null;
-  languages: {
-    totalSize: number;
-    edges: GraphQLLanguageEdge[];
-  };
-  latestRelease: { tagName: string } | null;
+  usesCustomOpenGraphImage?: boolean | null;
+  primaryLanguage?: { name?: string | null; color?: string | null } | null;
+  languages?: {
+    totalSize?: number | null;
+    edges?: Array<GraphQLLanguageEdge | null> | null;
+  } | null;
+  latestRelease?: { tagName?: string | null } | null;
 }
 
 export interface GraphQLPinnedRepoNode extends GraphQLRepoEnrichment {
   nameWithOwner: string;
   url: string;
-  homepageUrl: string | null;
-  description: string | null;
-  stargazerCount: number;
-  forkCount: number;
-  isFork: boolean;
-  isArchived: boolean;
-  createdAt: string;
-  pushedAt: string;
-  updatedAt: string;
-  licenseInfo: { spdxId: string | null } | null;
-  repositoryTopics: {
-    nodes: Array<{ topic: { name: string } }>;
-  };
+  homepageUrl?: string | null;
+  description?: string | null;
+  stargazerCount?: number | null;
+  forkCount?: number | null;
+  isFork?: boolean | null;
+  isArchived?: boolean | null;
+  createdAt?: string | null;
+  pushedAt?: string | null;
+  updatedAt?: string | null;
+  licenseInfo?: { spdxId?: string | null } | null;
+  repositoryTopics?: {
+    nodes?: Array<{ topic?: { name?: string | null } | null } | null> | null;
+  } | null;
 }
 
 export function normalizeOptionalString(
@@ -77,57 +77,143 @@ export function normalizeLicense(
 }
 
 export function normalizeLanguages(
-  edges: GraphQLLanguageEdge[],
-  totalSize: number,
+  edges: Array<GraphQLLanguageEdge | null> | null | undefined,
+  totalSize: number | null | undefined,
 ): ProjectLanguage[] {
-  if (!edges.length || totalSize <= 0) return [];
-  return edges
-    .map((edge) => {
-      const share = Math.round((edge.size / totalSize) * 1000) / 1000;
-      return {
-        name: edge.node.name,
-        color: edge.node.color ?? getLanguageFallbackColor(edge.node.name),
+  if (
+    !Array.isArray(edges) ||
+    !edges.length ||
+    typeof totalSize !== 'number' ||
+    !Number.isFinite(totalSize) ||
+    totalSize <= 0
+  ) {
+    return [];
+  }
+  const normalized: ProjectLanguage[] = [];
+  for (const edge of edges) {
+    const langName = normalizeOptionalString(edge?.node?.name);
+    const size = edge?.size;
+    if (
+      !langName ||
+      typeof size !== 'number' ||
+      !Number.isFinite(size) ||
+      size <= 0
+    ) {
+      continue;
+    }
+    const share = Math.round((size / totalSize) * 1000) / 1000;
+    if (share > 0) {
+      normalized.push({
+        name: langName,
+        color:
+          normalizeOptionalString(edge?.node?.color) ??
+          getLanguageFallbackColor(langName),
         share,
-      };
-    })
-    .filter((entry) => entry.share > 0);
+      });
+    }
+  }
+  return normalized;
+}
+
+function normalizeGraphQLTopics(
+  nodes:
+    | Array<{ topic?: { name?: string | null } | null } | null>
+    | null
+    | undefined,
+): string[] | null {
+  if (!Array.isArray(nodes)) return null;
+  const topics: string[] = [];
+  for (const item of nodes) {
+    const topicName = normalizeOptionalString(item?.topic?.name);
+    if (topicName) topics.push(topicName);
+  }
+  return topics;
+}
+
+function resolveEnrichedLanguages(
+  languagesNode: GraphQLRepoEnrichment['languages'],
+  previous: GitHubRepoSnapshot | null | undefined,
+  primaryLanguage: GitHubRepoSnapshot['primaryLanguage'],
+): ProjectLanguage[] {
+  // FIXED: Guard against partial GraphQL errors where languages/edges/node
+  // fields are null so we safely fall back to previous metadata instead of throwing.
+  const edges = languagesNode?.edges;
+  if (Array.isArray(edges)) {
+    const parsed = normalizeLanguages(edges, languagesNode?.totalSize);
+    const hadCorruptEdges = edges.length > 0 && parsed.length === 0;
+    if (!hadCorruptEdges) return parsed;
+  }
+  if (previous?.languages.length) return previous.languages;
+  return primaryLanguage ? [{ ...primaryLanguage, share: 1 }] : [];
 }
 
 export function mapGraphQLPinnedToSnapshot(
   node: GraphQLPinnedRepoNode,
+  previous?: GitHubRepoSnapshot | null,
 ): GitHubRepoSnapshot {
-  const primaryLanguage = node.primaryLanguage
+  const primaryName = normalizeOptionalString(node.primaryLanguage?.name);
+  const primaryLanguage = primaryName
     ? {
-        name: node.primaryLanguage.name,
+        name: primaryName,
         color:
-          node.primaryLanguage.color ??
-          getLanguageFallbackColor(node.primaryLanguage.name),
+          normalizeOptionalString(node.primaryLanguage?.color) ??
+          getLanguageFallbackColor(primaryName),
       }
-    : null;
+    : (previous?.primaryLanguage ?? null);
+
+  const parsedTopics = normalizeGraphQLTopics(node.repositoryTopics?.nodes);
 
   return {
     name: node.name,
     fullName: node.nameWithOwner,
     url: node.url,
-    homepageUrl: normalizeOptionalString(node.homepageUrl),
-    description: normalizeOptionalString(node.description),
-    stars: node.stargazerCount,
-    forks: node.forkCount,
+    homepageUrl:
+      node.homepageUrl !== undefined
+        ? normalizeOptionalString(node.homepageUrl)
+        : (previous?.homepageUrl ?? null),
+    description:
+      node.description !== undefined
+        ? normalizeOptionalString(node.description)
+        : (previous?.description ?? null),
+    stars:
+      typeof node.stargazerCount === 'number'
+        ? node.stargazerCount
+        : (previous?.stars ?? 0),
+    forks:
+      typeof node.forkCount === 'number'
+        ? node.forkCount
+        : (previous?.forks ?? 0),
     primaryLanguage,
-    languages: normalizeLanguages(
-      node.languages.edges,
-      node.languages.totalSize,
+    languages: resolveEnrichedLanguages(
+      node.languages,
+      previous,
+      primaryLanguage,
     ),
-    topics: node.repositoryTopics.nodes.map((item) => item.topic.name),
-    license: normalizeLicense(node.licenseInfo?.spdxId),
-    latestRelease: normalizeOptionalString(node.latestRelease?.tagName),
-    isFork: node.isFork,
-    isArchived: node.isArchived,
+    topics: parsedTopics ?? previous?.topics ?? [],
+    license:
+      node.licenseInfo !== undefined
+        ? normalizeLicense(node.licenseInfo?.spdxId)
+        : (previous?.license ?? null),
+    latestRelease:
+      node.latestRelease !== undefined
+        ? normalizeOptionalString(node.latestRelease?.tagName)
+        : (previous?.latestRelease ?? null),
+    isFork:
+      typeof node.isFork === 'boolean'
+        ? node.isFork
+        : (previous?.isFork ?? false),
+    isArchived:
+      typeof node.isArchived === 'boolean'
+        ? node.isArchived
+        : (previous?.isArchived ?? false),
     isPinnedOnProfile: true,
-    usesCustomOgImage: node.usesCustomOpenGraphImage,
-    createdAt: node.createdAt,
-    pushedAt: node.pushedAt,
-    updatedAt: node.updatedAt,
+    usesCustomOgImage:
+      typeof node.usesCustomOpenGraphImage === 'boolean'
+        ? node.usesCustomOpenGraphImage
+        : (previous?.usesCustomOgImage ?? false),
+    createdAt: node.createdAt ?? previous?.createdAt ?? '',
+    pushedAt: node.pushedAt ?? previous?.pushedAt ?? '',
+    updatedAt: node.updatedAt ?? previous?.updatedAt ?? '',
   };
 }
 
@@ -137,12 +223,15 @@ export function mergeRestRepoSnapshot(
   previous: GitHubRepoSnapshot | null,
   pinnedOwnedNames: Set<string> | null,
 ): GitHubRepoSnapshot {
-  const primaryFromEnrich = enrichment?.primaryLanguage
+  const enrichLangName = normalizeOptionalString(
+    enrichment?.primaryLanguage?.name,
+  );
+  const primaryFromEnrich = enrichLangName
     ? {
-        name: enrichment.primaryLanguage.name,
+        name: enrichLangName,
         color:
-          enrichment.primaryLanguage.color ??
-          getLanguageFallbackColor(enrichment.primaryLanguage.name),
+          normalizeOptionalString(enrichment?.primaryLanguage?.color) ??
+          getLanguageFallbackColor(enrichLangName),
       }
     : null;
 
@@ -158,31 +247,28 @@ export function mergeRestRepoSnapshot(
 
   const primaryLanguage = primaryFromEnrich ?? primaryFromRest;
 
-  // FIXED: In REST-only CI mode (enrichment === null), preserve previously
-  // committed GraphQL-enriched fields while keeping live REST stats fresh.
-  const languages = enrichment
-    ? normalizeLanguages(
-        enrichment.languages.edges,
-        enrichment.languages.totalSize,
-      )
-    : previous?.languages.length
-      ? previous.languages
-      : primaryLanguage
-        ? [{ ...primaryLanguage, share: 1 }]
-        : [];
+  // FIXED: In REST-only CI mode (enrichment === null) or partial GraphQL null
+  // fields, preserve previously committed GraphQL-enriched fields cleanly.
+  const languages = resolveEnrichedLanguages(
+    enrichment?.languages,
+    previous,
+    primaryLanguage,
+  );
 
-  const latestRelease = enrichment
-    ? normalizeOptionalString(enrichment.latestRelease?.tagName)
-    : (previous?.latestRelease ?? null);
+  const latestRelease =
+    enrichment && enrichment.latestRelease !== undefined
+      ? normalizeOptionalString(enrichment.latestRelease?.tagName)
+      : (previous?.latestRelease ?? null);
 
   const isPinnedOnProfile =
     pinnedOwnedNames !== null
       ? pinnedOwnedNames.has(restRepo.name.toLowerCase())
       : (previous?.isPinnedOnProfile ?? false);
 
-  const usesCustomOgImage = enrichment
-    ? enrichment.usesCustomOpenGraphImage
-    : (previous?.usesCustomOgImage ?? false);
+  const usesCustomOgImage =
+    typeof enrichment?.usesCustomOpenGraphImage === 'boolean'
+      ? enrichment.usesCustomOpenGraphImage
+      : (previous?.usesCustomOgImage ?? false);
 
   return {
     name: restRepo.name,
@@ -194,7 +280,9 @@ export function mergeRestRepoSnapshot(
     forks: restRepo.forks_count,
     primaryLanguage,
     languages,
-    topics: Array.isArray(restRepo.topics) ? restRepo.topics : [],
+    topics: Array.isArray(restRepo.topics)
+      ? restRepo.topics
+      : (previous?.topics ?? []),
     license: normalizeLicense(restRepo.license?.spdx_id),
     latestRelease,
     isFork: restRepo.fork,

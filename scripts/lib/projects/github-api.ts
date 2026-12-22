@@ -18,6 +18,7 @@ export interface GraphQLEnrichmentResult {
   pinnedOwnedNames: Set<string>;
   pinnedExternal: GitHubRepoSnapshot[];
   hasPinnedData: boolean;
+  hasPartialPinnedData: boolean;
 }
 
 function buildHeaders(token: string | null): Record<string, string> {
@@ -141,22 +142,41 @@ fragment RepoEnrich on Repository {
 `;
 }
 
+interface RawGraphQLError {
+  message?: string;
+  path?: Array<string | number>;
+}
+
 interface RawGraphQLResponse {
   data?: {
     user?: {
       pinnedItems?: {
         nodes?: Array<GraphQLPinnedRepoNode | null>;
-      };
-    };
+      } | null;
+    } | null;
     [alias: string]: unknown;
   };
-  errors?: Array<{ message?: string }>;
+  errors?: RawGraphQLError[];
+}
+
+function summarizeGraphQLErrors(errors: readonly RawGraphQLError[]): string {
+  return errors
+    .map((err) => {
+      const pathLabel =
+        Array.isArray(err.path) && err.path.length > 0
+          ? `[${err.path.join('.')}] `
+          : '';
+      return `${pathLabel}${err.message ?? 'Unknown GraphQL error'}`;
+    })
+    .join('; ')
+    .slice(0, 400);
 }
 
 export async function fetchGraphQLEnrichment(
   username: string,
   repoNames: string[],
   token: string,
+  existingPinned: readonly GitHubRepoSnapshot[] = [],
 ): Promise<GraphQLEnrichmentResult> {
   const query = buildAliasedEnrichmentQuery(username, repoNames);
   const response = await fetch(`${GITHUB_API_BASE}/graphql`, {
@@ -177,11 +197,19 @@ export async function fetchGraphQLEnrichment(
   }
 
   const payload = (await response.json()) as RawGraphQLResponse;
-  if (payload.errors?.length && !payload.data) {
-    const messages = payload.errors
-      .map((err) => err.message ?? 'Unknown GraphQL error')
-      .join('; ');
-    throw new Error(`GitHub GraphQL returned errors: ${messages}`);
+  const errors = Array.isArray(payload.errors) ? payload.errors : [];
+  if (errors.length > 0 && !payload.data) {
+    throw new Error(
+      `GitHub GraphQL returned errors: ${summarizeGraphQLErrors(errors)}`,
+    );
+  }
+
+  if (errors.length > 0) {
+    // FIXED: Surface partial GraphQL errors as warnings (never logging tokens
+    // or auth headers) so partial-data failures are observable.
+    console.warn(
+      `Warning: GitHub GraphQL returned ${errors.length} partial error(s): ${summarizeGraphQLErrors(errors)}`,
+    );
   }
 
   const enrichmentByRepo = new Map<string, GraphQLRepoEnrichment>();
@@ -197,22 +225,48 @@ export async function fetchGraphQLEnrichment(
   const normalizedUser = `${username.toLowerCase()}/`;
   const pinnedOwnedNames = new Set<string>();
   const pinnedExternal: GitHubRepoSnapshot[] = [];
+  const previousPinnedByKey = new Map(
+    existingPinned.map((item) => [item.fullName.toLowerCase(), item]),
+  );
 
   const rawPinnedNodes = data.user?.pinnedItems?.nodes;
-  // FIXED: Partial GraphQL errors can return user: null alongside repo aliases;
-  // track pinnedItems availability explicitly so prior pinned data is not wiped.
-  const hasPinnedData = Array.isArray(rawPinnedNodes);
-  const pinnedNodes = hasPinnedData ? rawPinnedNodes : [];
+  const hasPinnedArray = Array.isArray(rawPinnedNodes);
+  const hasPinnedError = errors.some(
+    (err) =>
+      !Array.isArray(err.path) ||
+      err.path.length === 0 ||
+      err.path.some((seg) => seg === 'user' || seg === 'pinnedItems'),
+  );
+  const hasNullPinnedNode =
+    hasPinnedArray &&
+    rawPinnedNodes.some(
+      (node) => !node || typeof node.nameWithOwner !== 'string',
+    );
+  // FIXED: Treat pinnedItems as complete only when no GraphQL error touched it
+  // and no node came back null; otherwise mark partial so prior cache survives.
+  const hasPinnedData = hasPinnedArray && !hasPinnedError && !hasNullPinnedNode;
+  const hasPartialPinnedData =
+    hasPinnedArray && (hasPinnedError || hasNullPinnedNode);
+  const pinnedNodes = hasPinnedArray ? rawPinnedNodes : [];
+
   for (const node of pinnedNodes) {
     if (!node || typeof node.nameWithOwner !== 'string') continue;
     if (node.nameWithOwner.toLowerCase().startsWith(normalizedUser)) {
       pinnedOwnedNames.add(node.name.toLowerCase());
     } else {
-      pinnedExternal.push(mapGraphQLPinnedToSnapshot(node));
+      const previous =
+        previousPinnedByKey.get(node.nameWithOwner.toLowerCase()) ?? null;
+      pinnedExternal.push(mapGraphQLPinnedToSnapshot(node, previous));
     }
   }
 
-  return { enrichmentByRepo, pinnedOwnedNames, pinnedExternal, hasPinnedData };
+  return {
+    enrichmentByRepo,
+    pinnedOwnedNames,
+    pinnedExternal,
+    hasPinnedData,
+    hasPartialPinnedData,
+  };
 }
 
 export async function refreshPinnedExternalRest(

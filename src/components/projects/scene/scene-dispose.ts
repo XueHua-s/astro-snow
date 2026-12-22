@@ -28,6 +28,11 @@ export function disposeObjectTree(root: THREE.Object3D): void {
   const disposedMaterials = new Set<THREE.Material>();
 
   root.traverse((obj) => {
+    // FIXED: Release InstancedMesh instanceMatrix/instanceColor GPU buffers.
+    if (obj instanceof THREE.InstancedMesh) {
+      obj.dispose();
+    }
+
     const meshLike = obj as THREE.Object3D & {
       geometry?: THREE.BufferGeometry;
       material?: THREE.Material | THREE.Material[];

@@ -44,7 +44,7 @@ export default function ProjectBentoCard({
           className="group flex flex-col gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--ring))]">
           <ProjectVisualBanner
             project={project}
-            className="transition-transform duration-300 group-hover:scale-[1.01]"
+            className="transition-transform duration-300 group-hover:scale-[1.01] motion-reduce:group-hover:scale-100"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -248,10 +248,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* FIXED: Avoid blanket transform: none !important on .projects-page-shell *
+   * so 3D projected pin translate3d() coordinates and <details> chevron
+   * rotations stay functional; suppress only animations, transitions, and hover lift. */
   .projects-page-shell * {
     animation: none !important;
     transition: none !important;
-    transform: none !important;
+  }
+  .projects-bento-card:hover {
+    transform: none;
   }
   .projects-model-progress[data-complete='true'] {
     opacity: 0;

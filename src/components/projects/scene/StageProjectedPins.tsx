@@ -12,6 +12,7 @@ import type { StageExhibitPlacement } from '@/lib/projects/scene-theme';
 import { cn } from '@/lib/utils';
 import { drawerOpen, searchOpen } from '@/store/ui';
 import type { StageExhibitItem, StageScopeFilter } from '@/types/projects';
+import { layoutProjectedPins, type PinLayoutCandidate } from './pin-layout';
 
 export type StagePinElementMap = Map<string, HTMLButtonElement>;
 
@@ -36,18 +37,9 @@ interface StageProjectedPinsOverlayProps {
 
 const PROJECTION_INTERVAL_SECONDS = 1 / 20;
 const MOBILE_QUERY = '(max-width: 768px)';
-const PIN_COLLISION_X = 126;
-const PIN_COLLISION_Y = 28;
-const PIN_MIN_Y = 30;
-const PIN_BOTTOM_CLEARANCE = 62;
-const TOP_LEFT_SAFE_X = 210;
-const TOP_LEFT_SAFE_Y = 56;
 
-interface ProjectedPinCandidate {
+interface PinVisualMeta {
   button: HTMLButtonElement;
-  x: number;
-  y: number;
-  distance: number;
   tier: 'near' | 'mid' | 'far';
   scale: number;
   opacity: number;
@@ -88,8 +80,8 @@ function formatCompactStars(stars: number): string {
 }
 
 /**
- * Projects 3D icon pin anchors into 2D overlay transforms directly on DOM refs
- * with de-collision, top-left safe-zone exclusion (x<210, y<56), and hover lift.
+ * Projects 3D icon pin anchors into 2D overlay transforms directly on DOM refs,
+ * delegating safe-zone exclusion, edge clamping, and de-collision to pin-layout.
  */
 export function StagePinProjector({
   placements,
@@ -100,14 +92,27 @@ export function StagePinProjector({
 }: StagePinProjectorProps) {
   const { camera, size, invalidate } = useThree();
   const accumulatorRef = useRef(PROJECTION_INTERVAL_SECONDS);
+  const halfWidthCacheRef = useRef<Map<string, number>>(new Map());
   const projectedVec = useMemo(() => new THREE.Vector3(), []);
   const anchorVec = useMemo(() => new THREE.Vector3(), []);
+
+  useEffect(() => {
+    halfWidthCacheRef.current.clear();
+  }, [placements, size.width]);
 
   useEffect(() => {
     if (hidden) return;
     accumulatorRef.current = PROJECTION_INTERVAL_SECONDS;
     invalidate();
-  }, [activeScope, hidden, hoveredExhibitId, invalidate, placements]);
+  }, [
+    activeScope,
+    hidden,
+    hoveredExhibitId,
+    invalidate,
+    placements,
+    size.height,
+    size.width,
+  ]);
 
   useFrame((_, delta) => {
     if (hidden || placements.length === 0) return;
@@ -118,8 +123,11 @@ export function StagePinProjector({
 
     const elements = pinElementsRef.current;
     const { width, height } = size;
-    const visiblePins: ProjectedPinCandidate[] = [];
+    const candidates: PinLayoutCandidate[] = [];
+    const visualById = new Map<string, PinVisualMeta>();
+    const hiddenButtons: HTMLButtonElement[] = [];
 
+    // Pass 1 (DOM reads only): reuse cached widths and project anchors cleanly.
     for (let i = 0; i < placements.length; i += 1) {
       const placement = placements[i];
       const button = elements.get(placement.exhibitId);
@@ -133,7 +141,7 @@ export function StagePinProjector({
       const x = (projectedVec.x * 0.5 + 0.5) * width;
       const y = (-projectedVec.y * 0.5 + 0.5) * height;
       if (!inFront || x < -40 || x > width + 40 || y < 20 || y > height + 20) {
-        button.style.visibility = 'hidden';
+        hiddenButtons.push(button);
         continue;
       }
 
@@ -142,20 +150,21 @@ export function StagePinProjector({
       const baseScale = tier === 'near' ? 1 : tier === 'mid' ? 0.93 : 0.86;
       const baseOpacity = tier === 'near' ? 0.96 : tier === 'mid' ? 0.86 : 0.68;
       const dimmed = button.dataset.dimmed === 'true';
-
-      let clampedY = Math.max(
-        PIN_MIN_Y,
-        Math.min(height - PIN_BOTTOM_CLEARANCE, y),
-      );
-      if (x < TOP_LEFT_SAFE_X && clampedY < TOP_LEFT_SAFE_Y) {
-        clampedY = TOP_LEFT_SAFE_Y + 8;
+      let halfWidth = halfWidthCacheRef.current.get(placement.exhibitId);
+      if (halfWidth === undefined && button.offsetWidth > 0) {
+        halfWidth = button.offsetWidth / 2;
+        halfWidthCacheRef.current.set(placement.exhibitId, halfWidth);
       }
 
-      visiblePins.push({
-        button,
+      candidates.push({
+        id: placement.exhibitId,
         x,
-        y: clampedY,
+        y,
         distance,
+        halfWidth,
+      });
+      visualById.set(placement.exhibitId, {
+        button,
         tier,
         scale: hovered ? Math.min(1.06, baseScale * 1.06) : baseScale,
         opacity: hovered ? 1 : dimmed ? baseOpacity * 0.38 : baseOpacity,
@@ -163,39 +172,20 @@ export function StagePinProjector({
       });
     }
 
-    visiblePins.sort((a, b) => a.distance - b.distance);
-    const placed: ProjectedPinCandidate[] = [];
-    for (let i = 0; i < visiblePins.length; i += 1) {
-      const pin = visiblePins[i];
-      for (let pass = 0; pass < 4; pass += 1) {
-        let collided = false;
-        for (let j = 0; j < placed.length; j += 1) {
-          const other = placed[j];
-          if (
-            Math.abs(pin.x - other.x) < PIN_COLLISION_X &&
-            Math.abs(pin.y - other.y) < PIN_COLLISION_Y
-          ) {
-            const candidateY = other.y - PIN_COLLISION_Y;
-            const hitsSafeZone =
-              pin.x < TOP_LEFT_SAFE_X && candidateY < TOP_LEFT_SAFE_Y;
-            pin.y = hitsSafeZone
-              ? Math.min(
-                  height - PIN_BOTTOM_CLEARANCE,
-                  other.y + PIN_COLLISION_Y,
-                )
-              : Math.max(PIN_MIN_Y, candidateY);
-            collided = true;
-          }
-        }
-        if (!collided) break;
-      }
-      placed.push(pin);
+    const resolvedPins = layoutProjectedPins(candidates, { width, height });
 
-      pin.button.dataset.distance = pin.tier;
-      pin.button.style.visibility = 'visible';
-      pin.button.style.opacity = String(pin.opacity);
-      pin.button.style.zIndex = pin.hovered ? '20' : '1';
-      pin.button.style.transform = `translate3d(${pin.x.toFixed(1)}px, ${pin.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${pin.scale.toFixed(3)})`;
+    // Pass 2 (DOM writes only): apply resolved layout transforms cleanly.
+    for (const button of hiddenButtons) {
+      button.style.visibility = 'hidden';
+    }
+    for (const pin of resolvedPins) {
+      const meta = visualById.get(pin.id);
+      if (!meta) continue;
+      meta.button.dataset.distance = meta.tier;
+      meta.button.style.visibility = 'visible';
+      meta.button.style.opacity = String(meta.opacity);
+      meta.button.style.zIndex = meta.hovered ? '20' : '1';
+      meta.button.style.transform = `translate3d(${pin.x.toFixed(1)}px, ${pin.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${meta.scale.toFixed(3)})`;
     }
   });
 
@@ -246,9 +236,14 @@ export function StageProjectedPinsOverlay({
             data-origin={exhibit.origin}
             onClick={() => onSelectExhibit(exhibit.id)}
             onMouseEnter={() => onHoverExhibit(exhibit.id)}
-            onMouseLeave={() => onHoverExhibit(null)}
+            onMouseLeave={() => {
+              // FIXED: Only clear hover when this pin still owns hoveredExhibitId.
+              if (hoveredExhibitId === exhibit.id) onHoverExhibit(null);
+            }}
             onFocus={() => onHoverExhibit(exhibit.id)}
-            onBlur={() => onHoverExhibit(null)}
+            onBlur={() => {
+              if (hoveredExhibitId === exhibit.id) onHoverExhibit(null);
+            }}
             style={{ visibility: 'hidden', willChange: 'transform, opacity' }}
             className={cn(
               'glass glass-card pointer-events-auto absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 text-left text-xs font-medium text-foreground transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',

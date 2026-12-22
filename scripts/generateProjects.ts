@@ -1,14 +1,14 @@
 import chalk from 'chalk';
 import { projectsConfig } from '../src/config/projects';
-import type {
-  GitHubProjectsCache,
-  GitHubRepoSnapshot,
-} from '../src/types/projects';
+import type { GitHubRepoSnapshot } from '../src/types/projects';
 import { resolveGitHubAuth } from './lib/projects/auth';
 import {
+  buildNextProjectsCache,
   loadExistingProjectsCache,
+  mergePinnedExternalSnapshots,
   PROJECTS_CACHE_FILE,
   saveProjectsCache,
+  shouldPreserveCacheOnEmptyRest,
 } from './lib/projects/cache';
 import {
   fetchGraphQLEnrichment,
@@ -35,6 +35,18 @@ async function main() {
     const allOwnedRepos = await fetchOwnedReposRest(username, auth.token);
     const selectedRepos = filterReposByConfig(allOwnedRepos, projectsConfig);
 
+    if (shouldPreserveCacheOnEmptyRest(selectedRepos.length, existingCache)) {
+      // FIXED: Refuse to wipe a populated cache if REST unexpectedly returns
+      // zero matching repositories during a transient GitHub outage.
+      const existingRepoCount = Object.keys(existingCache!.repos).length;
+      console.warn(
+        chalk.yellow(
+          `Warning: GitHub REST returned 0 matching repos; preserving existing ${PROJECTS_CACHE_FILE} (${existingRepoCount} repos).`,
+        ),
+      );
+      return;
+    }
+
     let graphQL: GraphQLEnrichmentResult | null = null;
     if (auth.mode === 'full' && auth.token) {
       try {
@@ -42,6 +54,7 @@ async function main() {
           username,
           selectedRepos.map((repo) => repo.name),
           auth.token,
+          existingCache?.pinnedExternal,
         );
       } catch (error) {
         // FIXED: Degrade gracefully to REST-only refresh while keeping prior
@@ -58,11 +71,11 @@ async function main() {
     const pinnedOwnedNames = graphQL?.hasPinnedData
       ? graphQL.pinnedOwnedNames
       : null;
-    const repos: Record<string, GitHubRepoSnapshot> = {};
+    const rawRepos: Record<string, GitHubRepoSnapshot> = {};
     for (const restRepo of selectedRepos) {
       const enrichment = graphQL?.enrichmentByRepo.get(restRepo.name) ?? null;
       const previous = existingCache?.repos[restRepo.name] ?? null;
-      repos[restRepo.name] = mergeRestRepoSnapshot(
+      rawRepos[restRepo.name] = mergeRestRepoSnapshot(
         restRepo,
         enrichment,
         previous,
@@ -72,42 +85,37 @@ async function main() {
 
     const pinnedExternal = graphQL?.hasPinnedData
       ? graphQL.pinnedExternal
-      : existingCache?.pinnedExternal.length
-        ? await refreshPinnedExternalRest(
-            existingCache.pinnedExternal,
-            auth.token,
+      : graphQL?.hasPartialPinnedData
+        ? mergePinnedExternalSnapshots(
+            existingCache?.pinnedExternal ?? [],
+            graphQL.pinnedExternal,
           )
-        : [];
+        : existingCache?.pinnedExternal.length
+          ? await refreshPinnedExternalRest(
+              existingCache.pinnedExternal,
+              auth.token,
+            )
+          : [];
 
-    const hasContentChanged =
-      !existingCache ||
-      existingCache.username !== username ||
-      JSON.stringify(existingCache.repos) !== JSON.stringify(repos) ||
-      JSON.stringify(existingCache.pinnedExternal) !==
-        JSON.stringify(pinnedExternal);
-
-    const nextCache: GitHubProjectsCache = {
-      schemaVersion: 1,
-      generatedAt: hasContentChanged
-        ? new Date().toISOString()
-        : existingCache.generatedAt,
+    const { nextCache, changed } = buildNextProjectsCache({
+      existingCache,
       username,
-      repos,
+      repos: rawRepos,
       pinnedExternal,
-    };
+    });
 
-    if (hasContentChanged) {
+    if (changed) {
       await saveProjectsCache(nextCache, PROJECTS_CACHE_FILE);
     }
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-    const totalStars = Object.values(repos).reduce(
+    const totalStars = Object.values(nextCache.repos).reduce(
       (sum, repo) => sum + repo.stars,
       0,
     );
     console.log(
       chalk.green(
-        `Done. Synced ${selectedRepos.length} repos (${totalStars}★, ${nextCache.pinnedExternal.length} pinned upstream) in ${elapsed}s -> ${PROJECTS_CACHE_FILE}`,
+        `Done. Synced ${selectedRepos.length} repos (${totalStars}★, ${nextCache.pinnedExternal.length} pinned upstream, changed: ${changed}) in ${elapsed}s -> ${PROJECTS_CACHE_FILE}`,
       ),
     );
   } catch (error) {
