@@ -24,45 +24,38 @@ export interface StageExhibitPlacement {
   readonly cameraTarget: Vec3Tuple;
 }
 
-export interface StagePillarPlacement {
-  readonly position: Vec3Tuple;
-  readonly rotationY: number;
-  readonly scale: number;
-}
-
 export const STAGE_CAMERA_FOV = {
-  desktop: 34,
-  mobile: 38,
+  desktop: 35,
+  mobile: 40,
 } as const;
 
+// Calibrated against exact world-island.glb + world-flora.glb bounds
+// (Y in [-2.58, 4.55], X in [-9.60, 9.68]) so cliffs stay above StageDock
+// and the Torii + billowing sakura crowns retain balanced sky margin.
 export const OVERVIEW_CAMERA_PRESET: CameraPreset = {
-  position: [0, 6.6, 14.4],
-  target: [0, 1.15, 0.1],
+  position: [0, 7.1, 16.4],
+  target: [0, 0.52, -0.45],
 };
 
 export const MOBILE_OVERVIEW_CAMERA_PRESET: CameraPreset = {
-  position: [0, 8.2, 18.6],
-  target: [0, 1.05, 0.15],
+  position: [0, 9.0, 22.4],
+  target: [0, 0.52, -0.45],
 };
 
 export const STAGE_RADII = {
   heroArc: 4.85,
   heroArcZOffset: 0.35,
   heroTerraceBaseY: 0.42,
-  heroSanctuaryRing: 5.75,
   outerOrbitRing: 7.35,
-  floorRadius: 11.4,
+  cloudSeaRadius: 26,
+  cloudSeaY: -3.6,
+  waterSurfaceY: 0.372,
+  waterDaisRadius: 1.34,
+  waterOuterRadius: 2.22,
 } as const;
 
 export const STAGE_CENTERPIECE_POSITION: Vec3Tuple = [
   0,
   STAGE_RADII.heroTerraceBaseY,
   STAGE_RADII.heroArcZOffset,
-];
-
-export const STAGE_ARCH_PILLARS: readonly StagePillarPlacement[] = [
-  { position: [-4.0, 0, -7.8], rotationY: 0.46, scale: 1 },
-  { position: [4.0, 0, -7.8], rotationY: -0.46, scale: 1 },
-  { position: [-8.5, 0, -4.5], rotationY: 1.02, scale: 0.94 },
-  { position: [8.5, 0, -4.5], rotationY: -1.02, scale: 0.94 },
 ];

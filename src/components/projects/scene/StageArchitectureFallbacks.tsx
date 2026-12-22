@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
+import { SCENE_THEME_PALETTES, STAGE_RADII } from '@/lib/projects/scene-theme';
 import { useSceneThemeBridge } from './scene-context';
 
 /**
@@ -116,30 +116,92 @@ export function CenterpieceProceduralFallback() {
   );
 }
 
-/** Procedural hexagonal quartz spire fallback for rear framing pillars. */
-export function ArchPillarFallback({ scale }: { scale: number }) {
+const FALLBACK_SATELLITES: readonly { pos: [number, number, number] }[] = [
+  { pos: [-7.332, 0.14, 0.513] },
+  { pos: [0, 0.54, -7.15] },
+  { pos: [7.332, 0.14, 0.513] },
+];
+
+/**
+ * Lightweight procedural sanctuary terrace fallback rendered while
+ * world-island.glb streams in or if the asset ever fails to load.
+ */
+export function WorldIslandFallback() {
+  const themeBridge = useSceneThemeBridge();
+  const deckMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const cliffMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+
+  const colors = useMemo(
+    () => ({
+      lightDeck: new THREE.Color('#e9f0fb'),
+      darkDeck: new THREE.Color('#233356'),
+      lightCliff: new THREE.Color('#4f628a'),
+      darkCliff: new THREE.Color('#1b2642'),
+    }),
+    [],
+  );
+
+  const applyTheme = useMemo(
+    () => (mix: number) => {
+      if (deckMatRef.current) {
+        deckMatRef.current.color
+          .copy(colors.lightDeck)
+          .lerp(colors.darkDeck, mix);
+      }
+      if (cliffMatRef.current) {
+        cliffMatRef.current.color
+          .copy(colors.lightCliff)
+          .lerp(colors.darkCliff, mix);
+      }
+    },
+    [colors],
+  );
+
+  useEffect(() => {
+    applyTheme(themeBridge.mixRef.current);
+    return themeBridge.subscribeSnap(applyTheme);
+  }, [applyTheme, themeBridge]);
+
+  useFrame(() => {
+    applyTheme(themeBridge.mixRef.current);
+  });
+
   return (
-    <group scale={scale}>
-      <mesh position={[0, 1.45, 0]}>
-        <cylinderGeometry args={[0.16, 0.34, 2.9, 6]} />
-        <meshPhysicalMaterial
-          color="#dce6f7"
-          roughness={0.26}
-          metalness={0.12}
-          clearcoat={0.6}
-        />
-      </mesh>
-      <mesh position={[0, 3.22, 0]}>
-        <octahedronGeometry args={[0.22, 0]} />
-        <meshPhysicalMaterial
-          color="#bfe8ff"
-          emissive="#38a3db"
-          emissiveIntensity={0.55}
-          roughness={0.08}
-          metalness={0.1}
-          clearcoat={1}
-        />
-      </mesh>
+    <group name="world-island-fallback">
+      <group position={[0, 0, STAGE_RADII.heroArcZOffset]}>
+        <mesh position={[0, 0.21, 0]}>
+          <cylinderGeometry args={[5.55, 5.75, 0.42, 48]} />
+          <meshPhysicalMaterial
+            ref={deckMatRef}
+            color="#e9f0fb"
+            roughness={0.28}
+            metalness={0.06}
+            clearcoat={0.5}
+          />
+        </mesh>
+        <mesh position={[0, -0.75, 0]}>
+          <coneGeometry args={[5.2, 1.5, 10]} />
+          <meshStandardMaterial
+            ref={cliffMatRef}
+            color="#4f628a"
+            roughness={0.8}
+            metalness={0.06}
+            flatShading
+          />
+        </mesh>
+      </group>
+
+      {FALLBACK_SATELLITES.map((item, index) => (
+        <mesh key={index} position={item.pos}>
+          <cylinderGeometry args={[1.38, 1.2, 0.28, 24]} />
+          <meshPhysicalMaterial
+            color="#d8e5f8"
+            roughness={0.34}
+            metalness={0.06}
+            clearcoat={0.35}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }

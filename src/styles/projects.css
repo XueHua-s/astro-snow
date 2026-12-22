@@ -14,16 +14,26 @@
   min-height: 540px;
   max-height: 760px;
   background:
-    radial-gradient(at 16% 14%, hsl(345 86% 86% / 0.5), transparent 68%),
-    radial-gradient(at 86% 18%, hsl(202 88% 85% / 0.52), transparent 68%),
-    linear-gradient(180deg, hsl(206 72% 92% / 0.94), hsl(338 58% 94% / 0.9));
+    radial-gradient(at 14% 12%, hsl(342 84% 84% / 0.44), transparent 58%),
+    radial-gradient(at 86% 14%, hsl(204 90% 76% / 0.56), transparent 60%),
+    linear-gradient(
+      180deg,
+      hsl(207 78% 76% / 0.94),
+      hsl(208 72% 85% / 0.92) 52%,
+      hsl(338 64% 90% / 0.9)
+    );
 }
 
 .dark .projects-page-shell .projects-stage-frame {
   background:
-    radial-gradient(at 15% 15%, hsl(338 56% 32% / 0.32), transparent 68%),
-    radial-gradient(at 88% 20%, hsl(204 62% 32% / 0.28), transparent 68%),
-    hsl(var(--glass-tint-hsl) / 0.88);
+    radial-gradient(at 18% 16%, hsl(334 58% 36% / 0.34), transparent 62%),
+    radial-gradient(at 84% 18%, hsl(206 68% 34% / 0.32), transparent 64%),
+    linear-gradient(
+      180deg,
+      hsl(224 46% 11% / 0.96),
+      hsl(232 38% 17% / 0.94) 56%,
+      hsl(224 42% 12% / 0.92)
+    );
 }
 
 .projects-stage-frame .projects-stage-inspector {
@@ -92,14 +102,12 @@
   color: hsl(var(--foreground));
   transition: all 160ms ease;
 }
-
 .projects-chip,
 .projects-dock-item {
   display: inline-flex;
   align-items: center;
   border-radius: 9999px;
 }
-
 .projects-chip {
   gap: 0.375rem;
   border: 1px solid var(--projects-pill-border);
@@ -109,7 +117,6 @@
   background: var(--projects-pill-hover);
   border-color: hsl(var(--glass-surface-hsl) / 0.28);
 }
-
 .projects-dock-item {
   gap: 0.4rem;
   white-space: nowrap;
@@ -121,24 +128,20 @@
   background: hsl(var(--glass-surface-hsl) / 0.12);
   border-color: hsl(var(--glass-primary-hsl) / 0.38);
 }
-
 .projects-dock-chevron:disabled {
   opacity: 0.32;
   cursor: default;
 }
-
 .projects-segment-btn:not([aria-pressed='true']):not(:disabled):hover,
 .projects-stage-tool-btn:hover,
 .projects-dock-chevron:not(:disabled):hover {
   background: hsl(var(--glass-surface-hsl) / 0.12);
 }
-
 .projects-page-shell button:focus-visible,
 .projects-page-shell a:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
-
 .projects-chip[aria-pressed='true'],
 .projects-chip-active,
 .projects-segment-btn[aria-pressed='true'],
@@ -148,7 +151,6 @@
   border-color: hsl(var(--glass-primary-hsl));
   color: hsl(var(--glass-primary-ink));
 }
-
 .projects-cta-primary {
   transition: opacity 160ms ease;
 }
@@ -158,7 +160,6 @@
 .projects-segment-btn[aria-pressed='true']:hover {
   opacity: 0.92;
 }
-
 .projects-cta-secondary {
   background: hsl(var(--glass-action-hsl));
   border: 1px solid var(--projects-pill-border);

@@ -7,7 +7,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearGlbCache,
   loadGlbAsset,
+  STAGE_MODEL_URLS,
 } from '@/components/projects/scene/glb-loader';
+import {
+  disposeGlbMaterialBindings,
+  syncGlbMaterialBindings,
+  upgradeGlbMaterials,
+} from '@/components/projects/scene/glb-materials';
+import { WORLD_SLOT_PROFILES } from '@/components/projects/scene/world-materials';
 import {
   clampPinX,
   hitsTopLeftSafeZone,
@@ -196,5 +203,101 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
     expect(ys[0]).toBeGreaterThanOrEqual(PIN_LAYOUT.minY);
     expect(ys[1] - ys[0]).toBeGreaterThanOrEqual(PIN_LAYOUT.collisionY);
     expect(ys[2] - ys[1]).toBeGreaterThanOrEqual(PIN_LAYOUT.collisionY);
+  });
+});
+
+describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
+  it('maps all 13 world-island + world-flora MAT_* slots and syncs Light/Dark mood cleanly', () => {
+    expect(STAGE_MODEL_URLS.worldIsland).toBe(
+      '/models/projects/world-island.glb',
+    );
+    expect(STAGE_MODEL_URLS.worldFlora).toBe(
+      '/models/projects/world-flora.glb',
+    );
+
+    const allWorldSlots = [
+      'MAT_COURTYARD_PORCELAIN',
+      'MAT_ISLAND_STONE',
+      'MAT_ISLAND_CLIFF',
+      'MAT_TREE_BARK',
+      'MAT_WATER_MIRROR',
+      'MAT_CRYSTAL_VEIN',
+      'MAT_LANTERN_GLOW',
+      'MAT_EMISSIVE_TRIM',
+      'MAT_SAKURA_BLOSSOM_LIGHT',
+      'MAT_SAKURA_BLOSSOM_MID',
+      'MAT_SAKURA_BLOSSOM_DEEP',
+      'MAT_STAGE_TRIM_SILVER',
+      'MAT_STAGE_TRIM_GOLD',
+    ] as const;
+
+    const root = new THREE.Group();
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    for (const slot of allWorldSlots) {
+      const mat = new THREE.MeshStandardMaterial({
+        name: slot,
+        color: '#cccccc',
+        metalness: slot.includes('TRIM_') ? 0.88 : 0.05,
+        roughness: 0.4,
+      });
+      root.add(new THREE.Mesh(geometry, mat));
+    }
+
+    const bindings = upgradeGlbMaterials(root, {
+      initialMix: 0,
+      worldPalette: true,
+    });
+
+    // 11 specialized dual-theme world slots + 2 brushed metallic trims = 13 total
+    expect(bindings.worldSlots).toHaveLength(
+      Object.keys(WORLD_SLOT_PROFILES).length,
+    );
+    expect(bindings.metals).toHaveLength(2);
+    expect(bindings.allCloned).toHaveLength(allWorldSlots.length);
+
+    const bySlot = new Map(bindings.worldSlots.map((b) => [b.slot, b]));
+    const porcelain = bySlot.get('MAT_COURTYARD_PORCELAIN')!.material;
+    const stone = bySlot.get('MAT_ISLAND_STONE')!.material;
+    const cliff = bySlot.get('MAT_ISLAND_CLIFF')!.material;
+    const lantern = bySlot.get('MAT_LANTERN_GLOW')!.material;
+    const sakuraLight = bySlot.get('MAT_SAKURA_BLOSSOM_LIGHT')!.material;
+    const water = bySlot.get('MAT_WATER_MIRROR')!.material;
+
+    // Light Mode: crisp 3-step luminance separation & gentle lantern glow
+    expect(porcelain.color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeGreaterThan(
+      stone.color.getHSL({ h: 0, s: 0, l: 0 }).l,
+    );
+    expect(stone.color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeGreaterThan(
+      cliff.color.getHSL({ h: 0, s: 0, l: 0 }).l,
+    );
+    const dayLanternGlow = lantern.emissiveIntensity;
+    const daySakuraGlow = sakuraLight.emissiveIntensity;
+    expect(water.transparent).toBe(true);
+
+    // Dark Mode: radiant lantern glow + moonlit rose-pink blossom sheen
+    syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
+    expect(lantern.emissiveIntensity).toBeGreaterThan(dayLanternGlow * 2);
+    expect(sakuraLight.emissiveIntensity).toBeGreaterThan(daySakuraGlow);
+    expect(sakuraLight.sheen).toBeGreaterThan(0);
+
+    // Non-world GLB (pedestal/icon) keeps accent-driven MAT_EMISSIVE_TRIM
+    const iconRoot = new THREE.Group();
+    iconRoot.add(
+      new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({ name: 'MAT_EMISSIVE_TRIM' }),
+      ),
+    );
+    const iconBindings = upgradeGlbMaterials(iconRoot, {
+      accentColor: '#38bdf8',
+      initialMix: 0,
+      overrideEmissiveWithAccent: true,
+    });
+    expect(iconBindings.worldSlots).toHaveLength(0);
+    expect(iconBindings.emissives).toHaveLength(1);
+
+    disposeGlbMaterialBindings(bindings);
+    disposeGlbMaterialBindings(iconBindings);
+    geometry.dispose();
   });
 });

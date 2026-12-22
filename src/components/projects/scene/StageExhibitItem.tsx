@@ -210,25 +210,11 @@ export default function StageExhibitItem({
       onPointerOut={handlePointerOut}
       onClick={handleClick}>
       <mesh
-        position={[0, -placement.crownBoost + 0.008, 0]}
+        position={[0, 0.006, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         material={pedestalShadowMat}>
         <planeGeometry args={[shadowDia, shadowDia]} />
       </mesh>
-      {placement.crownBoost > 0.01 && (
-        <mesh
-          position={[0, -placement.crownBoost * 0.5, 0]}
-          material={materials.plinthMaterial}>
-          <cylinderGeometry
-            args={[
-              placement.pedestalRadius * 1.04,
-              placement.pedestalRadius * 1.16,
-              placement.crownBoost + 0.01,
-              24,
-            ]}
-          />
-        </mesh>
-      )}
       <GlbPedestalModel
         origin={exhibit.origin}
         pedestalRadius={placement.pedestalRadius}
@@ -240,15 +226,6 @@ export default function StageExhibitItem({
         selectRef={selectAnimRef}
         dimRef={dimAnimRef}
       />
-      {!isOwned && (
-        <mesh
-          position={[0, -0.32, 0]}
-          rotation={[Math.PI, 0, 0]}
-          scale={0.82}
-          geometry={geometries.underShard}
-          material={materials.plinthMaterial}
-        />
-      )}
       <mesh
         position={[0, placement.pedestalHeight + 0.008, 0]}
         rotation={[-Math.PI / 2, 0, 0]}

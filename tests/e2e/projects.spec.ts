@@ -19,7 +19,8 @@ test.use({
 const EXPECTED_GLB_FILES = [
   'stage-centerpiece.glb',
   'stage-pedestal.glb',
-  'stage-arch-pillar.glb',
+  'world-island.glb',
+  'world-flora.glb',
   'icon-fast-md5-web.glb',
   'icon-svg2lottie.glb',
   'icon-droidxray.glb',
@@ -269,7 +270,7 @@ async function waitForAllGlbModelsLoaded(
   await expect
     .poll(() => tracker.loaded.size, {
       timeout: 25000,
-      message: 'Waiting for all 12 /models/projects/*.glb assets to return 200',
+      message: 'Waiting for all 13 /models/projects/*.glb assets to return 200',
     })
     .toBe(EXPECTED_GLB_FILES.length);
 
@@ -307,7 +308,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Projects 3D showcase (/blog/projects)', () => {
-  test('loads all 12 GLB models cleanly, shows 9 curated exhibits in StageDock, and filters 3D scope', async ({
+  test('loads all 13 GLB models cleanly, shows 9 curated exhibits in StageDock, and filters 3D scope', async ({
     page,
   }) => {
     const runtime = setupRuntimeErrorCollector(page);

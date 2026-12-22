@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 export const CAMERA_LIMITS = {
   minDistance: 3.8,
-  maxDistance: 26.0,
+  maxDistance: 28.0,
   buttonZoomFactor: 0.84,
 } as const;
 

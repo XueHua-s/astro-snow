@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
+import {
+  createWorldSlotBinding,
+  resolveWorldSlotKey,
+  syncWorldSlotBindings,
+  type WorldSlotBinding,
+} from './world-materials';
 
 export interface GlbEnamelBinding {
   readonly material: THREE.MeshPhysicalMaterial;
@@ -20,12 +26,14 @@ export interface GlbMaterialBindings {
   readonly enamels: GlbEnamelBinding[];
   readonly crystals: THREE.MeshPhysicalMaterial[];
   readonly emissives: GlbEmissiveBinding[];
+  readonly worldSlots: WorldSlotBinding[];
 }
 
 export interface UpgradeGlbMaterialsOptions {
   accentColor?: string;
   initialMix: number;
   overrideEmissiveWithAccent?: boolean;
+  worldPalette?: boolean;
 }
 
 const LIGHT_PORCELAIN = new THREE.Color(
@@ -79,11 +87,22 @@ function createUpgradedMaterial(
     raw instanceof THREE.MeshStandardMaterial
       ? raw
       : new THREE.MeshStandardMaterial({ color: '#e5edf9' });
-  const slot = classifyMaterialSlot(raw.name || '');
-  const accent = new THREE.Color(options.accentColor || '#e9536a');
   const upgraded = new THREE.MeshPhysicalMaterial();
   upgraded.name = raw.name;
   copyCommonMaps(source, upgraded);
+
+  const worldSlotKey = resolveWorldSlotKey(
+    raw.name || '',
+    Boolean(options.worldPalette),
+  );
+  if (worldSlotKey) {
+    bindings.worldSlots.push(createWorldSlotBinding(worldSlotKey, upgraded));
+    bindings.allCloned.push(upgraded);
+    return upgraded;
+  }
+
+  const slot = classifyMaterialSlot(raw.name || '');
+  const accent = new THREE.Color(options.accentColor || '#e9536a');
 
   if (slot === 'porcelain') {
     upgraded.color.copy(LIGHT_PORCELAIN);
@@ -176,6 +195,7 @@ export function upgradeGlbMaterials(
     enamels: [],
     crystals: [],
     emissives: [],
+    worldSlots: [],
   };
   const replaced = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
 
@@ -251,6 +271,8 @@ export function syncGlbMaterialBindings(
     item.material.emissive.copy(item.baseEmissive);
     item.material.emissiveIntensity = targetEmissive * item.intensityScale;
   }
+
+  syncWorldSlotBindings(bindings.worldSlots, mix, TEMP_FOG, dimTint);
 }
 
 /**

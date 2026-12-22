@@ -1,13 +1,13 @@
 import { Suspense, use, useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { ErrorBoundary } from 'react-error-boundary';
 import * as THREE from 'three';
 import {
   SCENE_THEME_PALETTES,
-  STAGE_ARCH_PILLARS,
   STAGE_CENTERPIECE_POSITION,
-  type StagePillarPlacement,
+  STAGE_RADII,
 } from '@/lib/projects/scene-theme';
+import { createWaterRippleMaterial } from './cloud-sea-shader';
 import {
   createContactShadowMaterial,
   syncContactShadowTheme,
@@ -20,12 +20,13 @@ import {
 } from './glb-materials';
 import { useSceneThemeBridge } from './scene-context';
 import {
-  ArchPillarFallback,
   CenterpieceProceduralFallback,
+  WorldIslandFallback,
 } from './StageArchitectureFallbacks';
 
 interface StageArchitectureProps {
   hasSelection?: boolean;
+  onStageMiss?: () => void;
 }
 
 interface CenterpieceNodes {
@@ -35,7 +36,9 @@ interface CenterpieceNodes {
   crown: THREE.Object3D | null;
 }
 
-function normalizeArchitectureBounds(
+const CLICK_DRAG_THRESHOLD_PX = 6;
+
+function normalizeCenterpieceBounds(
   group: THREE.Object3D,
   maxHeight: number,
 ): void {
@@ -93,7 +96,7 @@ function CenterpieceGlb({ hasSelection }: { hasSelection: boolean }) {
 
   const { sceneGroup, bindings, nodes } = useMemo(() => {
     const cloned = cloneGlbScene(gltf.scene);
-    normalizeArchitectureBounds(cloned, 2.35);
+    normalizeCenterpieceBounds(cloned, 2.35);
     const nextBindings = upgradeGlbMaterials(cloned, {
       accentColor: SCENE_THEME_PALETTES.light.sakuraPrimary,
       initialMix: themeBridge.initialMix,
@@ -147,16 +150,19 @@ function CenterpieceGlb({ hasSelection }: { hasSelection: boolean }) {
   return <primitive object={sceneGroup} />;
 }
 
-function ArchPillarGlb({ placement }: { placement: StagePillarPlacement }) {
+/**
+ * Mounts a pre-aligned world-space sanctuary GLB directly at [0, 0, 0] with
+ * zero recentering so all 9 exhibit pads & central reflecting pool stay flush.
+ */
+function SanctuaryWorldGlb({ url }: { url: string }) {
   const themeBridge = useSceneThemeBridge();
-  const gltf = use(loadGlbAsset(STAGE_MODEL_URLS.archPillar));
+  const gltf = use(loadGlbAsset(url));
 
   const { sceneGroup, bindings } = useMemo(() => {
     const cloned = cloneGlbScene(gltf.scene);
-    normalizeArchitectureBounds(cloned, 3.85);
     const nextBindings = upgradeGlbMaterials(cloned, {
-      accentColor: SCENE_THEME_PALETTES.light.skyPrimary,
       initialMix: themeBridge.initialMix,
+      worldPalette: true,
     });
     return { sceneGroup: cloned, bindings: nextBindings };
   }, [gltf.scene, themeBridge.initialMix]);
@@ -176,56 +182,103 @@ function ArchPillarGlb({ placement }: { placement: StagePillarPlacement }) {
     syncGlbMaterialBindings(bindings, themeBridge.mixRef.current, 0, 0, 1);
   });
 
-  // FIXED: Apply placement.scale on an outer group so R3F never overwrites the
-  // normalized scale/offset computed by normalizeArchitectureBounds(sceneGroup).
-  return (
-    <group scale={placement.scale}>
-      <primitive object={sceneGroup} />
-    </group>
-  );
+  return <primitive object={sceneGroup} />;
 }
 
 export default function StageArchitecture({
   hasSelection = false,
+  onStageMiss,
 }: StageArchitectureProps) {
   const themeBridge = useSceneThemeBridge();
+  const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
+
   const centerShadowMat = useMemo(
     () => createContactShadowMaterial(themeBridge.initialMix, 0.24, 0.52),
     [themeBridge.initialMix],
   );
-  const pillarShadowMat = useMemo(
-    () => createContactShadowMaterial(themeBridge.initialMix, 0.18, 0.44),
+  const waterRippleMat = useMemo(
+    () => createWaterRippleMaterial(themeBridge.initialMix),
     [themeBridge.initialMix],
   );
 
   useEffect(() => {
     const apply = (mix: number) => {
       syncContactShadowTheme(centerShadowMat, mix);
-      syncContactShadowTheme(pillarShadowMat, mix);
+      waterRippleMat.uniforms.uThemeMix.value = mix;
     };
     apply(themeBridge.mixRef.current);
     const unsub = themeBridge.subscribeSnap(apply);
     return () => {
       unsub();
       centerShadowMat.dispose();
-      pillarShadowMat.dispose();
+      waterRippleMat.dispose();
     };
-  }, [centerShadowMat, pillarShadowMat, themeBridge]);
+  }, [centerShadowMat, themeBridge, waterRippleMat]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const mix = themeBridge.mixRef.current;
     syncContactShadowTheme(centerShadowMat, mix);
-    syncContactShadowTheme(pillarShadowMat, mix);
+    waterRippleMat.uniforms.uThemeMix.value = mix;
+    waterRippleMat.uniforms.uTime.value = state.clock.elapsedTime;
   });
 
+  const handleWorldPointerDown = (event: ThreeEvent<PointerEvent>) => {
+    pointerDownRef.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const handleWorldClick = (event: ThreeEvent<MouseEvent>) => {
+    if (!onStageMiss) return;
+    const down = pointerDownRef.current;
+    pointerDownRef.current = null;
+    if (
+      down &&
+      Math.hypot(event.clientX - down.x, event.clientY - down.y) >
+        CLICK_DRAG_THRESHOLD_PX
+    ) {
+      return;
+    }
+    onStageMiss();
+  };
+
   return (
-    <group name="stage-architecture">
+    <group
+      name="stage-architecture"
+      onPointerDown={handleWorldPointerDown}
+      onClick={handleWorldClick}>
+      <ErrorBoundary fallback={<WorldIslandFallback />}>
+        <Suspense fallback={<WorldIslandFallback />}>
+          <SanctuaryWorldGlb url={STAGE_MODEL_URLS.worldIsland} />
+        </Suspense>
+      </ErrorBoundary>
+
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <SanctuaryWorldGlb url={STAGE_MODEL_URLS.worldFlora} />
+        </Suspense>
+      </ErrorBoundary>
+
+      {/* Subtle animated concentric water-ripple shimmer 0.008u above basin water */}
+      <mesh
+        name="sanctuary-water-ripples"
+        position={[
+          0,
+          STAGE_RADII.waterSurfaceY + 0.008,
+          STAGE_RADII.heroArcZOffset,
+        ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        renderOrder={2}
+        material={waterRippleMat}>
+        <ringGeometry
+          args={[STAGE_RADII.waterDaisRadius, STAGE_RADII.waterOuterRadius, 64]}
+        />
+      </mesh>
+
       <group position={[...STAGE_CENTERPIECE_POSITION]}>
         <mesh
           position={[0, 0.008, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
           material={centerShadowMat}>
-          <planeGeometry args={[3.5, 3.5]} />
+          <planeGeometry args={[2.5, 2.5]} />
         </mesh>
         <ErrorBoundary fallback={<CenterpieceProceduralFallback />}>
           <Suspense fallback={<CenterpieceProceduralFallback />}>
@@ -233,25 +286,6 @@ export default function StageArchitecture({
           </Suspense>
         </ErrorBoundary>
       </group>
-
-      {STAGE_ARCH_PILLARS.map((pillar, idx) => (
-        <group
-          key={idx}
-          position={[...pillar.position]}
-          rotation={[0, pillar.rotationY, 0]}>
-          <mesh
-            position={[0, 0.008, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            material={pillarShadowMat}>
-            <planeGeometry args={[1.6, 1.6]} />
-          </mesh>
-          <ErrorBoundary fallback={<ArchPillarFallback scale={pillar.scale} />}>
-            <Suspense fallback={<ArchPillarFallback scale={pillar.scale} />}>
-              <ArchPillarGlb placement={pillar} />
-            </Suspense>
-          </ErrorBoundary>
-        </group>
-      ))}
     </group>
   );
 }

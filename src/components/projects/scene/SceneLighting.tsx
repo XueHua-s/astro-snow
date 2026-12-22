@@ -7,6 +7,11 @@ import {
   type Vec3Tuple,
 } from '@/lib/projects/scene-theme';
 import { useSceneThemeBridge } from './scene-context';
+import {
+  createRigColorPairs,
+  SANCTUARY_POINT_LIGHTS,
+  syncSceneLightingRig,
+} from './scene-lighting-rig';
 
 export interface FocusLightTarget {
   readonly position: Vec3Tuple;
@@ -20,19 +25,6 @@ interface SceneLightingProps {
 const THEME_LERP_RATE = 8.5;
 const FOCUS_LERP_RATE = 7.5;
 
-function lerpLight(
-  light: THREE.Light | null,
-  lightColor: THREE.Color,
-  darkColor: THREE.Color,
-  lightIntensity: number,
-  darkIntensity: number,
-  mix: number,
-): void {
-  if (!light) return;
-  light.color.copy(lightColor).lerp(darkColor, mix);
-  light.intensity = THREE.MathUtils.lerp(lightIntensity, darkIntensity, mix);
-}
-
 export default function SceneLighting({
   focusTarget = null,
 }: SceneLightingProps) {
@@ -44,35 +36,13 @@ export default function SceneLighting({
   const hemiRef = useRef<THREE.HemisphereLight | null>(null);
   const keyRef = useRef<THREE.DirectionalLight | null>(null);
   const rimRef = useRef<THREE.DirectionalLight | null>(null);
-  const sakuraFillRef = useRef<THREE.PointLight | null>(null);
-  const cyanFillRef = useRef<THREE.PointLight | null>(null);
+  const pointRefs = useRef<(THREE.PointLight | null)[]>([]);
   const focusLightRef = useRef<THREE.PointLight | null>(null);
 
   const targetMixRef = useRef<number>(isDark ? 1 : 0);
   const focusGoalPos = useMemo(() => new THREE.Vector3(0, 2.2, 2.5), []);
   const focusGoalColor = useMemo(() => new THREE.Color('#ffafd9'), []);
-
-  const c = useMemo(() => {
-    const { light, dark } = SCENE_THEME_PALETTES;
-    return {
-      lAmb: new THREE.Color(light.ambientColor),
-      dAmb: new THREE.Color(dark.ambientColor),
-      lSky: new THREE.Color(light.hemiSkyColor),
-      dSky: new THREE.Color(dark.hemiSkyColor),
-      lGnd: new THREE.Color(light.hemiGroundColor),
-      dGnd: new THREE.Color(dark.hemiGroundColor),
-      lKey: new THREE.Color(light.keyLightColor),
-      dKey: new THREE.Color(dark.keyLightColor),
-      lRim: new THREE.Color(light.rimLightColor),
-      dRim: new THREE.Color(dark.rimLightColor),
-      lSak: new THREE.Color(light.sakuraFillColor),
-      dSak: new THREE.Color(dark.sakuraFillColor),
-      lCyn: new THREE.Color(light.cyanFillColor),
-      dCyn: new THREE.Color(dark.cyanFillColor),
-      lFog: new THREE.Color(light.fogColor),
-      dFog: new THREE.Color(dark.fogColor),
-    };
-  }, []);
+  const colorPairs = useMemo(() => createRigColorPairs(), []);
 
   const fog = useMemo(
     () =>
@@ -86,61 +56,20 @@ export default function SceneLighting({
 
   const applyLightsAndFog = useCallback(
     (mix: number) => {
-      const { light, dark } = SCENE_THEME_PALETTES;
-      lerpLight(
-        ambientRef.current,
-        c.lAmb,
-        c.dAmb,
-        light.ambientIntensity,
-        dark.ambientIntensity,
+      syncSceneLightingRig(
+        {
+          ambient: ambientRef.current,
+          hemi: hemiRef.current,
+          key: keyRef.current,
+          rim: rimRef.current,
+          points: pointRefs.current,
+          fog,
+        },
+        colorPairs,
         mix,
       );
-      if (hemiRef.current) {
-        hemiRef.current.color.copy(c.lSky).lerp(c.dSky, mix);
-        hemiRef.current.groundColor.copy(c.lGnd).lerp(c.dGnd, mix);
-        hemiRef.current.intensity = THREE.MathUtils.lerp(
-          light.hemiIntensity,
-          dark.hemiIntensity,
-          mix,
-        );
-      }
-      lerpLight(
-        keyRef.current,
-        c.lKey,
-        c.dKey,
-        light.keyLightIntensity,
-        dark.keyLightIntensity,
-        mix,
-      );
-      lerpLight(
-        rimRef.current,
-        c.lRim,
-        c.dRim,
-        light.rimLightIntensity,
-        dark.rimLightIntensity,
-        mix,
-      );
-      lerpLight(
-        sakuraFillRef.current,
-        c.lSak,
-        c.dSak,
-        light.sakuraFillIntensity,
-        dark.sakuraFillIntensity,
-        mix,
-      );
-      lerpLight(
-        cyanFillRef.current,
-        c.lCyn,
-        c.dCyn,
-        light.cyanFillIntensity,
-        dark.cyanFillIntensity,
-        mix,
-      );
-      fog.color.copy(c.lFog).lerp(c.dFog, mix);
-      fog.near = THREE.MathUtils.lerp(light.fogNear, dark.fogNear, mix);
-      fog.far = THREE.MathUtils.lerp(light.fogFar, dark.fogFar, mix);
     },
-    [c, fog],
+    [colorPairs, fog],
   );
 
   useEffect(() => {
@@ -263,22 +192,19 @@ export default function SceneLighting({
         color={light.rimLightColor}
         intensity={light.rimLightIntensity}
       />
-      <pointLight
-        ref={sakuraFillRef}
-        position={[-9.5, 6.2, 5.2]}
-        color={light.sakuraFillColor}
-        intensity={light.sakuraFillIntensity}
-        distance={34}
-        decay={1.35}
-      />
-      <pointLight
-        ref={cyanFillRef}
-        position={[9.5, 5.6, -5.8]}
-        color={light.cyanFillColor}
-        intensity={light.cyanFillIntensity}
-        distance={34}
-        decay={1.35}
-      />
+      {SANCTUARY_POINT_LIGHTS.map((pl, idx) => (
+        <pointLight
+          key={pl.key}
+          ref={(node) => {
+            pointRefs.current[idx] = node;
+          }}
+          position={[pl.position[0], pl.position[1], pl.position[2]]}
+          color={pl.colors[0]}
+          intensity={pl.intensities[0]}
+          distance={pl.distance}
+          decay={pl.decay}
+        />
+      ))}
       <pointLight
         ref={focusLightRef}
         position={[0, 2.2, 2.5]}

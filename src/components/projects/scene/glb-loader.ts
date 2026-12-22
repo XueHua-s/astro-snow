@@ -8,7 +8,8 @@ import { disposeObjectTree } from './scene-dispose';
 export const STAGE_MODEL_URLS = {
   centerpiece: '/models/projects/stage-centerpiece.glb',
   pedestal: '/models/projects/stage-pedestal.glb',
-  archPillar: '/models/projects/stage-arch-pillar.glb',
+  worldIsland: '/models/projects/world-island.glb',
+  worldFlora: '/models/projects/world-flora.glb',
 } as const;
 
 let sharedLoader: GLTFLoader | null = null;

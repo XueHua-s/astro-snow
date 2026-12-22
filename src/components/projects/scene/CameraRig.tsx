@@ -75,7 +75,7 @@ export default function CameraRig({
     controls.enableZoom = false;
     controls.rotateSpeed = 0.56;
     controls.minPolarAngle = 0.28;
-    controls.maxPolarAngle = Math.PI / 2 - 0.14;
+    controls.maxPolarAngle = Math.PI / 2 - 0.06;
     controls.minDistance = CAMERA_LIMITS.minDistance;
     controls.maxDistance = CAMERA_LIMITS.maxDistance;
     controls.minAzimuthAngle = -Infinity;

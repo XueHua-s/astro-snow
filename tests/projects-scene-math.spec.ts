@@ -19,9 +19,9 @@ import {
   MOBILE_OVERVIEW_CAMERA_PRESET,
   OVERVIEW_CAMERA_PRESET,
   SCENE_THEME_PALETTES,
-  STAGE_ARCH_PILLARS,
   STAGE_CAMERA_FOV,
   STAGE_CENTERPIECE_POSITION,
+  STAGE_RADII,
 } from '@/lib/projects/scene-theme';
 import type {
   ExhibitShape,
@@ -232,7 +232,7 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
       1.0,
     );
 
-    // Zero overlap between any pair of exhibits, centerpiece, or rear pillars
+    // Zero overlap between any pair of exhibits or centerpiece
     for (let i = 0; i < placements.length; i += 1) {
       const a = placements[i];
       const distCenter = Math.hypot(
@@ -240,14 +240,6 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
         a.position[2] - STAGE_CENTERPIECE_POSITION[2],
       );
       expect(distCenter).toBeGreaterThan(a.pedestalRadius + 1.4);
-
-      for (const pillar of STAGE_ARCH_PILLARS) {
-        const distPillar = Math.hypot(
-          a.position[0] - pillar.position[0],
-          a.position[2] - pillar.position[2],
-        );
-        expect(distPillar).toBeGreaterThan(a.pedestalRadius + 0.8);
-      }
 
       for (let j = i + 1; j < placements.length; j += 1) {
         const b = placements[j];
@@ -285,15 +277,16 @@ describe('computeStageExhibitPlacements (9-exhibit museum stage)', () => {
       }
     }
 
-    // Tighter cinematic camera presets & 4 rear framing pillars
-    expect(STAGE_CAMERA_FOV.desktop).toBe(34);
-    expect(STAGE_CAMERA_FOV.mobile).toBe(38);
-    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 6.6, 14.4]);
-    expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 8.2, 18.6]);
-    expect(STAGE_ARCH_PILLARS).toHaveLength(4);
-    for (const pillar of STAGE_ARCH_PILLARS) {
-      expect(pillar.position[2]).toBeLessThan(-4);
-    }
+    // Sanctuary sky-island framing presets & cloud-sea / reflecting-pool constants
+    expect(STAGE_CAMERA_FOV.desktop).toBe(35);
+    expect(STAGE_CAMERA_FOV.mobile).toBe(40);
+    expect(OVERVIEW_CAMERA_PRESET.position).toEqual([0, 7.1, 16.4]);
+    expect(OVERVIEW_CAMERA_PRESET.target).toEqual([0, 0.52, -0.45]);
+    expect(MOBILE_OVERVIEW_CAMERA_PRESET.position).toEqual([0, 9.0, 22.4]);
+    expect(STAGE_RADII.cloudSeaY).toBeLessThan(-2.58);
+    expect(STAGE_RADII.waterDaisRadius).toBeLessThan(
+      STAGE_RADII.waterOuterRadius,
+    );
   });
 
   it('handles dynamic owned and upstream counts cleanly without position collisions', () => {
