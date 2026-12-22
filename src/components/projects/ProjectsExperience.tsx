@@ -70,51 +70,53 @@ export default function ProjectsExperience({
     state.selection?.source === 'stage' ? state.selection.id : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <StageHudHeader
-        stageExhibitCount={resolvedData.stageExhibits.length}
-        totalStars={resolvedData.totalStars}
-        starsSource={starsSource}
-        starsSyncedAt={starsSyncedAt}
-        viewMode={state.viewMode}
-        canUse3D={state.canUse3D}
-        fallbackReason={state.fallbackReason}
-        onSelectViewMode={state.selectViewMode}
-      />
-
-      {state.viewMode === '3d' && loadDiorama && (
-        <StageViewport
-          stageFrameRef={stageFrameRef}
-          loadDiorama={loadDiorama}
-          exhibits={resolvedData.stageExhibits}
-          visibleExhibits={state.visibleStageExhibits}
-          activeScope={state.activeScope}
-          scopeCounts={state.scopeCounts}
-          selectedStageId={selectedStageId}
-          hoveredExhibitId={state.hoveredExhibitId}
-          inStageItem={
-            state.inspectorMode === 'in-stage' ? state.selectedItem : null
-          }
-          isInStageInspectorOpen={state.isInStageInspectorOpen}
-          isModalBlocked={isModalBlocked}
-          stageStep={state.stageStep}
-          reducedMotion={prefersReducedMotion}
-          hintDismissed={state.hintDismissed}
-          modelsProgress={state.modelsProgress}
-          resetSignal={state.resetSignal}
-          zoomSignal={state.zoomSignal}
-          onDismissHint={state.dismissHint}
-          onScopeChange={state.changeScope}
-          onSelectExhibit={state.selectStageExhibit}
-          onHoverExhibit={state.setHoveredExhibitId}
-          onResetCamera={state.resetCamera}
-          onZoomIn={state.zoomIn}
-          onZoomOut={state.zoomOut}
-          onStageFallback={state.triggerStageFallback}
-          onModelsProgress={state.reportModelsProgress}
-          onCloseInspector={state.closeInspector}
+    <div className="flex flex-col gap-8 md:gap-6">
+      <div className="flex flex-col gap-7 md:gap-5">
+        <StageHudHeader
+          stageExhibitCount={resolvedData.stageExhibits.length}
+          totalStars={resolvedData.totalStars}
+          starsSource={starsSource}
+          starsSyncedAt={starsSyncedAt}
+          viewMode={state.viewMode}
+          canUse3D={state.canUse3D}
+          fallbackReason={state.fallbackReason}
+          onSelectViewMode={state.selectViewMode}
         />
-      )}
+
+        {state.viewMode === '3d' && loadDiorama && (
+          <StageViewport
+            stageFrameRef={stageFrameRef}
+            loadDiorama={loadDiorama}
+            exhibits={resolvedData.stageExhibits}
+            visibleExhibits={state.visibleStageExhibits}
+            activeScope={state.activeScope}
+            scopeCounts={state.scopeCounts}
+            selectedStageId={selectedStageId}
+            hoveredExhibitId={state.hoveredExhibitId}
+            inStageItem={
+              state.inspectorMode === 'in-stage' ? state.selectedItem : null
+            }
+            isInStageInspectorOpen={state.isInStageInspectorOpen}
+            isModalBlocked={isModalBlocked}
+            stageStep={state.stageStep}
+            reducedMotion={prefersReducedMotion}
+            hintDismissed={state.hintDismissed}
+            modelsProgress={state.modelsProgress}
+            resetSignal={state.resetSignal}
+            zoomSignal={state.zoomSignal}
+            onDismissHint={state.dismissHint}
+            onScopeChange={state.changeScope}
+            onSelectExhibit={state.selectStageExhibit}
+            onHoverExhibit={state.setHoveredExhibitId}
+            onResetCamera={state.resetCamera}
+            onZoomIn={state.zoomIn}
+            onZoomOut={state.zoomOut}
+            onStageFallback={state.triggerStageFallback}
+            onModelsProgress={state.reportModelsProgress}
+            onCloseInspector={state.closeInspector}
+          />
+        )}
+      </div>
 
       <ProjectsLiteGrid
         projects={state.filteredFeatured}

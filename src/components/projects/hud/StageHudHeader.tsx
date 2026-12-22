@@ -77,7 +77,7 @@ export default function StageHudHeader({
   return (
     <header
       data-pagefind-ignore
-      className="glass glass-panel projects-hud-header flex flex-wrap items-center justify-between gap-2.5 px-5 py-3 md:px-3.5 md:py-2.5">
+      className="glass glass-panel projects-hud-header flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 md:gap-2.5 md:px-3.5 md:py-2.5">
       <div className="flex min-w-0 flex-wrap items-center gap-2.5 md:gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
