@@ -1,204 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T08:39:48.933Z",
+  "generatedAt": "2026-12-22T20:48:14.164Z",
   "username": "XueHua-s",
   "repos": {
-    "svg2lottie": {
-      "name": "svg2lottie",
-      "fullName": "XueHua-s/svg2lottie",
-      "url": "https://github.com/XueHua-s/svg2lottie",
-      "homepageUrl": "https://svg2lottie.pages.dev/",
-      "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
-      "stars": 4,
-      "forks": 1,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      },
-      "languages": [
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.502
-        },
-        {
-          "name": "Rust",
-          "color": "#dea584",
-          "share": 0.341
-        },
-        {
-          "name": "Astro",
-          "color": "#ff5a03",
-          "share": 0.064
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.061
-        },
-        {
-          "name": "Shell",
-          "color": "#89e051",
-          "share": 0.021
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.01
-        }
-      ],
-      "topics": [
-        "agent-skills",
-        "ai-agents",
-        "animation",
-        "coding-agents",
-        "css-animation",
-        "css-keyframes",
-        "expo",
-        "lottie",
-        "lottie-animation",
-        "lottie-react-native",
-        "lottie-web",
-        "nodejs",
-        "react-native",
-        "rust",
-        "svg",
-        "svg-animation",
-        "svg-to-lottie",
-        "typescript",
-        "wasm",
-        "webassembly"
-      ],
-      "license": "MIT",
-      "latestRelease": "v0.3.0",
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": true,
-      "createdAt": "2026-12-09T09:19:47Z",
-      "pushedAt": "2026-12-22T08:37:19Z",
-      "updatedAt": "2026-12-21T12:20:43Z"
-    },
-    "PixelOS-17-Xiaomi-Mi6-sagit": {
-      "name": "PixelOS-17-Xiaomi-Mi6-sagit",
-      "fullName": "XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
-      "url": "https://github.com/XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
-      "homepageUrl": null,
-      "description": "小米 6（sagit）专用 PixelOS 17 非官方移植 · Android 17 · Snapdragon 835 · 安装包、内核补丁、构建与真机验证",
-      "stars": 3,
-      "forks": 1,
-      "primaryLanguage": {
-        "name": "Python",
-        "color": "#3572A5"
-      },
-      "languages": [
-        {
-          "name": "Python",
-          "color": "#3572A5",
-          "share": 0.793
-        },
-        {
-          "name": "C",
-          "color": "#555555",
-          "share": 0.067
-        },
-        {
-          "name": "C++",
-          "color": "#f34b7d",
-          "share": 0.056
-        },
-        {
-          "name": "Shell",
-          "color": "#89e051",
-          "share": 0.043
-        },
-        {
-          "name": "Java",
-          "color": "#b07219",
-          "share": 0.029
-        },
-        {
-          "name": "PowerShell",
-          "color": "#012456",
-          "share": 0.006
-        }
-      ],
-      "topics": [
-        "android-17",
-        "custom-rom",
-        "msm8998",
-        "pixelos",
-        "sagit",
-        "xiaomi-mi6"
-      ],
-      "license": null,
-      "latestRelease": "pixelos-17-sagit-1797878565",
-      "isFork": true,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-12-15T09:32:31Z",
-      "pushedAt": "2026-12-21T22:48:47Z",
-      "updatedAt": "2026-12-21T07:21:45Z"
-    },
-    "astro-snow": {
-      "name": "astro-snow",
-      "fullName": "XueHua-s/astro-snow",
-      "url": "https://github.com/XueHua-s/astro-snow",
-      "homepageUrl": "https://xhblog.top/",
-      "description": null,
-      "stars": 5,
-      "forks": 1,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      },
-      "languages": [
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.569
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.293
-        },
-        {
-          "name": "Astro",
-          "color": "#ff5a03",
-          "share": 0.108
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.02
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.01
-        }
-      ],
-      "topics": [],
-      "license": "MIT",
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2025-12-22T16:33:41Z",
-      "pushedAt": "2026-12-21T22:34:58Z",
-      "updatedAt": "2026-11-25T09:26:02Z"
-    },
     "DroidXRay": {
       "name": "DroidXRay",
       "fullName": "XueHua-s/DroidXRay",
       "url": "https://github.com/XueHua-s/DroidXRay",
-      "homepageUrl": null,
+      "homepageUrl": "https://xhblog.top/DroidXRay/",
       "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
-      "stars": 3,
-      "forks": 0,
+      "stars": 5,
+      "forks": 1,
       "primaryLanguage": {
         "name": "Kotlin",
         "color": "#A97BFF"
@@ -264,8 +76,361 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": false,
       "createdAt": "2026-12-20T11:02:12Z",
-      "pushedAt": "2026-12-21T19:40:27Z",
-      "updatedAt": "2026-12-22T05:40:45Z"
+      "pushedAt": "2026-12-22T19:45:28Z",
+      "updatedAt": "2026-12-22T19:01:06Z"
+    },
+    "NestJS_Template": {
+      "name": "NestJS_Template",
+      "fullName": "XueHua-s/NestJS_Template",
+      "url": "https://github.com/XueHua-s/NestJS_Template",
+      "homepageUrl": null,
+      "description": "后端项目模板",
+      "stars": 0,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "languages": [
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.96
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.04
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2023-11-11T04:20:26Z",
+      "pushedAt": "2023-11-11T15:19:05Z",
+      "updatedAt": "2023-11-11T04:23:30Z"
+    },
+    "PixelOS-17-Xiaomi-Mi6-sagit": {
+      "name": "PixelOS-17-Xiaomi-Mi6-sagit",
+      "fullName": "XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
+      "url": "https://github.com/XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
+      "homepageUrl": null,
+      "description": "小米 6（sagit）专用 PixelOS 17 非官方移植 · Android 17 · Snapdragon 835 · 安装包、内核补丁、构建与真机验证",
+      "stars": 4,
+      "forks": 1,
+      "primaryLanguage": {
+        "name": "Python",
+        "color": "#3572A5"
+      },
+      "languages": [
+        {
+          "name": "Python",
+          "color": "#3572A5",
+          "share": 0.793
+        },
+        {
+          "name": "C",
+          "color": "#555555",
+          "share": 0.067
+        },
+        {
+          "name": "C++",
+          "color": "#f34b7d",
+          "share": 0.056
+        },
+        {
+          "name": "Shell",
+          "color": "#89e051",
+          "share": 0.043
+        },
+        {
+          "name": "Java",
+          "color": "#b07219",
+          "share": 0.029
+        },
+        {
+          "name": "PowerShell",
+          "color": "#012456",
+          "share": 0.006
+        }
+      ],
+      "topics": [
+        "android-17",
+        "custom-rom",
+        "msm8998",
+        "pixelos",
+        "sagit",
+        "xiaomi-mi6"
+      ],
+      "license": null,
+      "latestRelease": "pixelos-17-sagit-1797878565",
+      "isFork": true,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-12-15T09:32:31Z",
+      "pushedAt": "2026-12-22T15:20:58Z",
+      "updatedAt": "2026-12-22T08:48:24Z"
+    },
+    "RaidenShinBoot": {
+      "name": "RaidenShinBoot",
+      "fullName": "XueHua-s/RaidenShinBoot",
+      "url": "https://github.com/XueHua-s/RaidenShinBoot",
+      "homepageUrl": null,
+      "description": null,
+      "stars": 2,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "languages": [
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.816
+        },
+        {
+          "name": "Python",
+          "color": "#3572A5",
+          "share": 0.179
+        },
+        {
+          "name": "Dockerfile",
+          "color": "#384d54",
+          "share": 0.003
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.001
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.001
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-05-19T16:32:27Z",
+      "pushedAt": "2026-09-27T15:15:06Z",
+      "updatedAt": "2026-11-02T10:19:40Z"
+    },
+    "React_Ts_Vite_Template": {
+      "name": "React_Ts_Vite_Template",
+      "fullName": "XueHua-s/React_Ts_Vite_Template",
+      "url": "https://github.com/XueHua-s/React_Ts_Vite_Template",
+      "homepageUrl": null,
+      "description": "包含路由拦截器，redux，ts，axios，antd的React模板",
+      "stars": 0,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "CSS",
+        "color": "#663399"
+      },
+      "languages": [
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.675
+        },
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.276
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.023
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.015
+        },
+        {
+          "name": "SCSS",
+          "color": "#c6538c",
+          "share": 0.011
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2023-07-20T02:53:19Z",
+      "pushedAt": "2023-07-20T03:17:53Z",
+      "updatedAt": "2023-07-20T02:54:54Z"
+    },
+    "Server-Status-Panel": {
+      "name": "Server-Status-Panel",
+      "fullName": "XueHua-s/Server-Status-Panel",
+      "url": "https://github.com/XueHua-s/Server-Status-Panel",
+      "homepageUrl": null,
+      "description": null,
+      "stars": 0,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "languages": [
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.871
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.12
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.008
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-08-22T19:48:08Z",
+      "pushedAt": "2026-08-23T17:38:00Z",
+      "updatedAt": "2026-08-23T17:38:04Z"
+    },
+    "VITE_VUE3_LINT-STARND_JS_JSX": {
+      "name": "VITE_VUE3_LINT-STARND_JS_JSX",
+      "fullName": "XueHua-s/VITE_VUE3_LINT-STARND_JS_JSX",
+      "url": "https://github.com/XueHua-s/VITE_VUE3_LINT-STARND_JS_JSX",
+      "homepageUrl": null,
+      "description": "vite打包工具，配置好的vue3项目模板, 包含starnd风格eslint, pinia状态管理工具，scss，无ts",
+      "stars": 1,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "CSS",
+        "color": "#663399"
+      },
+      "languages": [
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.761
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.181
+        },
+        {
+          "name": "Vue",
+          "color": "#41b883",
+          "share": 0.036
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.022
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2022-11-22T02:50:44Z",
+      "pushedAt": "2023-07-21T02:55:16Z",
+      "updatedAt": "2022-12-23T09:21:37Z"
+    },
+    "agent-prompt-gather": {
+      "name": "agent-prompt-gather",
+      "fullName": "XueHua-s/agent-prompt-gather",
+      "url": "https://github.com/XueHua-s/agent-prompt-gather",
+      "homepageUrl": null,
+      "description": "ai提示词合集",
+      "stars": 0,
+      "forks": 0,
+      "primaryLanguage": null,
+      "languages": [],
+      "topics": [],
+      "license": "MIT",
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2026-01-20T04:33:40Z",
+      "pushedAt": "2026-01-20T04:46:44Z",
+      "updatedAt": "2026-01-20T04:46:47Z"
+    },
+    "astro-snow": {
+      "name": "astro-snow",
+      "fullName": "XueHua-s/astro-snow",
+      "url": "https://github.com/XueHua-s/astro-snow",
+      "homepageUrl": "https://xhblog.top/",
+      "description": null,
+      "stars": 5,
+      "forks": 1,
+      "primaryLanguage": {
+        "name": "TypeScript",
+        "color": "#3178c6"
+      },
+      "languages": [
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.569
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.293
+        },
+        {
+          "name": "Astro",
+          "color": "#ff5a03",
+          "share": 0.108
+        },
+        {
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.02
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.01
+        }
+      ],
+      "topics": [],
+      "license": "MIT",
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2025-12-22T16:33:41Z",
+      "pushedAt": "2026-12-21T22:34:58Z",
+      "updatedAt": "2026-11-25T09:26:02Z"
     },
     "dsh-bybit-ai-quant": {
       "name": "dsh-bybit-ai-quant",
@@ -393,6 +558,51 @@
       "pushedAt": "2026-10-18T09:05:31Z",
       "updatedAt": "2026-08-07T05:37:13Z"
     },
+    "nuxt3Template": {
+      "name": "nuxt3Template",
+      "fullName": "XueHua-s/nuxt3Template",
+      "url": "https://github.com/XueHua-s/nuxt3Template",
+      "homepageUrl": null,
+      "description": "nuxt3的模板",
+      "stars": 0,
+      "forks": 0,
+      "primaryLanguage": {
+        "name": "Vue",
+        "color": "#41b883"
+      },
+      "languages": [
+        {
+          "name": "Vue",
+          "color": "#41b883",
+          "share": 0.404
+        },
+        {
+          "name": "CSS",
+          "color": "#663399",
+          "share": 0.277
+        },
+        {
+          "name": "TypeScript",
+          "color": "#3178c6",
+          "share": 0.223
+        },
+        {
+          "name": "JavaScript",
+          "color": "#f1e05a",
+          "share": 0.095
+        }
+      ],
+      "topics": [],
+      "license": null,
+      "latestRelease": null,
+      "isFork": false,
+      "isArchived": false,
+      "isPinnedOnProfile": false,
+      "usesCustomOgImage": false,
+      "createdAt": "2023-10-27T00:41:01Z",
+      "pushedAt": "2023-10-29T07:16:29Z",
+      "updatedAt": "2023-10-27T00:42:42Z"
+    },
     "ouchn-learn": {
       "name": "ouchn-learn",
       "fullName": "XueHua-s/ouchn-learn",
@@ -432,96 +642,6 @@
       "createdAt": "2025-11-01T13:10:02Z",
       "pushedAt": "2026-10-08T07:27:32Z",
       "updatedAt": "2026-12-09T17:45:52Z"
-    },
-    "RaidenShinBoot": {
-      "name": "RaidenShinBoot",
-      "fullName": "XueHua-s/RaidenShinBoot",
-      "url": "https://github.com/XueHua-s/RaidenShinBoot",
-      "homepageUrl": null,
-      "description": null,
-      "stars": 2,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      },
-      "languages": [
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.816
-        },
-        {
-          "name": "Python",
-          "color": "#3572A5",
-          "share": 0.179
-        },
-        {
-          "name": "Dockerfile",
-          "color": "#384d54",
-          "share": 0.003
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.001
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.001
-        }
-      ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-05-19T16:32:27Z",
-      "pushedAt": "2026-09-27T15:15:06Z",
-      "updatedAt": "2026-11-02T10:19:40Z"
-    },
-    "Server-Status-Panel": {
-      "name": "Server-Status-Panel",
-      "fullName": "XueHua-s/Server-Status-Panel",
-      "url": "https://github.com/XueHua-s/Server-Status-Panel",
-      "homepageUrl": null,
-      "description": null,
-      "stars": 0,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "TypeScript",
-        "color": "#3178c6"
-      },
-      "languages": [
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.871
-        },
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.12
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.008
-        }
-      ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-08-22T19:48:08Z",
-      "pushedAt": "2026-08-23T17:38:00Z",
-      "updatedAt": "2026-08-23T17:38:04Z"
     },
     "sfCollectionHistory": {
       "name": "sfCollectionHistory",
@@ -598,27 +718,6 @@
       "pushedAt": "2026-03-06T13:55:57Z",
       "updatedAt": "2026-11-20T10:38:34Z"
     },
-    "agent-prompt-gather": {
-      "name": "agent-prompt-gather",
-      "fullName": "XueHua-s/agent-prompt-gather",
-      "url": "https://github.com/XueHua-s/agent-prompt-gather",
-      "homepageUrl": null,
-      "description": "ai提示词合集",
-      "stars": 0,
-      "forks": 0,
-      "primaryLanguage": null,
-      "languages": [],
-      "topics": [],
-      "license": "MIT",
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2026-01-20T04:33:40Z",
-      "pushedAt": "2026-01-20T04:46:44Z",
-      "updatedAt": "2026-01-20T04:46:47Z"
-    },
     "snowBlog": {
       "name": "snowBlog",
       "fullName": "XueHua-s/snowBlog",
@@ -640,14 +739,14 @@
       "pushedAt": "2024-01-23T11:34:03Z",
       "updatedAt": "2023-11-11T02:01:07Z"
     },
-    "NestJS_Template": {
-      "name": "NestJS_Template",
-      "fullName": "XueHua-s/NestJS_Template",
-      "url": "https://github.com/XueHua-s/NestJS_Template",
-      "homepageUrl": null,
-      "description": "后端项目模板",
-      "stars": 0,
-      "forks": 0,
+    "svg2lottie": {
+      "name": "svg2lottie",
+      "fullName": "XueHua-s/svg2lottie",
+      "url": "https://github.com/XueHua-s/svg2lottie",
+      "homepageUrl": "https://svg2lottie.pages.dev/",
+      "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
+      "stars": 4,
+      "forks": 1,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -656,69 +755,65 @@
         {
           "name": "TypeScript",
           "color": "#3178c6",
-          "share": 0.96
+          "share": 0.502
         },
         {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.04
-        }
-      ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2023-11-11T04:20:26Z",
-      "pushedAt": "2023-11-11T15:19:05Z",
-      "updatedAt": "2023-11-11T04:23:30Z"
-    },
-    "nuxt3Template": {
-      "name": "nuxt3Template",
-      "fullName": "XueHua-s/nuxt3Template",
-      "url": "https://github.com/XueHua-s/nuxt3Template",
-      "homepageUrl": null,
-      "description": "nuxt3的模板",
-      "stars": 0,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "Vue",
-        "color": "#41b883"
-      },
-      "languages": [
+          "name": "Rust",
+          "color": "#dea584",
+          "share": 0.341
+        },
         {
-          "name": "Vue",
-          "color": "#41b883",
-          "share": 0.404
+          "name": "Astro",
+          "color": "#ff5a03",
+          "share": 0.064
         },
         {
           "name": "CSS",
           "color": "#663399",
-          "share": 0.277
+          "share": 0.061
         },
         {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.223
+          "name": "Shell",
+          "color": "#89e051",
+          "share": 0.021
         },
         {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.095
+          "name": "HTML",
+          "color": "#e34c26",
+          "share": 0.01
         }
       ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "animation",
+        "coding-agents",
+        "css-animation",
+        "css-keyframes",
+        "expo",
+        "lottie",
+        "lottie-animation",
+        "lottie-react-native",
+        "lottie-web",
+        "nodejs",
+        "react-native",
+        "rust",
+        "svg",
+        "svg-animation",
+        "svg-to-lottie",
+        "typescript",
+        "wasm",
+        "webassembly"
+      ],
+      "license": "MIT",
+      "latestRelease": "v0.3.0",
       "isFork": false,
       "isArchived": false,
       "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2023-10-27T00:41:01Z",
-      "pushedAt": "2023-10-29T07:16:29Z",
-      "updatedAt": "2023-10-27T00:42:42Z"
+      "usesCustomOgImage": true,
+      "createdAt": "2026-12-09T09:19:47Z",
+      "pushedAt": "2026-12-22T09:33:59Z",
+      "updatedAt": "2026-12-21T12:20:43Z"
     },
     "wx-miniprogram-axios": {
       "name": "wx-miniprogram-axios",
@@ -749,101 +844,6 @@
       "createdAt": "2023-06-08T05:37:56Z",
       "pushedAt": "2023-08-03T09:41:03Z",
       "updatedAt": "2023-07-25T00:57:53Z"
-    },
-    "VITE_VUE3_LINT-STARND_JS_JSX": {
-      "name": "VITE_VUE3_LINT-STARND_JS_JSX",
-      "fullName": "XueHua-s/VITE_VUE3_LINT-STARND_JS_JSX",
-      "url": "https://github.com/XueHua-s/VITE_VUE3_LINT-STARND_JS_JSX",
-      "homepageUrl": null,
-      "description": "vite打包工具，配置好的vue3项目模板, 包含starnd风格eslint, pinia状态管理工具，scss，无ts",
-      "stars": 1,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "CSS",
-        "color": "#663399"
-      },
-      "languages": [
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.761
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.181
-        },
-        {
-          "name": "Vue",
-          "color": "#41b883",
-          "share": 0.036
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.022
-        }
-      ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2022-11-22T02:50:44Z",
-      "pushedAt": "2023-07-21T02:55:16Z",
-      "updatedAt": "2022-12-23T09:21:37Z"
-    },
-    "React_Ts_Vite_Template": {
-      "name": "React_Ts_Vite_Template",
-      "fullName": "XueHua-s/React_Ts_Vite_Template",
-      "url": "https://github.com/XueHua-s/React_Ts_Vite_Template",
-      "homepageUrl": null,
-      "description": "包含路由拦截器，redux，ts，axios，antd的React模板",
-      "stars": 0,
-      "forks": 0,
-      "primaryLanguage": {
-        "name": "CSS",
-        "color": "#663399"
-      },
-      "languages": [
-        {
-          "name": "CSS",
-          "color": "#663399",
-          "share": 0.675
-        },
-        {
-          "name": "TypeScript",
-          "color": "#3178c6",
-          "share": 0.276
-        },
-        {
-          "name": "JavaScript",
-          "color": "#f1e05a",
-          "share": 0.023
-        },
-        {
-          "name": "HTML",
-          "color": "#e34c26",
-          "share": 0.015
-        },
-        {
-          "name": "SCSS",
-          "color": "#c6538c",
-          "share": 0.011
-        }
-      ],
-      "topics": [],
-      "license": null,
-      "latestRelease": null,
-      "isFork": false,
-      "isArchived": false,
-      "isPinnedOnProfile": false,
-      "usesCustomOgImage": false,
-      "createdAt": "2023-07-20T02:53:19Z",
-      "pushedAt": "2023-07-20T03:17:53Z",
-      "updatedAt": "2023-07-20T02:54:54Z"
     }
   },
   "pinnedExternal": [
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Your AI workspace for models, agents, and productivity.",
-      "stars": 54696,
-      "forks": 5427,
+      "stars": 54717,
+      "forks": 5432,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -892,16 +892,19 @@
         }
       ],
       "topics": [
-        "ai-agents",
+        "agent-skills",
         "agent-workspace",
         "agentic-workspace",
+        "ai-agents",
         "ai-models",
         "ai-productivity",
         "ai-workspace",
-        "agent-skills",
+        "computer-use",
         "llm",
+        "mcp",
         "mcp-client",
-        "ollama"
+        "ollama",
+        "rag"
       ],
       "license": "AGPL-3.0",
       "latestRelease": "v2.2.10",
@@ -910,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-22T08:38:21Z",
-      "updatedAt": "2026-12-22T07:56:00Z"
+      "pushedAt": "2026-12-22T20:46:42Z",
+      "updatedAt": "2026-12-22T20:19:09Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -920,7 +923,7 @@
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
       "stars": 922,
-      "forks": 68,
+      "forks": 69,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -965,8 +968,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-22T08:25:03Z",
-      "updatedAt": "2026-12-22T03:09:39Z"
+      "pushedAt": "2026-12-22T20:48:06Z",
+      "updatedAt": "2026-12-22T14:26:03Z"
     },
     {
       "name": "naive-ui",
@@ -974,8 +977,8 @@
       "url": "https://github.com/tusen-ai/naive-ui",
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
-      "stars": 18650,
-      "forks": 1869,
+      "stars": 18651,
+      "forks": 1870,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1003,11 +1006,11 @@
         }
       ],
       "topics": [
-        "vue",
         "component-library",
         "ui-components",
-        "vue3-components",
-        "vue-typescript"
+        "vue",
+        "vue-typescript",
+        "vue3-components"
       ],
       "license": "MIT",
       "latestRelease": null,
@@ -1017,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-22T06:27:27Z"
+      "updatedAt": "2026-12-22T17:09:52Z"
     },
     {
       "name": "vis-timeline",
@@ -1026,7 +1029,7 @@
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
       "stars": 2593,
-      "forks": 407,
+      "forks": 406,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1053,7 +1056,7 @@
           "share": 0.004
         }
       ],
-      "topics": ["hacktoberfest", "vis", "timeline", "chart"],
+      "topics": ["chart", "hacktoberfest", "timeline", "vis"],
       "license": null,
       "latestRelease": "v8.6.5",
       "isFork": false,
@@ -1061,7 +1064,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-22T01:46:21Z",
+      "pushedAt": "2026-12-22T16:44:33Z",
       "updatedAt": "2026-12-20T12:52:15Z"
     },
     {
@@ -1070,8 +1073,8 @@
       "url": "https://github.com/PyCQA/isort",
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
-      "stars": 6965,
-      "forks": 786,
+      "stars": 6964,
+      "forks": 789,
       "primaryLanguage": {
         "name": "Python",
         "color": "#3572A5"
@@ -1095,15 +1098,16 @@
       ],
       "topics": [
         "auto-formatter",
-        "isort",
-        "sorting-imports",
-        "python-utility",
-        "cli",
-        "linter",
         "cleaner",
+        "cli",
         "formatter",
+        "hacktoberfest",
+        "isort",
+        "linter",
         "python",
-        "python3"
+        "python-utility",
+        "python3",
+        "sorting-imports"
       ],
       "license": "MIT",
       "latestRelease": "9.0.2",
@@ -1112,8 +1116,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-22T02:09:48Z",
-      "updatedAt": "2026-12-20T17:03:00Z"
+      "pushedAt": "2026-12-22T20:24:38Z",
+      "updatedAt": "2026-12-22T16:04:16Z"
     }
   ]
 }
