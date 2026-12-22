@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Bybit AI Quant">
+  <title>Bybit AI Quant</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B2132"/>
+      <stop offset="100%" stop-color="#0D1018"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFCA45"/>
+      <stop offset="100%" stop-color="#F7A600"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5CF2C0"/>
+      <stop offset="100%" stop-color="#1FD69A"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="22" y1="98" x2="101" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7A600"/>
+      <stop offset="55%" stop-color="#52E5B7"/>
+      <stop offset="100%" stop-color="#2EE6A6"/>
+    </linearGradient>
+  </defs>
+  <style media="(prefers-reduced-motion: no-preference)">
+    .signal-sheen { animation: trace 750ms ease-out; }
+    .ai-spark { transform-origin: 101px 29px; animation: pulse 340ms ease-in-out 600ms; }
+    @keyframes trace {
+      from { stroke-dashoffset: 108; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+  </style>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#bg)" stroke="#313A52" stroke-width="2"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5">
+    <line x1="18" y1="42" x2="110" y2="42"/>
+    <line x1="18" y1="70" x2="110" y2="70"/>
+    <line x1="18" y1="98" x2="110" y2="98"/>
+  </g>
+  <g stroke-width="4" stroke-linecap="round">
+    <line x1="29" y1="46" x2="29" y2="80" stroke="#F7A600"/>
+    <line x1="53" y1="36" x2="53" y2="72" stroke="#FFC53D"/>
+    <line x1="77" y1="26" x2="77" y2="62" stroke="#2EE6A6"/>
+  </g>
+  <rect x="22" y="54" width="14" height="18" rx="3.5" fill="url(#gold)"/>
+  <rect x="46" y="44" width="14" height="20" rx="3.5" fill="url(#gold)"/>
+  <rect x="70" y="34" width="14" height="20" rx="3.5" fill="url(#mint)"/>
+  <path d="M22 98 C50 98, 76 88, 100 44" fill="none" stroke="url(#signal)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.88"/>
+  <path class="signal-sheen" d="M22 98 C50 98, 76 88, 100 44" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-dasharray="108 108"/>
+  <circle cx="22" cy="98" r="4.5" fill="#FFCA45"/>
+  <path class="ai-spark" fill="#2EE6A6" d="M101 17 L104.2 25.8 L113 29 L104.2 32.2 L101 41 L97.8 32.2 L89 29 L97.8 25.8 Z"/>
+</svg>

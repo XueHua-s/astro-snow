@@ -3,6 +3,7 @@ import { MobilePostHeader } from '@components/layout/MobilePostHeader';
 import { MAX_WIDTH } from '@constants/layout';
 import { Routes } from '@constants/router';
 import { blogLayoutConfig } from '@/config/blogLayoutConfig';
+import { cn } from '@lib/utils';
 import Navigator from './Navigator';
 import type { MarkdownHeading } from '@/types/markdown';
 import { useHeaderScroll } from '@hooks/useHeaderScroll.ts';
@@ -10,6 +11,7 @@ import { useHeaderScroll } from '@hooks/useHeaderScroll.ts';
 interface Props {
   isPostPage?: boolean;
   hasMobileDrawer?: boolean;
+  solidHeader?: boolean;
   tocNumbering?: boolean;
   tocHeadings?: MarkdownHeading[];
   currentPath?: string;
@@ -18,18 +20,23 @@ interface Props {
 export default function Header({
   isPostPage = false,
   hasMobileDrawer = true,
+  solidHeader = false,
   tocNumbering = true,
   tocHeadings,
   currentPath,
 }: Props) {
   const { alternate, title, showLogo } = blogLayoutConfig;
-  useHeaderScroll();
+  useHeaderScroll(solidHeader);
 
   return (
     <>
       <div
         id="site-header"
-        className="fixed inset-x-0 top-0 z-10 gap-4 py-2.5 select-none tablet:py-2 tablet:pl-3 tablet:pr-3">
+        data-solid-header={solidHeader ? 'true' : undefined}
+        className={cn(
+          'fixed inset-x-0 top-0 z-10 gap-4 py-2.5 select-none tablet:py-2 tablet:pl-3 tablet:pr-3',
+          solidHeader && 'with-background',
+        )}>
         <div className="site-header-bg pointer-events-none absolute inset-0"></div>
         {/* FIXED: A named transition ancestor prevents Chromium from diffusing
             the child backdrop. Snapshot only foreground chrome, not its material. */}

@@ -1,0 +1,103 @@
+---
+import { blogLayoutConfig } from '@/config/blogLayoutConfig';
+import Footer from '@/components/layout/Footer';
+import ProjectsExperience from '@/components/projects/ProjectsExperience';
+import Layout from '@/layouts/Layout.astro';
+import { getProjectsPageData } from '@/lib/projects/resolve';
+import { getSiteStats } from '@/lib/stats';
+// FIXED: Import projects.css AFTER Layout.astro so page-scoped styles cascade
+// after global liquid-glass surfaces.css.
+import '@/styles/projects.css';
+
+const pageData = getProjectsPageData();
+const siteStats = await getSiteStats();
+
+const title = `项目 | ${blogLayoutConfig.title}`;
+const description =
+  '雪花の开源工坊：交互式 3D 项目展台与个人作品全览，展示 WASM 高性能计算、AI Agent、ACG Web 与系统底层项目。';
+const semanticProjects = [...pageData.hero, ...pageData.showcase];
+// FIXED: Deduplicate `allProjects` (~38 KB escaped) and unused `profileUrl`
+// from Astro's client island props; ProjectsExperience reconstructs `allProjects`
+// once on the client from `[...hero, ...showcase, ...experiments]`.
+const clientPageData = {
+  ...pageData,
+  allProjects: [],
+  profileUrl: '',
+};
+---
+
+<Layout title={title} description={description} solidHeader={true}>
+  <div
+    class="projects-page-shell mx-auto flex w-full max-w-7xl grow flex-col gap-8 px-6 pt-24 pb-8 md:gap-6 md:px-3 md:pt-[5.75rem] md:pb-6">
+    <ProjectsExperience client:load data={clientPageData} />
+
+    <noscript>
+      <section
+        aria-label="个人作品语义目录"
+        class="glass glass-panel flex flex-col gap-4 p-5">
+        <h2 class="text-lg font-bold text-foreground">个人作品全览</h2>
+        {
+          semanticProjects.length > 0 ? (
+            <ul class="flex flex-col gap-2 text-sm">
+              {semanticProjects.map((project) => (
+                <li>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-primary underline underline-offset-4">
+                    {project.displayName}
+                  </a>
+                  <span class="text-muted-foreground ml-2">
+                    {project.summary}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-muted-foreground text-sm">
+              访问
+              <a
+                href={pageData.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary ml-1 underline underline-offset-4">
+                GitHub 主页（{pageData.username}）
+              </a>
+              查看全部开源仓库。
+            </p>
+          )
+        }
+        {
+          pageData.upstream.length > 0 && (
+            <div class="flex flex-col gap-2 pt-2">
+              <h3 class="text-base font-semibold text-foreground">
+                开源社区贡献
+              </h3>
+              <ul class="flex flex-col gap-1.5 text-sm">
+                {pageData.upstream.map((item) => (
+                  <li>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-primary underline underline-offset-4">
+                      {item.fullName}
+                    </a>
+                    {item.description && (
+                      <span class="text-muted-foreground ml-2">
+                        {item.description}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </section>
+    </noscript>
+
+    <Footer stats={siteStats} className="mt-4" />
+  </div>
+</Layout>

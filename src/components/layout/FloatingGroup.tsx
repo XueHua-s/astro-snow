@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { drawerOpen, searchOpen } from '@store/ui';
+import { drawerOpen, modalOpen, searchOpen } from '@store/ui';
 import {
   useCallback,
   useMemo,
@@ -12,6 +12,7 @@ const subscribeToHydration = () => () => {};
 
 export default function FloatingGroup() {
   const isDrawerOpen = useStore(drawerOpen);
+  const isModalOpen = useStore(modalOpen);
   const isSearchOpen = useStore(searchOpen);
   const [isExpanded, setIsExpanded] = useState(true);
   // FIXED: Live stores may change before this idle island loads. React's server
@@ -21,7 +22,7 @@ export default function FloatingGroup() {
     () => true,
     () => false,
   );
-  const isHidden = hasHydrated && (isDrawerOpen || isSearchOpen);
+  const isHidden = hasHydrated && (isDrawerOpen || isModalOpen || isSearchOpen);
 
   const handleToggle = useCallback(() => {
     setIsExpanded((prev) => !prev);

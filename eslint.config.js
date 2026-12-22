@@ -73,4 +73,12 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ['src/components/projects/scene/**/*.{ts,tsx}'],
+    rules: {
+      'react/no-unknown-property': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/refs': 'off',
+    },
+  },
 );

@@ -3,16 +3,51 @@ import { useEventListener, useThrottleFn } from '@reactuses/core';
 import { Routes } from '@constants/router';
 
 const DESKTOP_BREAKPOINT = 992;
+export const SOLID_HEADER_HIDE_THRESHOLD = 80;
+export const SOLID_HEADER_REVEAL_TOP = 16;
+
+export interface SolidHeaderScrollInput {
+  currentScrollY: number;
+  lastScrollY: number;
+  wasVisible: boolean;
+}
+
+// FIXED: Pure state transition for solid headers so scroll-down collapse and
+// scroll-up reveal stay deterministic across throttled trailing calls.
+export function resolveSolidHeaderVisible({
+  currentScrollY,
+  lastScrollY,
+  wasVisible,
+}: SolidHeaderScrollInput): boolean {
+  const safeCurrent = Number.isFinite(currentScrollY)
+    ? Math.max(0, currentScrollY)
+    : 0;
+  const safeLast = Number.isFinite(lastScrollY) ? Math.max(0, lastScrollY) : 0;
+
+  if (safeCurrent <= SOLID_HEADER_REVEAL_TOP) {
+    return true;
+  }
+
+  const delta = safeCurrent - safeLast;
+  if (delta > 0) {
+    return safeCurrent > SOLID_HEADER_HIDE_THRESHOLD ? false : wasVisible;
+  }
+  if (delta < 0) {
+    return true;
+  }
+  return wasVisible;
+}
 
 function setHeaderVisible(header: HTMLElement | null, visible: boolean) {
   if (header)
     header.style.transform = visible ? 'translateY(0)' : 'translateY(-100%)';
 }
 
-const useHeaderScroll = () => {
+const useHeaderScroll = (solidHeader = false) => {
   const firstScrollRef = useRef(true);
   const lastScrollYRef = useRef(0);
   const isHeaderPinnedRef = useRef(false);
+  const isSolidVisibleRef = useRef(true);
   const isActiveRef = useRef(false);
   const siteHeaderRef = useRef<HTMLElement | null>(null);
   const mobileMenuRef = useRef<HTMLElement | null>(null);
@@ -24,6 +59,31 @@ const useHeaderScroll = () => {
     const currentScrollY = window.scrollY;
     const isDesktop = window.innerWidth > DESKTOP_BREAKPOINT;
     const height = window.innerHeight;
+
+    // FIXED: Opt-in solid headers (e.g., coverless light-mode pages) must always
+    // stay frosted (.with-background) while preserving auto-hide on downward
+    // scroll past threshold and auto-reveal on upward scroll or near top.
+    if (solidHeader) {
+      const visible = resolveSolidHeaderVisible({
+        currentScrollY,
+        lastScrollY: lastScrollYRef.current,
+        wasVisible: isSolidVisibleRef.current,
+      });
+      isSolidVisibleRef.current = visible;
+      siteHeader?.classList.add('with-background');
+      setHeaderVisible(siteHeader, visible);
+      const mobileMenu = !isDesktop
+        ? (mobileMenuContainer ??
+          (mobileMenuRef.current = document.getElementById(
+            'mobile-menu-container',
+          )))
+        : mobileMenuContainer;
+      mobileMenu?.classList.toggle('-translate-y-full', !isDesktop && !visible);
+      isHeaderPinnedRef.current = visible;
+      firstScrollRef.current = false;
+      lastScrollYRef.current = currentScrollY;
+      return;
+    }
 
     if (siteHeader && !isDesktop) {
       siteHeader.classList.toggle(
@@ -68,7 +128,7 @@ const useHeaderScroll = () => {
       mobileMenuContainer?.classList.toggle('-translate-y-full', scrollingDown);
     }
     lastScrollYRef.current = currentScrollY;
-  }, []);
+  }, [solidHeader]);
 
   const { run: onScroll, cancel: cancelScroll } = useThrottleFn(
     handleScroll,
@@ -83,15 +143,23 @@ const useHeaderScroll = () => {
     cancelScroll();
     firstScrollRef.current = true;
     isHeaderPinnedRef.current = false;
+    isSolidVisibleRef.current = true;
     lastScrollYRef.current = window.scrollY;
 
     // Cache DOM elements for scroll handler
     siteHeaderRef.current = document.getElementById('site-header');
     mobileMenuRef.current = document.getElementById('mobile-menu-container');
 
+    if (solidHeader) {
+      siteHeaderRef.current?.classList.add('with-background');
+      setHeaderVisible(siteHeaderRef.current, true);
+      mobileMenuRef.current?.classList.remove('-translate-y-full');
+      isHeaderPinnedRef.current = true;
+    }
+
     isActiveRef.current = true;
     onScroll();
-  }, [cancelScroll, onScroll]);
+  }, [cancelScroll, onScroll, solidHeader]);
 
   const cleanupNavigator = useCallback(() => {
     isActiveRef.current = false;

@@ -15,6 +15,12 @@ on:
       - 'pnpm-lock.yaml'
   workflow_dispatch:
 
+# FIXED: Share a single concurrency group with sync-projects.yml so concurrent
+# cache commits and GitHub Pages deploys serialize instead of racing.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -44,12 +50,16 @@ jobs:
           pnpm run generate:lqips
           pnpm run generate:summaries
           pnpm run generate:similarities
+          pnpm run generate:projects
         env:
           OPENAI_API_BASE_URL: https://proxy.xhblog.top/v1/
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
+          PROJECTS_SYNC_TOKEN: ${{ secrets.PROJECTS_SYNC_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit cache updates
+        if: github.ref == 'refs/heads/main'
         env:
           HUSKY: 0
         run: |
@@ -59,15 +69,17 @@ jobs:
           if git diff --staged --quiet; then
             echo "No cache changes to commit"
           else
-            # FIXED: Skip local Husky hooks for bot-generated CI commits.
+            # FIXED: Skip local Husky hooks for bot-generated CI commits and
+            # rebase onto latest origin/main before pushing to prevent races.
             git commit -m "chore: update cache files [skip ci]"
-            git push
+            git pull --rebase origin main && git push
           fi
 
       - name: Build site
         run: pnpm run build:ci
 
       - name: Deploy to external GitHub Pages repo
+        if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v3
         with:
           personal_token: ${{ secrets.DEPLOY_TOKEN }}
@@ -76,4 +88,4 @@ jobs:
           publish_dir: ./dist
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
-          commit_message: ${{ github.event.head_commit.message }}
+          commit_message: "${{ github.event.head_commit.message || 'chore: scheduled rebuild' }}"

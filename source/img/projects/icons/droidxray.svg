@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>DroidXRay</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="12" y1="8" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="52%" stop-color="#0B1020"/>
+      <stop offset="100%" stop-color="#070A14"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="6" y1="6" x2="122" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.92"/>
+    </linearGradient>
+    <radialGradient id="xrayGlow" cx="64" cy="66" r="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dGrad" x1="26" y1="40" x2="60" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="xIndigo" x1="68" y1="42" x2="100" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="xEmerald" x1="68" y1="90" x2="100" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+    <linearGradient id="beamBand" x1="16" y1="66" x2="112" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="68%" stop-color="#10B981" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamCore" x1="18" y1="66" x2="110" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.15"/>
+      <stop offset="30%" stop-color="#38BDF8" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#34D399" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <style media="(prefers-reduced-motion: no-preference)">
+    .mcp-halo {
+      transform-origin: 84px 66px;
+      animation: haloPulse 2.4s ease-in-out infinite;
+    }
+    .scan-beam {
+      animation: beamGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(1); opacity: 0.36; }
+      50% { transform: scale(1.28); opacity: 0.72; }
+    }
+    @keyframes beamGlow {
+      0%, 100% { opacity: 0.88; }
+      50% { opacity: 1; }
+    }
+  </style>
+
+  <!-- Deep Obsidian / Indigo Squircle Chassis -->
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="2.5"/>
+  <rect x="7" y="7" width="114" height="114" rx="25" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+
+  <!-- Ambient X-Ray Field & Precision Lens Reticle -->
+  <circle cx="64" cy="66" r="49" fill="url(#xrayGlow)"/>
+  <circle cx="64" cy="66" r="44" stroke="#38BDF8" stroke-opacity="0.2" stroke-width="1.25" stroke-dasharray="4 4"/>
+  <circle cx="64" cy="66" r="37" stroke="#6366F1" stroke-opacity="0.16" stroke-width="1"/>
+
+  <!-- Corner X-Ray Viewfinder Brackets -->
+  <g stroke="#38BDF8" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 31 V23 H30"/>
+    <path d="M98 23 H106 V31"/>
+    <path d="M22 99 V107 H30"/>
+    <path d="M98 107 H106 V99"/>
+  </g>
+
+  <!-- Subtle Android Process Crown & Twin Sensor Antennas -->
+  <g stroke-linecap="round">
+    <line x1="46" y1="19" x2="51" y2="26" stroke="#10B981" stroke-width="2.6"/>
+    <line x1="82" y1="19" x2="77" y2="26" stroke="#10B981" stroke-width="2.6"/>
+    <path d="M47 28.5 A 22 16 0 0 1 81 28.5" stroke="#34D399" stroke-opacity="0.82" stroke-width="2.2"/>
+  </g>
+  <circle cx="56" cy="24.5" r="1.4" fill="#A7F3D0"/>
+  <circle cx="72" cy="24.5" r="1.4" fill="#A7F3D0"/>
+
+  <!-- Horizontal X-Ray Scan Glow Band -->
+  <rect class="scan-beam" x="15" y="60" width="98" height="12" rx="6" fill="url(#beamBand)"/>
+
+  <!-- Left 'D': Android In-Process Core Cross-Section -->
+  <path d="M28 43 H41 C54.5 43 61 51.5 61 66 C61 80.5 54.5 89 41 89 H28 Z"
+        fill="#38BDF8" fill-opacity="0.08"
+        stroke="url(#dGrad)" stroke-width="7.5" stroke-linejoin="round"/>
+  <!-- Internal Inspected State Rows inside D -->
+  <line x1="36" y1="58" x2="49" y2="58" stroke="#7DD3FC" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="36" y1="74" x2="46" y2="74" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right 'X': Intersecting X-Ray Diagnostic Beams -->
+  <line x1="69" y1="43" x2="99" y2="89" stroke="url(#xIndigo)" stroke-width="8" stroke-linecap="round"/>
+  <line x1="69" y1="89" x2="99" y2="43" stroke="url(#xEmerald)" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Razor-Sharp X-Ray Laser Scan Line -->
+  <line class="scan-beam" x1="17" y1="66" x2="111" y2="66" stroke="url(#beamCore)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Glowing MCP Pulse Nodes -->
+  <circle class="mcp-halo" cx="84" cy="66" r="9.5" fill="#10B981" fill-opacity="0.38"/>
+  <circle cx="84" cy="66" r="5" fill="#10B981" stroke="#ECFDF5" stroke-width="1.8"/>
+
+  <circle cx="28" cy="66" r="3.6" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.4"/>
+  <circle cx="99" cy="43" r="3.6" fill="#10B981" stroke="#ECFDF5" stroke-width="1.4"/>
+  <circle cx="99" cy="89" r="3.6" fill="#6366F1" stroke="#E0E7FF" stroke-width="1.4"/>
+</svg>

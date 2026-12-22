@@ -65,6 +65,7 @@ export enum Routes {
   Tags = `${BLOG_BASE}/tags`,
   Friends = `${BLOG_BASE}/friends`,
   Weekly = `${BLOG_BASE}/weekly`,
+  Projects = `${BLOG_BASE}/projects`,
   // Gallery = `${BLOG_BASE}/gallery`,
   Post = `${BLOG_BASE}/post`,
   Posts = `${BLOG_BASE}/posts`,
@@ -87,6 +88,7 @@ export const routers: Router[] = [
       { name: '周刊', path: Routes.Weekly, icon: 'fa-regular fa-newspaper' },
     ],
   },
+  { name: '项目', path: Routes.Projects, icon: 'fa-solid fa-cubes' },
   { name: '友链', path: Routes.Friends, icon: 'fa-solid fa-link' },
   { name: '关于', path: Routes.About, icon: 'fa-regular fa-circle-user' },
 ];
