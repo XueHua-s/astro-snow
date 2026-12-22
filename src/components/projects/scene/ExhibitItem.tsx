@@ -99,7 +99,7 @@ export default function ExhibitItem({
     const dim = dimAnimRef.current;
     energyRef.current = Math.max(hover, selected);
 
-    syncExhibitTheme(materials, mix);
+    syncExhibitTheme(materials, mix, dim);
     const emissiveBase = THREE.MathUtils.lerp(
       SCENE_THEME_PALETTES.light.emissiveScale,
       SCENE_THEME_PALETTES.dark.emissiveScale,
@@ -113,10 +113,8 @@ export default function ExhibitItem({
 
     materials.bodyMaterial.emissiveIntensity =
       (0.14 + emissiveBase * 0.28 + hover * 0.24 + selected * 0.36) * dim;
-    materials.bodyMaterial.opacity = THREE.MathUtils.lerp(0.45, 0.93, dim);
     materials.accentMaterial.emissiveIntensity =
       (0.48 + emissiveBase * 0.72 + hover * 0.45 + selected * 0.75) * dim;
-    materials.accentMaterial.opacity = THREE.MathUtils.lerp(0.42, 0.96, dim);
     materials.plinthMaterial.emissiveIntensity =
       (0.1 + mix * 0.18 + selected * 0.35) * dim;
 

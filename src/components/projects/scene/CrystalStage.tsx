@@ -2,89 +2,150 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SCENE_THEME_PALETTES, STAGE_RADII } from '@/lib/projects/scene-theme';
+import {
+  createContactShadowMaterial,
+  syncContactShadowTheme,
+} from './contact-shadow-shader';
 import { createCrystalFloorMaterial } from './fresnel-shader';
 import { useSceneThemeBridge } from './scene-context';
+import StageArchitecture from './StageArchitecture';
 import StageUnderShards from './StageUnderShards';
 
 interface CrystalStageProps {
   onStageMiss?: () => void;
+  enhanced?: boolean;
+  hasSelection?: boolean;
 }
 
 const CLICK_DRAG_THRESHOLD_PX = 6;
 
-export default function CrystalStage({ onStageMiss }: CrystalStageProps) {
+function syncAccentRing(
+  mat: THREE.MeshStandardMaterial | null,
+  lightCol: THREE.Color,
+  darkCol: THREE.Color,
+  lightEmissive: THREE.Color,
+  darkEmissive: THREE.Color,
+  mix: number,
+  intensity: number,
+): void {
+  if (!mat) return;
+  mat.color.copy(lightCol).lerp(darkCol, mix);
+  mat.emissive.copy(lightEmissive).lerp(darkEmissive, mix);
+  mat.emissiveIntensity = intensity;
+}
+
+export default function CrystalStage({
+  onStageMiss,
+  enhanced = false,
+  hasSelection = false,
+}: CrystalStageProps) {
   const themeBridge = useSceneThemeBridge();
-  const heroDeckMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
-  const heroRimMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const heroDeckMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const heroChamferMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const heroSkirtMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const sakuraRingMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const skyRingMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const outerSkyRingMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const outerSakuraRingMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const floorMaterial = useMemo(
     () => createCrystalFloorMaterial(themeBridge.initialMix),
     [themeBridge.initialMix],
   );
+  const terraceShadowMat = useMemo(
+    () => createContactShadowMaterial(themeBridge.initialMix, 0.18, 0.46),
+    [themeBridge.initialMix],
+  );
 
-  const paletteColors = useMemo(() => {
+  const c = useMemo(() => {
     const { light, dark } = SCENE_THEME_PALETTES;
     return {
-      lightStageBase: new THREE.Color(light.stageBase),
-      darkStageBase: new THREE.Color(dark.stageBase),
-      lightStageEdge: new THREE.Color(light.stageEdge),
-      darkStageEdge: new THREE.Color(dark.stageEdge),
-      lightSakura: new THREE.Color(light.sakuraPrimary),
-      darkSakura: new THREE.Color(dark.sakuraPrimary),
-      lightSky: new THREE.Color(light.skyPrimary),
-      darkSky: new THREE.Color(dark.skyPrimary),
-      temp: new THREE.Color(),
+      lBase: new THREE.Color(light.stageBase),
+      dBase: new THREE.Color(dark.stageBase),
+      lEdge: new THREE.Color(light.stageEdge),
+      dEdge: new THREE.Color(dark.stageEdge),
+      lSakura: new THREE.Color(light.sakuraPrimary),
+      dSakura: new THREE.Color(dark.sakuraPrimary),
+      lSakuraGlow: new THREE.Color(light.sakuraGlow),
+      dSakuraGlow: new THREE.Color(dark.sakuraGlow),
+      lSky: new THREE.Color(light.skyPrimary),
+      dSky: new THREE.Color(dark.skyPrimary),
+      lSkyIce: new THREE.Color(light.skyIce),
+      dSkyIce: new THREE.Color(dark.skyIce),
     };
   }, []);
 
   const applyThemeMix = useMemo(
     () => (mix: number) => {
       floorMaterial.uniforms.uThemeMix.value = mix;
-      const emissiveScale = THREE.MathUtils.lerp(
+      syncContactShadowTheme(terraceShadowMat, mix);
+      const em = THREE.MathUtils.lerp(
         SCENE_THEME_PALETTES.light.emissiveScale,
         SCENE_THEME_PALETTES.dark.emissiveScale,
         mix,
       );
 
       if (heroDeckMatRef.current) {
-        heroDeckMatRef.current.color
-          .copy(paletteColors.lightStageBase)
-          .lerp(paletteColors.darkStageBase, mix);
-        heroDeckMatRef.current.emissive
-          .copy(paletteColors.lightStageEdge)
-          .lerp(paletteColors.darkStageEdge, mix);
-        heroDeckMatRef.current.emissiveIntensity = 0.08 + mix * 0.16;
+        heroDeckMatRef.current.color.copy(c.lBase).lerp(c.dBase, mix);
+        heroDeckMatRef.current.emissive.copy(c.lEdge).lerp(c.dEdge, mix);
+        heroDeckMatRef.current.emissiveIntensity = 0.04 + mix * 0.12;
+        heroDeckMatRef.current.envMapIntensity = THREE.MathUtils.lerp(
+          0.92,
+          1.25,
+          mix,
+        );
+      }
+      if (heroChamferMatRef.current) {
+        heroChamferMatRef.current.color.copy(c.lEdge).lerp(c.dEdge, mix);
+        heroChamferMatRef.current.envMapIntensity = THREE.MathUtils.lerp(
+          1.0,
+          1.28,
+          mix,
+        );
+      }
+      if (heroSkirtMatRef.current) {
+        heroSkirtMatRef.current.color.copy(c.lEdge).lerp(c.dEdge, mix);
       }
 
-      if (heroRimMatRef.current) {
-        heroRimMatRef.current.color
-          .copy(paletteColors.lightStageEdge)
-          .lerp(paletteColors.darkStageEdge, mix);
-      }
-
-      if (sakuraRingMatRef.current) {
-        paletteColors.temp
-          .copy(paletteColors.lightSakura)
-          .lerp(paletteColors.darkSakura, mix);
-        sakuraRingMatRef.current.color.copy(paletteColors.temp);
-        sakuraRingMatRef.current.emissive.copy(paletteColors.temp);
-        sakuraRingMatRef.current.emissiveIntensity =
-          0.65 + emissiveScale * 0.85;
-      }
-
-      if (skyRingMatRef.current) {
-        paletteColors.temp
-          .copy(paletteColors.lightSky)
-          .lerp(paletteColors.darkSky, mix);
-        skyRingMatRef.current.color.copy(paletteColors.temp);
-        skyRingMatRef.current.emissive.copy(paletteColors.temp);
-        skyRingMatRef.current.emissiveIntensity = 0.58 + emissiveScale * 0.82;
-      }
+      syncAccentRing(
+        sakuraRingMatRef.current,
+        c.lSakura,
+        c.dSakura,
+        c.lSakura,
+        c.dSakura,
+        mix,
+        0.55 + em * 0.85,
+      );
+      syncAccentRing(
+        skyRingMatRef.current,
+        c.lSky,
+        c.dSky,
+        c.lSky,
+        c.dSky,
+        mix,
+        0.5 + em * 0.8,
+      );
+      syncAccentRing(
+        outerSkyRingMatRef.current,
+        c.lSkyIce,
+        c.dSkyIce,
+        c.lSky,
+        c.dSky,
+        mix,
+        0.42 + em * 0.65,
+      );
+      syncAccentRing(
+        outerSakuraRingMatRef.current,
+        c.lSakuraGlow,
+        c.dSakuraGlow,
+        c.lSakura,
+        c.dSakura,
+        mix,
+        0.35 + em * 0.58,
+      );
     },
-    [floorMaterial, paletteColors],
+    [c, floorMaterial, terraceShadowMat],
   );
 
   useEffect(() => {
@@ -93,8 +154,9 @@ export default function CrystalStage({ onStageMiss }: CrystalStageProps) {
     return () => {
       unsub();
       floorMaterial.dispose();
+      terraceShadowMat.dispose();
     };
-  }, [applyThemeMix, floorMaterial, themeBridge]);
+  }, [applyThemeMix, floorMaterial, terraceShadowMat, themeBridge]);
 
   useFrame((state) => {
     floorMaterial.uniforms.uTime.value = state.clock.elapsedTime;
@@ -109,125 +171,126 @@ export default function CrystalStage({ onStageMiss }: CrystalStageProps) {
     if (!onStageMiss) return;
     const down = pointerDownRef.current;
     pointerDownRef.current = null;
-    if (down) {
-      const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-      if (moved > CLICK_DRAG_THRESHOLD_PX) return;
+    if (
+      down &&
+      Math.hypot(event.clientX - down.x, event.clientY - down.y) >
+        CLICK_DRAG_THRESHOLD_PX
+    ) {
+      return;
     }
     onStageMiss();
   };
 
   return (
     <group name="crystal-stage">
-      {/* Custom GLSL luminous floor feathered seamlessly into .site-ambient */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0, 0]}
         material={floorMaterial}
         onPointerDown={handleFloorPointerDown}
         onClick={handleFloorClick}>
         <circleGeometry args={[STAGE_RADII.floorRadius, 96]} />
       </mesh>
 
-      {/* Multi-tiered elevated Hero crystal terrace */}
+      <mesh
+        position={[0, 0.006, STAGE_RADII.heroArcZOffset]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={terraceShadowMat}>
+        <planeGeometry args={[13.0, 13.0]} />
+      </mesh>
+
+      {/* 64-segment glossy chamfered Hero crystal terrace */}
       <group position={[0, 0, STAGE_RADII.heroArcZOffset]}>
         <mesh position={[0, 0.21, 0]}>
-          <cylinderGeometry args={[5.55, 5.95, 0.42, 16]} />
-          <meshStandardMaterial
+          <cylinderGeometry args={[5.56, 5.88, 0.42, 64]} />
+          <meshPhysicalMaterial
             ref={heroDeckMatRef}
             color={SCENE_THEME_PALETTES.light.stageBase}
-            roughness={0.28}
-            metalness={0.14}
-            transparent
-            opacity={0.9}
+            roughness={0.24}
+            metalness={0.1}
+            clearcoat={0.65}
+            clearcoatRoughness={0.16}
           />
         </mesh>
-
-        {/* Faceted lower crystal skirt beneath the floating sanctuary */}
-        <mesh position={[0, -0.18, 0]}>
-          <cylinderGeometry args={[5.82, 4.1, 0.38, 16]} />
-          <meshStandardMaterial
-            ref={heroRimMatRef}
+        <mesh position={[0, 0.39, 0]}>
+          <cylinderGeometry args={[5.62, 5.74, 0.06, 64]} />
+          <meshPhysicalMaterial
+            ref={heroChamferMatRef}
             color={SCENE_THEME_PALETTES.light.stageEdge}
-            roughness={0.42}
-            metalness={0.22}
+            roughness={0.22}
+            metalness={0.48}
+            clearcoat={0.5}
+            clearcoatRoughness={0.14}
+          />
+        </mesh>
+        <mesh position={[0, -0.18, 0]}>
+          <cylinderGeometry args={[5.82, 4.1, 0.38, 32]} />
+          <meshStandardMaterial
+            ref={heroSkirtMatRef}
+            color={SCENE_THEME_PALETTES.light.stageEdge}
+            roughness={0.36}
+            metalness={0.24}
             flatShading
             transparent
-            opacity={0.62}
+            opacity={0.74}
           />
         </mesh>
-
-        {/* Glowing sakura outer accent ring on Hero terrace rim */}
         <mesh position={[0, 0.43, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry
-            args={[STAGE_RADII.heroSanctuaryRing, 0.036, 14, 96]}
+            args={[STAGE_RADII.heroSanctuaryRing, 0.034, 14, 96]}
           />
           <meshStandardMaterial
             ref={sakuraRingMatRef}
             color={SCENE_THEME_PALETTES.light.sakuraPrimary}
             emissive={SCENE_THEME_PALETTES.light.sakuraPrimary}
-            emissiveIntensity={0.9}
-            roughness={0.25}
-            metalness={0.35}
+            emissiveIntensity={0.85}
+            roughness={0.22}
+            metalness={0.4}
           />
         </mesh>
-
-        {/* Delicate inner ice-blue compass accent ring */}
-        <mesh position={[0, 0.435, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.95, 0.018, 10, 72]} />
+        <mesh position={[0, 0.434, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.85, 0.018, 10, 72]} />
           <meshStandardMaterial
             ref={skyRingMatRef}
             color={SCENE_THEME_PALETTES.light.skyPrimary}
             emissive={SCENE_THEME_PALETTES.light.skyPrimary}
-            emissiveIntensity={0.8}
-            roughness={0.25}
-            metalness={0.35}
-          />
-        </mesh>
-
-        {/* Low-profile central crystal crest (never blocks camera sightlines) */}
-        <mesh position={[0, 0.44, 0]} scale={[1.15, 0.14, 1.15]}>
-          <octahedronGeometry args={[0.72, 0]} />
-          <meshStandardMaterial
-            color="#ffffff"
-            emissive="#ffafd9"
-            emissiveIntensity={0.42}
-            roughness={0.18}
-            metalness={0.2}
-            flatShading
-            transparent
-            opacity={0.85}
+            emissiveIntensity={0.75}
+            roughness={0.22}
+            metalness={0.4}
           />
         </mesh>
       </group>
 
-      {/* Outer floating Showcase crystalline orbit rings */}
+      {/* Theme-reactive outer floating satellite orbit rings */}
       <mesh position={[0, 0.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[STAGE_RADII.outerOrbitRing, 0.03, 12, 120]} />
+        <torusGeometry args={[STAGE_RADII.outerOrbitRing, 0.028, 12, 120]} />
         <meshStandardMaterial
-          color="#80dbff"
-          emissive="#38a3db"
-          emissiveIntensity={0.78}
-          roughness={0.25}
-          metalness={0.35}
+          ref={outerSkyRingMatRef}
+          color={SCENE_THEME_PALETTES.light.skyIce}
+          emissive={SCENE_THEME_PALETTES.light.skyPrimary}
+          emissiveIntensity={0.68}
+          roughness={0.24}
+          metalness={0.38}
           transparent
-          opacity={0.88}
+          opacity={0.84}
         />
       </mesh>
       <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry
-          args={[STAGE_RADII.outerOrbitRing + 0.42, 0.013, 10, 96]}
+          args={[STAGE_RADII.outerOrbitRing + 0.4, 0.013, 10, 96]}
         />
         <meshStandardMaterial
-          color="#ffafd9"
-          emissive="#e9536a"
-          emissiveIntensity={0.62}
-          roughness={0.3}
-          metalness={0.25}
+          ref={outerSakuraRingMatRef}
+          color={SCENE_THEME_PALETTES.light.sakuraGlow}
+          emissive={SCENE_THEME_PALETTES.light.sakuraPrimary}
+          emissiveIntensity={0.55}
+          roughness={0.28}
+          metalness={0.3}
           transparent
-          opacity={0.65}
+          opacity={0.62}
         />
       </mesh>
 
+      {enhanced && <StageArchitecture hasSelection={hasSelection} />}
       <StageUnderShards />
     </group>
   );

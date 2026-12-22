@@ -9,16 +9,16 @@ export interface FresnelMaterialOptions {
 }
 
 const FRESNEL_VERTEX = /* glsl */ `
-  varying vec3 vWorldNormal;
+  varying vec3 vViewNormal;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
 
   void main() {
     vLocalPos = position;
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
-    vViewDir = normalize(cameraPosition - worldPos.xyz);
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewNormal = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
   }
 `;
 
@@ -32,12 +32,12 @@ const FRESNEL_FRAGMENT = /* glsl */ `
   uniform float uOpacity;
   uniform float uDim;
 
-  varying vec3 vWorldNormal;
+  varying vec3 vViewNormal;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
 
   void main() {
-    vec3 n = normalize(vWorldNormal);
+    vec3 n = normalize(vViewNormal);
     vec3 v = normalize(vViewDir);
     float ndotv = clamp(abs(dot(n, v)), 0.0, 1.0);
     float fresnel = pow(1.0 - ndotv, 2.35);
@@ -50,17 +50,17 @@ const FRESNEL_FRAGMENT = /* glsl */ `
     vec3 highlight = mix(rimColor, vec3(1.0, 0.98, 1.0), fresnel * (0.28 + uSelected * 0.22));
     vec3 finalColor = highlight * intensity;
 
-    float coreTint = (0.07 + uHover * 0.06 + uSelected * 0.09) * (1.0 - fresnel);
-    float alpha = (fresnel * (0.64 + uHover * 0.24 + uSelected * 0.32) + coreTint)
-      * uOpacity * mix(0.84, 1.12, uThemeMix) * uDim;
+    float coreTint = (0.06 + uHover * 0.05 + uSelected * 0.08) * (1.0 - fresnel);
+    float alpha = (fresnel * (0.62 + uHover * 0.24 + uSelected * 0.3) + coreTint)
+      * uOpacity * mix(0.8, 1.1, uThemeMix) * uDim;
 
-    gl_FragColor = vec4(finalColor, clamp(alpha, 0.0, 0.94));
+    gl_FragColor = vec4(finalColor, clamp(alpha, 0.0, 0.92));
   }
 `;
 
 /**
- * Custom GLSL iridescent Sakura-Ice Fresnel rim shader for crystal exhibits.
- * Uses NormalBlending so rim vibrancy holds cleanly over both light and dark canvases.
+ * Custom GLSL iridescent Sakura-Ice Fresnel rim shader using view-space
+ * normalMatrix transforms so rims remain exact under non-uniform scales.
  */
 export function createFresnelMaterial(
   options: FresnelMaterialOptions,
@@ -75,7 +75,7 @@ export function createFresnelMaterial(
       uTime: { value: 0 },
       uHover: { value: 0 },
       uSelected: { value: 0 },
-      uOpacity: { value: options.opacity ?? 0.8 },
+      uOpacity: { value: options.opacity ?? 0.76 },
       uDim: { value: 1 },
     },
     transparent: true,
@@ -100,7 +100,6 @@ const FLOOR_VERTEX = /* glsl */ `
 const FLOOR_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uThemeMix;
-  uniform float uRadius;
   uniform float uHeroRing;
   uniform float uOuterRing;
   uniform vec3 uLightInner;
@@ -111,11 +110,12 @@ const FLOOR_FRAGMENT = /* glsl */ `
   uniform vec3 uDarkSakura;
   uniform vec3 uLightSky;
   uniform vec3 uDarkSky;
+  uniform vec3 uLightLatticeA;
+  uniform vec3 uLightLatticeB;
 
   varying vec2 vPlanePos;
   varying float vRadial;
 
-  // Crisp procedural hexagonal lattice distance for crystalline surface texture
   float hexEdge(vec2 p) {
     vec2 r = vec2(1.0, 1.7320508);
     vec2 h = r * 0.5;
@@ -123,7 +123,7 @@ const FLOOR_FRAGMENT = /* glsl */ `
     vec2 b = mod(p - h, r) - h;
     vec2 gv = dot(a, a) < dot(b, b) ? a : b;
     float edge = max(abs(gv.x), dot(abs(gv), normalize(r)));
-    return smoothstep(0.455, 0.495, edge);
+    return smoothstep(0.45, 0.492, edge);
   }
 
   void main() {
@@ -135,41 +135,36 @@ const FLOOR_FRAGMENT = /* glsl */ `
 
     vec3 base = mix(innerCol, outerCol, smoothstep(0.06, 0.88, vRadial));
 
-    // Gentle concentric crystal ripples radiating outward
     float rippleWave = 0.5 + 0.5 * sin(dist * 2.55 - uTime * 0.85);
     float rippleGlow = pow(rippleWave, 4.0) * (1.0 - smoothstep(0.18, 0.94, vRadial));
     vec3 rippleTint = mix(sakura, sky, smoothstep(0.25, 0.78, vRadial));
 
-    // Hexagonal crystal lattice + animated diagonal star shimmer
-    float grid = hexEdge(vPlanePos * 0.82);
+    float grid = hexEdge(vPlanePos * 0.84);
     float starPulse = 0.5 + 0.5 * sin(vPlanePos.x * 1.6 + vPlanePos.y * 1.4 - uTime * 1.3);
-    float latticeStrength = grid * mix(0.2, 0.36, uThemeMix) * (0.55 + 0.45 * starPulse);
+    vec3 lightLattice = mix(uLightLatticeA, uLightLatticeB, 0.45);
+    vec3 darkLattice = mix(sky, sakura, 0.45);
+    vec3 latticeCol = mix(lightLattice, darkLattice, uThemeMix);
+    float latticeStrength = grid * mix(0.26, 0.38, uThemeMix) * (0.6 + 0.4 * starPulse);
 
-    // Subtle luminous concentric guide rings for Hero terrace and Showcase orbit
     float heroTrack = exp(-pow((dist - uHeroRing) * 3.8, 2.0));
     float outerTrack = exp(-pow((dist - uOuterRing) * 3.4, 2.0));
     float coreHalo = exp(-dist * dist * 0.42);
 
     vec3 color = base;
-    color = mix(color, rippleTint, rippleGlow * mix(0.22, 0.34, uThemeMix));
-    color = mix(color, mix(sky, sakura, 0.45), latticeStrength);
-    color += sakura * heroTrack * mix(0.32, 0.55, uThemeMix);
-    color += sky * outerTrack * mix(0.28, 0.5, uThemeMix);
-    color += mix(sakura, vec3(1.0), 0.5) * coreHalo * mix(0.18, 0.28, uThemeMix);
+    color = mix(color, rippleTint, rippleGlow * mix(0.2, 0.34, uThemeMix));
+    color = mix(color, latticeCol, latticeStrength);
+    color += sakura * heroTrack * mix(0.28, 0.54, uThemeMix);
+    color += sky * outerTrack * mix(0.26, 0.48, uThemeMix);
+    color += mix(sakura, vec3(1.0), 0.45) * coreHalo * mix(0.14, 0.26, uThemeMix);
 
-    // Smooth radial alpha feathering so stage melts into .site-ambient with zero hard edge
     float outerFeather = smoothstep(1.0, 0.62, vRadial);
-    float baseAlpha = mix(0.76, 0.88, uThemeMix) * outerFeather;
-    float trackAlpha = (heroTrack * 0.25 + outerTrack * 0.22) * outerFeather;
+    float baseAlpha = mix(0.8, 0.88, uThemeMix) * outerFeather;
+    float trackAlpha = (heroTrack * 0.24 + outerTrack * 0.22) * outerFeather;
 
     gl_FragColor = vec4(color, clamp(baseAlpha + trackAlpha, 0.0, 0.94));
   }
 `;
 
-/**
- * Custom GLSL luminous crystal terrace floor with concentric ripples,
- * hexagonal star grid shimmer, and seamless radial alpha feathering.
- */
 export function createCrystalFloorMaterial(
   initialThemeMix: number,
 ): THREE.ShaderMaterial {
@@ -191,6 +186,8 @@ export function createCrystalFloorMaterial(
       uDarkSakura: { value: new THREE.Color(dark.sakuraPrimary) },
       uLightSky: { value: new THREE.Color(light.skyPrimary) },
       uDarkSky: { value: new THREE.Color(dark.skyPrimary) },
+      uLightLatticeA: { value: new THREE.Color('#6ea8d8') },
+      uLightLatticeB: { value: new THREE.Color('#d97ba0') },
     },
     transparent: true,
     depthWrite: false,
@@ -199,9 +196,15 @@ export function createCrystalFloorMaterial(
 
 const BEAM_VERTEX = /* glsl */ `
   varying vec2 vUv;
+  varying vec3 vViewNormal;
+  varying vec3 vViewDir;
+
   void main() {
     vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewNormal = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
   }
 `;
 
@@ -209,19 +212,28 @@ const BEAM_FRAGMENT = /* glsl */ `
   uniform vec3 uColor;
   uniform float uTime;
   uniform float uStrength;
+  uniform float uThemeMix;
+
   varying vec2 vUv;
+  varying vec3 vViewNormal;
+  varying vec3 vViewDir;
 
   void main() {
-    float verticalFade = pow(sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265), 1.45);
-    float band = 0.65 + 0.35 * sin(vUv.x * 18.8495 + uTime * 1.8 - vUv.y * 5.0);
-    float alpha = verticalFade * band * 0.24 * uStrength;
-    gl_FragColor = vec4(uColor * (1.05 + 0.25 * band), alpha);
+    // Soft volumetric cylindrical edge falloff dissolves sharp silhouette edges
+    float edgeFade = pow(abs(dot(normalize(vViewNormal), normalize(vViewDir))), 2.2);
+    float verticalFade = pow(sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265), 1.55);
+    float band = 0.68 + 0.32 * sin(vUv.x * 18.8495 + uTime * 1.6 - vUv.y * 4.5);
+    float maxAlpha = mix(0.11, 0.22, uThemeMix);
+    float alpha = edgeFade * verticalFade * band * maxAlpha * uStrength;
+
+    gl_FragColor = vec4(uColor * (1.02 + 0.18 * band), clamp(alpha, 0.0, 0.42));
   }
 `;
 
-/** Translucent crystalline spotlight column displayed on the active exhibit. */
+/** Volumetric crystalline spotlight column with view-angle edge falloff. */
 export function createSelectionBeamMaterial(
   color: string,
+  initialThemeMix = 0,
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: BEAM_VERTEX,
@@ -230,6 +242,7 @@ export function createSelectionBeamMaterial(
       uColor: { value: new THREE.Color(color) },
       uTime: { value: 0 },
       uStrength: { value: 0 },
+      uThemeMix: { value: initialThemeMix },
     },
     transparent: true,
     depthWrite: false,

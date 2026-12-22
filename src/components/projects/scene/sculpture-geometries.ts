@@ -128,10 +128,10 @@ function createObeliskGeometry(scale = 1): THREE.LatheGeometry {
  */
 export function createSculptureGeometrySet(): SculptureGeometrySet {
   const set = {
-    heroPlinth: new THREE.CylinderGeometry(0.92, 1.08, 0.42, 8),
-    heroPlinthCap: new THREE.CylinderGeometry(0.84, 0.92, 0.12, 8),
-    showcasePlinth: new THREE.CylinderGeometry(0.66, 0.78, 0.34, 6),
-    showcasePlinthCap: new THREE.CylinderGeometry(0.58, 0.66, 0.08, 6),
+    heroPlinth: new THREE.CylinderGeometry(0.92, 1.06, 0.44, 24),
+    heroPlinthCap: new THREE.CylinderGeometry(0.84, 0.92, 0.14, 24),
+    showcasePlinth: new THREE.CylinderGeometry(0.74, 0.86, 0.36, 24),
+    showcasePlinthCap: new THREE.CylinderGeometry(0.66, 0.74, 0.12, 24),
     plinthRing: new THREE.TorusGeometry(0.94, 0.026, 12, 48),
     underShard: new THREE.ConeGeometry(0.46, 0.68, 6),
     selectionHalo: new THREE.RingGeometry(1.08, 1.24, 48),
