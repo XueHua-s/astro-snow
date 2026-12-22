@@ -1,5 +1,6 @@
-import { PROJECT_DOMAIN_LABELS, type ProjectDomain } from '@/types/projects';
-import { PROJECT_DOMAINS, formatCompactCount } from './project-meta';
+import type { LiveStarsSource } from '@/types/projects';
+import { cn } from '@/lib/utils';
+import { formatCompactCount, formatSyncTimeLabel } from './project-meta';
 
 export type StageFallbackReason =
   | 'reduced-motion'
@@ -9,16 +10,14 @@ export type StageFallbackReason =
   | null;
 
 export interface StageHudHeaderProps {
-  totalRepos: number;
+  stageExhibitCount: number;
   totalStars: number;
-  activeDomain: ProjectDomain | 'all';
-  domainCounts: Record<ProjectDomain | 'all', number>;
-  onDomainChange: (domain: ProjectDomain | 'all') => void;
+  starsSource: LiveStarsSource;
+  starsSyncedAt?: string | null;
   viewMode: '3d' | 'lite';
   canUse3D: boolean;
   fallbackReason?: StageFallbackReason;
-  onToggleViewMode: () => void;
-  onResetCamera: () => void;
+  onSelectViewMode: (mode: '3d' | 'lite') => void;
 }
 
 function getFallbackHint(reason: StageFallbackReason): string | null {
@@ -34,136 +33,138 @@ function getFallbackHint(reason: StageFallbackReason): string | null {
   }
 }
 
+function getSyncMeta(
+  source: LiveStarsSource,
+  syncedAt?: string | null,
+): { dotClass: string; tooltip: string } {
+  const timeLabel = formatSyncTimeLabel(syncedAt);
+  if (source === 'live') {
+    return {
+      dotClass: 'bg-emerald-500',
+      tooltip: timeLabel
+        ? `GitHub 实时同步（${timeLabel}）`
+        : 'GitHub 实时同步',
+    };
+  }
+  if (source === 'cache') {
+    return {
+      dotClass: 'bg-emerald-500/80',
+      tooltip: timeLabel
+        ? `GitHub 同步缓存（${timeLabel}）`
+        : 'GitHub 同步缓存',
+    };
+  }
+  return {
+    dotClass: 'bg-foreground/30',
+    tooltip: timeLabel ? `构建期快照数据（${timeLabel}）` : '构建期快照数据',
+  };
+}
+
 export default function StageHudHeader({
-  totalRepos,
+  stageExhibitCount,
   totalStars,
-  activeDomain,
-  domainCounts,
-  onDomainChange,
+  starsSource,
+  starsSyncedAt,
   viewMode,
   canUse3D,
   fallbackReason = null,
-  onToggleViewMode,
-  onResetCamera,
+  onSelectViewMode,
 }: StageHudHeaderProps) {
   const isLiteMode = viewMode === 'lite';
   const fallbackHint = isLiteMode ? getFallbackHint(fallbackReason) : null;
+  const syncMeta = getSyncMeta(starsSource, starsSyncedAt);
 
   return (
     <header
       data-pagefind-ignore
-      className="glass glass-panel flex flex-col gap-3 px-5 py-4 md:px-4 md:py-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 md:gap-2">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="flex-center size-8 shrink-0 rounded-lg bg-[hsl(var(--glass-primary-hsl)/0.14)] text-[hsl(var(--glass-primary-hsl))]"
-              aria-hidden="true">
-              <i className="fa-solid fa-cubes text-sm" />
-            </span>
-            <h1 className="text-lg font-bold tracking-wide text-foreground md:text-base">
-              开源工坊 · 3D 项目展台
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="glass-tint inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium text-foreground">
-              <i
-                className="fa-solid fa-layer-group text-[11px] text-[hsl(var(--glass-primary-hsl))]"
-                aria-hidden="true"
-              />
-              {totalRepos} 展品
-            </span>
-            {totalStars > 0 && (
-              <span className="glass-tint inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium text-foreground">
-                <i
-                  className="fa-solid fa-star text-[11px] text-amber-500"
-                  aria-hidden="true"
-                />
-                {formatCompactCount(totalStars)}
-              </span>
-            )}
-            {fallbackHint && (
-              <span className="text-muted-foreground inline-flex items-center gap-1 px-1.5 text-xs md:hidden">
-                <i
-                  className="fa-solid fa-circle-info text-[11px]"
-                  aria-hidden="true"
-                />
-                {fallbackHint}
-              </span>
-            )}
-          </div>
+      className="glass glass-panel projects-hud-header flex flex-wrap items-center justify-between gap-2.5 px-5 py-3 md:px-3.5 md:py-2.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5 md:gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="flex-center size-7 shrink-0 rounded-lg bg-[hsl(var(--glass-primary-hsl)/0.14)] text-[hsl(var(--glass-primary-hsl))]"
+            aria-hidden="true">
+            <i className="fa-solid fa-cubes text-xs" />
+          </span>
+          <h1 className="truncate text-base font-bold tracking-wide text-foreground md:text-sm">
+            开源工坊 · 3D 项目展台
+          </h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          {viewMode === '3d' && (
-            <button
-              type="button"
-              onClick={onResetCamera}
-              className="projects-chip px-3 py-1.5 text-xs font-medium"
-              aria-label="重置 3D 视角">
-              <i
-                className="fa-solid fa-rotate-left text-[11px]"
-                aria-hidden="true"
-              />
-              <span className="xs:hidden">重置视角</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onToggleViewMode}
-            disabled={!canUse3D && isLiteMode}
-            aria-pressed={isLiteMode}
-            aria-label={
-              isLiteMode ? '切换为 3D 展台视图' : '切换为 2D 轻量视图'
-            }
-            title={
-              !canUse3D && isLiteMode
-                ? (fallbackHint ?? '当前展示 2D 轻量视图')
-                : isLiteMode
-                  ? '切换至交互式 3D 晶体展台'
-                  : '切换至低开销 2D 轻量视图'
-            }
-            className="projects-chip px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-65">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="glass-tint inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium text-foreground">
             <i
-              className={
-                isLiteMode
-                  ? 'fa-solid fa-cube text-[11px]'
-                  : 'fa-solid fa-table-cells-large text-[11px]'
-              }
+              className="fa-solid fa-layer-group text-[10px] text-[hsl(var(--glass-primary-hsl))]"
               aria-hidden="true"
             />
-            <span>
-              {isLiteMode
-                ? canUse3D
-                  ? '3D 展台'
-                  : '2D 轻量视图'
-                : '2D 轻量视图'}
+            {stageExhibitCount} 件 3D 展品
+          </span>
+
+          {totalStars > 0 && (
+            <span
+              title={syncMeta.tooltip}
+              data-stars-source={starsSource}
+              className="glass-tint inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium text-foreground">
+              <i
+                className="fa-solid fa-star text-[10px] text-amber-500"
+                aria-hidden="true"
+              />
+              <span>{formatCompactCount(totalStars)}</span>
+              <span
+                className={cn(
+                  'inline-block size-1.5 shrink-0 rounded-full',
+                  syncMeta.dotClass,
+                )}
+                aria-hidden="true"
+              />
+              <span className="sr-only">{syncMeta.tooltip}</span>
             </span>
-          </button>
+          )}
+
+          {fallbackHint && (
+            <span className="inline-flex items-center gap-1 px-1 text-xs text-muted-foreground md:hidden">
+              <i
+                className="fa-solid fa-circle-info text-[11px]"
+                aria-hidden="true"
+              />
+              {fallbackHint}
+            </span>
+          )}
         </div>
       </div>
 
       <div
         role="group"
-        aria-label="按技术领域筛选项目"
-        className="projects-scroll-strip flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        {PROJECT_DOMAINS.map((domain) => {
-          const isActive = activeDomain === domain;
-          const count = domainCounts[domain];
-          return (
-            <button
-              key={domain}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onDomainChange(domain)}
-              className="projects-chip shrink-0 px-3 py-1 text-xs font-medium">
-              <span>{PROJECT_DOMAIN_LABELS[domain]}</span>
-              {count > 0 && <span className="opacity-75">{count}</span>}
-            </button>
-          );
-        })}
+        aria-label="视图模式切换"
+        className="projects-segmented-control glass-tint inline-flex shrink-0 items-center gap-0.5 rounded-full p-0.5">
+        <button
+          type="button"
+          disabled={!canUse3D}
+          aria-pressed={viewMode === '3d'}
+          aria-label="切换为 3D 展台视图"
+          title={
+            canUse3D
+              ? '切换至交互式 3D 晶体展台'
+              : (fallbackHint ?? '当前环境不支持 3D 展台')
+          }
+          onClick={() => onSelectViewMode('3d')}
+          className="projects-segment-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50">
+          <i className="fa-solid fa-cube text-[11px]" aria-hidden="true" />
+          <span>3D 展台</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={isLiteMode}
+          aria-label="切换为 2D 视图"
+          title="切换至低开销 2D 轻量视图"
+          onClick={() => onSelectViewMode('lite')}
+          className="projects-segment-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap">
+          <i
+            className="fa-solid fa-table-cells-large text-[11px]"
+            aria-hidden="true"
+          />
+          <span>2D 视图</span>
+        </button>
       </div>
     </header>
   );

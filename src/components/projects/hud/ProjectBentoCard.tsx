@@ -42,18 +42,28 @@ export default function ProjectBentoCard({
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
               <ProjectTinyIcon
                 src={project.icon}
                 alt=""
                 accentColor={project.accentColor}
+                size="lg"
               />
               <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-[hsl(var(--glass-primary-hsl))]">
                 {project.displayName}
               </h3>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-medium">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[11px] font-medium">
+              {project.isStageExhibit && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--shoka-blue)/0.14)] px-2 py-0.5 text-blue">
+                  <i
+                    className="fa-solid fa-cube text-[9px]"
+                    aria-hidden="true"
+                  />
+                  3D 展品
+                </span>
+              )}
               <span className="rounded-full bg-[hsl(var(--glass-primary-hsl)/0.14)] px-2 py-0.5 text-[hsl(var(--glass-primary-hsl))]">
                 {TIER_LABELS[project.tier]}
               </span>
@@ -73,7 +83,7 @@ export default function ProjectBentoCard({
             {project.highlights.slice(0, 2).map((point) => (
               <li key={point} className="flex items-start gap-1.5">
                 <i
-                  className="fa-solid fa-diamond mt-1 text-[6px] text-[hsl(var(--glass-primary-hsl))]"
+                  className="fa-solid fa-diamond mt-1 shrink-0 text-[6px] text-[hsl(var(--glass-primary-hsl))]"
                   aria-hidden="true"
                 />
                 <span className="line-clamp-1">{point}</span>

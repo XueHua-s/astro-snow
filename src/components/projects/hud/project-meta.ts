@@ -45,6 +45,12 @@ export function formatPushedMonth(iso?: string | null): string | null {
   return parsed.isValid() ? parsed.format('YYYY-MM') : null;
 }
 
+export function formatSyncTimeLabel(iso?: string | null): string | null {
+  if (!iso?.trim()) return null;
+  const parsed = dayjs(iso);
+  return parsed.isValid() ? parsed.format('MM-DD HH:mm') : null;
+}
+
 export function sanitizeHref(
   url?: string | null,
   options?: { allowRelative?: boolean },
@@ -71,6 +77,17 @@ export function sanitizeHref(
 
 export function isExternalHref(href: string): boolean {
   return href.startsWith('http://') || href.startsWith('https://');
+}
+
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  );
 }
 
 export interface NormalizedLanguageSlice {

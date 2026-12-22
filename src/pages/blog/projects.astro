@@ -12,20 +12,20 @@ const siteStats = await getSiteStats();
 
 const title = `项目 | ${blogLayoutConfig.title}`;
 const description =
-  '雪花の开源工坊：交互式 3D 项目展台与开源作品目录，展示 WASM 高性能计算、AI Agent、ACG Web 与系统底层项目。';
+  '雪花の开源工坊：交互式 3D 项目展台与个人作品全览，展示 WASM 高性能计算、AI Agent、ACG Web 与系统底层项目。';
 const semanticProjects = [...pageData.hero, ...pageData.showcase];
 ---
 
 <Layout title={title} description={description} solidHeader={true}>
   <div
-    class="projects-page-shell mx-auto flex w-full max-w-7xl grow flex-col gap-8 px-6 pt-20 pb-6 md:px-3 md:pt-[5.5rem]">
+    class="projects-page-shell mx-auto flex w-full max-w-7xl grow flex-col gap-6 px-6 pt-20 pb-6 md:px-3 md:pt-[5.5rem]">
     <ProjectsExperience client:load data={pageData} />
 
     <noscript>
       <section
-        aria-label="开源项目语义目录"
+        aria-label="个人作品语义目录"
         class="glass glass-panel flex flex-col gap-4 p-5">
-        <h2 class="text-lg font-bold text-foreground">开源项目目录</h2>
+        <h2 class="text-lg font-bold text-foreground">个人作品全览</h2>
         {
           semanticProjects.length > 0 ? (
             <ul class="flex flex-col gap-2 text-sm">

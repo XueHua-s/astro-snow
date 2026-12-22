@@ -1,13 +1,25 @@
-import type { ResolvedProject } from '@/types/projects';
 import { cn } from '@/lib/utils';
+import type { InspectableItem } from './inspectable';
 import {
   formatCompactCount,
   formatPushedMonth,
   normalizeLanguageShares,
 } from './project-meta';
 
+type MetaProject = Pick<
+  InspectableItem,
+  | 'stars'
+  | 'forks'
+  | 'latestRelease'
+  | 'primaryLanguage'
+  | 'license'
+  | 'pushedAt'
+>;
+
+type LanguageProject = Pick<InspectableItem, 'languages' | 'primaryLanguage'>;
+
 interface ProjectMetaPillsProps {
-  project: ResolvedProject;
+  project: MetaProject;
   showExtended?: boolean;
 }
 
@@ -42,18 +54,22 @@ export function ProjectMetaPills({
         </span>
       )}
       {project.latestRelease && (
-        <span className={cn(pillClass, 'font-medium text-foreground')}>
+        <span
+          title={project.latestRelease}
+          className={cn(pillClass, 'min-w-0 font-medium text-foreground')}>
           <i
-            className="fa-solid fa-tag text-[9px] text-[hsl(var(--glass-primary-hsl))]"
+            className="fa-solid fa-tag shrink-0 text-[9px] text-[hsl(var(--glass-primary-hsl))]"
             aria-hidden="true"
           />
-          {project.latestRelease}
+          <span className="max-w-[132px] truncate">
+            {project.latestRelease}
+          </span>
         </span>
       )}
       {project.primaryLanguage && (
         <span className={cn(pillClass, 'gap-1.5 text-foreground')}>
           <span
-            className="size-1.5 rounded-full"
+            className="size-1.5 shrink-0 rounded-full"
             style={{ backgroundColor: project.primaryLanguage.color }}
             aria-hidden="true"
           />
@@ -82,7 +98,7 @@ export function ProjectMetaPills({
 }
 
 interface ProjectLanguageBarProps {
-  project: ResolvedProject;
+  project: LanguageProject;
   showLegend?: boolean;
 }
 

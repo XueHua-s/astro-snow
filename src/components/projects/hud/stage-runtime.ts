@@ -1,10 +1,16 @@
 import type { ComponentType } from 'react';
 import { supportsWebGL2 } from '@/lib/projects/capability';
-import type { DioramaCanvasProps } from '@/types/projects';
+import type { StageDioramaProps } from '@/types/projects';
 
-export type DioramaLoader = () => Promise<{
-  default: ComponentType<DioramaCanvasProps>;
+export type StageDioramaLoader = () => Promise<{
+  default: ComponentType<StageDioramaProps>;
 }>;
+
+// FIXED: Stage 3 wires this single line to `() => import('../scene/StageDioramaCanvas')`
+// after merging `scene-coder`'s sibling share branch.
+// STAGE-3-WIRE: () => import('../scene/StageDioramaCanvas')
+export const defaultLoadStageDiorama: StageDioramaLoader | undefined =
+  undefined;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -32,22 +38,22 @@ export function defaultCheckWebGL(): boolean {
   return cachedWebGLSupport;
 }
 
-const dioramaPromiseCache = new WeakMap<
-  DioramaLoader,
-  Promise<ComponentType<DioramaCanvasProps>>
+const stageDioramaPromiseCache = new WeakMap<
+  StageDioramaLoader,
+  Promise<ComponentType<StageDioramaProps>>
 >();
 
-export function getDioramaPromise(
-  loader: DioramaLoader,
-): Promise<ComponentType<DioramaCanvasProps>> {
-  const cached = dioramaPromiseCache.get(loader);
+export function getStageDioramaPromise(
+  loader: StageDioramaLoader,
+): Promise<ComponentType<StageDioramaProps>> {
+  const cached = stageDioramaPromiseCache.get(loader);
   if (cached) return cached;
   const promise = loader()
     .then((mod) => mod.default)
     .catch((error: unknown) => {
-      dioramaPromiseCache.delete(loader);
+      stageDioramaPromiseCache.delete(loader);
       throw error;
     });
-  dioramaPromiseCache.set(loader, promise);
+  stageDioramaPromiseCache.set(loader, promise);
   return promise;
 }
