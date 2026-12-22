@@ -6,10 +6,11 @@ export const PIN_LAYOUT = {
   bottomClearance: 62,
   edgePadding: 8,
   defaultHalfWidth: 68,
-  // FIXED: Match real StageOverlayControls bounds (~344px wide, ~82px tall
-  // including the desktop interaction hint pill) plus breathing room.
-  topLeftSafeX: 356,
-  topLeftSafeY: 92,
+  // FIXED: Match upgraded prominent StageOverlayControls bounds (~408px wide
+  // including labeled 重置视角 + 32px zoom controls + scope group, ~88px tall
+  // with desktop interaction hint pill) plus breathing room.
+  topLeftSafeX: 430,
+  topLeftSafeY: 98,
 } as const;
 
 export interface PinLayoutCandidate {

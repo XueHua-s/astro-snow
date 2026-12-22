@@ -110,11 +110,12 @@ export default function SceneLighting({
       targetMixRef.current = nextMix;
 
       // FIXED: Snap lights, IBL exposure, fog, and shaders synchronously for
-      // View Transition clip-path snapshots.
+      // View Transition clip-path snapshots without scheduling extra frames.
       if (document.documentElement.classList.contains('theme-transition')) {
         applyLightsAndFog(nextMix);
         themeBridge.emitSnap(nextMix);
         gl.render(scene, camera);
+        return;
       }
       invalidate();
     };

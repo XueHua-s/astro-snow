@@ -39,37 +39,50 @@ export default function StageOverlayControls({
       <div
         data-pagefind-ignore
         className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 md:gap-1.5">
+          {/* High-contrast elevated camera toolbar for first-glance discoverability */}
           <div
             role="group"
             aria-label="3D 视角控制"
-            className="glass glass-control pointer-events-auto inline-flex items-center gap-0.5 p-1">
+            className="glass glass-control pointer-events-auto inline-flex items-center gap-1 rounded-xl border border-[hsl(var(--glass-primary-hsl)/0.42)] bg-background/85 p-1 shadow-[0_6px_20px_-6px_hsl(var(--glass-primary-hsl)/0.38)] backdrop-blur-md dark:border-[hsl(var(--glass-primary-hsl)/0.48)] dark:bg-background/80 dark:shadow-[0_6px_22px_-6px_hsl(var(--glass-primary-hsl)/0.48)]">
             <button
               type="button"
               onClick={onResetCamera}
-              aria-label="重置 3D 视角"
+              aria-label="重置视角 (R)"
               title="重置视角 (R)"
-              className="projects-stage-tool-btn flex-center size-7 rounded-lg">
+              className="projects-stage-tool-btn inline-flex h-8 items-center gap-1.5 rounded-lg border border-[hsl(var(--glass-primary-hsl)/0.44)] bg-[hsl(var(--glass-primary-hsl)/0.14)] px-2.5 text-xs font-semibold whitespace-nowrap text-[hsl(var(--glass-primary-hsl))] shadow-sm hover:border-[hsl(var(--glass-primary-hsl)/0.72)] hover:bg-[hsl(var(--glass-primary-hsl)/0.24)] active:scale-[0.98] dark:bg-[hsl(var(--glass-primary-hsl)/0.22)] dark:hover:bg-[hsl(var(--glass-primary-hsl)/0.32)] md:h-7 md:gap-1 md:px-2 md:text-[11px]">
               <i
-                className="fa-solid fa-rotate-left text-[11px]"
+                className="fa-solid fa-rotate-left text-[12px] md:text-[11px]"
+                aria-hidden="true"
+              />
+              <span className="md:hidden">重置视角</span>
+              <span className="hidden md:inline">重置</span>
+            </button>
+            <span
+              aria-hidden="true"
+              className="mx-0.5 h-5 w-px shrink-0 bg-foreground/20 md:h-4"
+            />
+            <button
+              type="button"
+              onClick={onZoomIn}
+              aria-label="放大视角"
+              title="放大视角"
+              className="projects-stage-tool-btn flex-center size-8 rounded-lg border border-foreground/20 bg-foreground/[0.08] text-foreground shadow-sm hover:border-[hsl(var(--glass-primary-hsl)/0.55)] hover:bg-[hsl(var(--glass-primary-hsl)/0.16)] hover:text-[hsl(var(--glass-primary-hsl))] active:scale-[0.96] dark:border-foreground/25 dark:bg-foreground/[0.12] md:size-7">
+              <i
+                className="fa-solid fa-plus text-[15px] md:text-[13px]"
                 aria-hidden="true"
               />
             </button>
             <button
               type="button"
-              onClick={onZoomIn}
-              aria-label="放大 3D 视角"
-              title="放大视角"
-              className="projects-stage-tool-btn flex-center size-7 rounded-lg">
-              <i className="fa-solid fa-plus text-[11px]" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
               onClick={onZoomOut}
-              aria-label="缩小 3D 视角"
+              aria-label="缩小视角"
               title="缩小视角"
-              className="projects-stage-tool-btn flex-center size-7 rounded-lg">
-              <i className="fa-solid fa-minus text-[11px]" aria-hidden="true" />
+              className="projects-stage-tool-btn flex-center size-8 rounded-lg border border-foreground/20 bg-foreground/[0.08] text-foreground shadow-sm hover:border-[hsl(var(--glass-primary-hsl)/0.55)] hover:bg-[hsl(var(--glass-primary-hsl)/0.16)] hover:text-[hsl(var(--glass-primary-hsl))] active:scale-[0.96] dark:border-foreground/25 dark:bg-foreground/[0.12] md:size-7">
+              <i
+                className="fa-solid fa-minus text-[15px] md:text-[13px]"
+                aria-hidden="true"
+              />
             </button>
           </div>
 

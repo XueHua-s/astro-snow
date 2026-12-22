@@ -33,16 +33,15 @@ import {
   useIsStagePinsSuppressed,
   type StagePinElementMap,
 } from './StageProjectedPins';
-import { DprGovernorDriver, useIsDocumentHidden } from './StageRuntimeDrivers';
+import {
+  DprGovernorDriver,
+  useIsStageRuntimePaused,
+} from './StageRuntimeDrivers';
 import StageSculptures from './StageSculptures';
 
 const MISS_DRAG_THRESHOLD_PX = 6;
 
-/**
- * Museum-grade 3D Crystal Diorama Stage powering 9 curated GLB icon exhibits,
- * procedural RoomEnvironment IBL, 3-tier contact shadows, and asymmetric-frustum
- * camera framing for the right-hand In-Stage Spatial Inspector.
- */
+/** 3D Sakura-Snow Sanctuary stage with GLB exhibits, IBL, and inspector framing. */
 const StageDioramaCanvas: FC<StageDioramaProps> = ({
   exhibits,
   activeScope,
@@ -66,7 +65,7 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
   const [isInViewport, setIsInViewport] = useState(true);
   const [contextLost, setContextLost] = useState(false);
 
-  const isTabHidden = useIsDocumentHidden();
+  const isRuntimePaused = useIsStageRuntimePaused();
   const pinsSuppressed = useIsStagePinsSuppressed(selectedExhibitId);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -178,23 +177,23 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
   }, []);
 
   const handlePointerDownCapture = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
-      pointerDownRef.current = { x: event.clientX, y: event.clientY };
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      pointerDownRef.current = { x: e.clientX, y: e.clientY };
     },
     [],
   );
 
   const handlePointerMissed = useCallback(
-    (event: MouseEvent) => {
+    (e: MouseEvent) => {
       if (selectedExhibitId === null) return;
       const down = pointerDownRef.current;
       pointerDownRef.current = null;
-      if (down) {
-        const moved = Math.hypot(
-          event.clientX - down.x,
-          event.clientY - down.y,
-        );
-        if (moved > MISS_DRAG_THRESHOLD_PX) return;
+      if (
+        down &&
+        Math.hypot(e.clientX - down.x, e.clientY - down.y) >
+          MISS_DRAG_THRESHOLD_PX
+      ) {
+        return;
       }
       onSelectExhibit(null);
     },
@@ -205,7 +204,7 @@ const StageDioramaCanvas: FC<StageDioramaProps> = ({
     if (selectedExhibitId !== null) onSelectExhibit(null);
   }, [onSelectExhibit, selectedExhibitId]);
 
-  const isRunning = !paused && !isTabHidden && isInViewport && !contextLost;
+  const isRunning = !paused && !isRuntimePaused && isInViewport && !contextLost;
 
   return (
     <div

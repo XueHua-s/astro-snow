@@ -160,16 +160,16 @@ describe('pin-layout safe zone, top-edge non-stacking, and horizontal clamping',
     );
   });
 
-  it('pushes pins outside the expanded 356x92 top-left safe zone accounting for half-width', () => {
-    // Anchor at x=400 is > 356, but left edge (400 - 70 = 330) intrudes on StageOverlayControls
-    expect(hitsTopLeftSafeZone(400, 70, 70)).toBe(true);
-    expect(hitsTopLeftSafeZone(430, 70, 70)).toBe(false);
+  it('pushes pins outside the expanded 430x98 top-left safe zone accounting for half-width', () => {
+    // Anchor at x=470 is > 430, but left edge (470 - 70 = 400) intrudes on StageOverlayControls
+    expect(hitsTopLeftSafeZone(470, 70, 70)).toBe(true);
+    expect(hitsTopLeftSafeZone(510, 70, 70)).toBe(false);
 
     const laidOut = layoutProjectedPins(
       [
         { id: 'inside-1', x: 180, y: 42, distance: 10, halfWidth: 68 },
         { id: 'inside-2', x: 205, y: 58, distance: 11, halfWidth: 68 },
-        { id: 'edge-intrude', x: 395, y: 65, distance: 12, halfWidth: 70 },
+        { id: 'edge-intrude', x: 465, y: 65, distance: 12, halfWidth: 70 },
       ],
       { width: 1200, height: 640 },
     );
@@ -274,11 +274,13 @@ describe('sanctuary world GLB materials & dual-theme slot calibration', () => {
     const daySakuraGlow = sakuraLight.emissiveIntensity;
     expect(water.transparent).toBe(true);
 
-    // Dark Mode: radiant lantern glow + moonlit rose-pink blossom sheen
+    // Dark Mode: radiant lantern glow + moonlit rose-pink blossom luminosity
     syncGlbMaterialBindings(bindings, 1, 0, 0, 1);
     expect(lantern.emissiveIntensity).toBeGreaterThan(dayLanternGlow * 2);
     expect(sakuraLight.emissiveIntensity).toBeGreaterThan(daySakuraGlow);
-    expect(sakuraLight.sheen).toBeGreaterThan(0);
+    expect(porcelain).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(cliff).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect(cliff).not.toBeInstanceOf(THREE.MeshPhysicalMaterial);
 
     // Non-world GLB (pedestal/icon) keeps accent-driven MAT_EMISSIVE_TRIM
     const iconRoot = new THREE.Group();

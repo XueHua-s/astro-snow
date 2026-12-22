@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SCENE_THEME_PALETTES } from '@/lib/projects/scene-theme';
 import {
-  createWorldSlotBinding,
+  createWorldSlotMaterial,
   resolveWorldSlotKey,
   syncWorldSlotBindings,
   type WorldSlotBinding,
@@ -20,7 +20,7 @@ export interface GlbEmissiveBinding {
 }
 
 export interface GlbMaterialBindings {
-  readonly allCloned: THREE.MeshPhysicalMaterial[];
+  readonly allCloned: THREE.MeshStandardMaterial[];
   readonly porcelain: THREE.MeshPhysicalMaterial[];
   readonly metals: GlbEnamelBinding[];
   readonly enamels: GlbEnamelBinding[];
@@ -82,24 +82,26 @@ function createUpgradedMaterial(
   raw: THREE.Material,
   options: UpgradeGlbMaterialsOptions,
   bindings: GlbMaterialBindings,
-): THREE.MeshPhysicalMaterial {
+): THREE.MeshStandardMaterial {
   const source =
     raw instanceof THREE.MeshStandardMaterial
       ? raw
       : new THREE.MeshStandardMaterial({ color: '#e5edf9' });
-  const upgraded = new THREE.MeshPhysicalMaterial();
-  upgraded.name = raw.name;
-  copyCommonMaps(source, upgraded);
 
   const worldSlotKey = resolveWorldSlotKey(
     raw.name || '',
     Boolean(options.worldPalette),
   );
   if (worldSlotKey) {
-    bindings.worldSlots.push(createWorldSlotBinding(worldSlotKey, upgraded));
-    bindings.allCloned.push(upgraded);
-    return upgraded;
+    const binding = createWorldSlotMaterial(worldSlotKey, source);
+    bindings.worldSlots.push(binding);
+    bindings.allCloned.push(binding.material);
+    return binding.material;
   }
+
+  const upgraded = new THREE.MeshPhysicalMaterial();
+  upgraded.name = raw.name;
+  copyCommonMaps(source, upgraded);
 
   const slot = classifyMaterialSlot(raw.name || '');
   const accent = new THREE.Color(options.accentColor || '#e9536a');
@@ -197,7 +199,7 @@ export function upgradeGlbMaterials(
     emissives: [],
     worldSlots: [],
   };
-  const replaced = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
+  const replaced = new Map<THREE.Material, THREE.MeshStandardMaterial>();
 
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh) || !node.material) return;

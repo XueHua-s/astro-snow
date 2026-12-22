@@ -22,12 +22,50 @@ function getServerHidden(): boolean {
   return false;
 }
 
-export function useIsDocumentHidden(): boolean {
-  return useSyncExternalStore(
+function subscribeThemeTransition(onChange: () => void): () => void {
+  if (
+    typeof document === 'undefined' ||
+    typeof MutationObserver === 'undefined'
+  ) {
+    return () => {};
+  }
+  const root = document.documentElement;
+  let last = root.classList.contains('theme-transition');
+  const observer = new MutationObserver(() => {
+    const next = root.classList.contains('theme-transition');
+    if (next !== last) {
+      last = next;
+      onChange();
+    }
+  });
+  observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+
+function getIsThemeTransitioning(): boolean {
+  return typeof document !== 'undefined'
+    ? document.documentElement.classList.contains('theme-transition')
+    : false;
+}
+
+/**
+ * Returns true whenever the continuous WebGL frameloop should yield — either
+ * when the browser tab is hidden or while `html.theme-transition` captures its
+ * View Transition snapshot & circular reveal (SceneLighting renders the exact
+ * snapped post-toggle frame synchronously).
+ */
+export function useIsStageRuntimePaused(): boolean {
+  const isHidden = useSyncExternalStore(
     subscribeVisibility,
     getIsDocumentHidden,
     getServerHidden,
   );
+  const isThemeTransitioning = useSyncExternalStore(
+    subscribeThemeTransition,
+    getIsThemeTransitioning,
+    getServerHidden,
+  );
+  return isHidden || isThemeTransitioning;
 }
 
 export function DprGovernorDriver({

@@ -96,10 +96,12 @@
 .projects-chip,
 .projects-dock-item,
 .projects-segment-btn,
-.projects-stage-tool-btn,
 .projects-dock-chevron,
 .projects-cta-secondary {
   color: hsl(var(--foreground));
+  transition: all 160ms ease;
+}
+.projects-stage-tool-btn {
   transition: all 160ms ease;
 }
 .projects-chip,
@@ -133,7 +135,6 @@
   cursor: default;
 }
 .projects-segment-btn:not([aria-pressed='true']):not(:disabled):hover,
-.projects-stage-tool-btn:hover,
 .projects-dock-chevron:not(:disabled):hover {
   background: hsl(var(--glass-surface-hsl) / 0.12);
 }

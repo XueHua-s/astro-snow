@@ -35,8 +35,9 @@ export interface SceneRigRefs {
 const { light, dark } = SCENE_THEME_PALETTES;
 
 /**
- * 5-point sanctuary fill rig pairing cool sky/sakura wrap with subtle Torii
- * lantern warmth, front step lantern glow, and underside cliff crystal bounce.
+ * Lean 3-point sanctuary fill rig (sakura wrap, sky wrap, and warm Torii
+ * lantern glow) paired with hemisphere ground-bounce so cliffs and canopies
+ * stay vivid at minimal per-pixel PBR shader cost.
  */
 export const SANCTUARY_POINT_LIGHTS: readonly AccentPointLightSpec[] = [
   {
@@ -57,26 +58,10 @@ export const SANCTUARY_POINT_LIGHTS: readonly AccentPointLightSpec[] = [
   },
   {
     key: 'torii',
-    position: [0, 2.8, -7.6],
-    colors: ['#fff2e2', '#ffc88a'],
-    intensities: [0.25, 2.2],
-    distance: 12,
-    decay: 1.55,
-  },
-  {
-    key: 'lantern',
-    position: [0, 1.8, 4.4],
-    colors: ['#fff0d8', '#ffbe73'],
-    intensities: [0.16, 1.8],
-    distance: 12,
-    decay: 1.55,
-  },
-  {
-    key: 'under',
-    position: [0, -2.8, 2.4],
-    colors: ['#9ad8ff', '#4ec8ff'],
-    intensities: [0.85, 1.5],
-    distance: 16,
+    position: [0, 3.0, -6.4],
+    colors: ['#fff2e2', '#ffc580'],
+    intensities: [0.28, 2.35],
+    distance: 18,
     decay: 1.45,
   },
 ];

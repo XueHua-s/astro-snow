@@ -131,18 +131,21 @@ const GITHUB_UPSTREAM_STUB: Readonly<
 interface GlbResponseTracker {
   loaded: Set<string>;
   failed: string[];
+  requested: Set<string>;
 }
 
 function attachGlbResponseTracker(page: Page): GlbResponseTracker {
   const tracker: GlbResponseTracker = {
     loaded: new Set<string>(),
     failed: [],
+    requested: new Set<string>(),
   };
   page.on('response', (response) => {
     const url = response.url();
     const match = url.match(/\/models\/projects\/([^/?#]+\.glb)(?:$|[?#])/);
     if (!match) return;
     const filename = match[1];
+    tracker.requested.add(filename);
     if (response.status() === 200 || response.status() === 304) {
       tracker.loaded.add(filename);
     } else {
@@ -275,6 +278,7 @@ async function waitForAllGlbModelsLoaded(
     .toBe(EXPECTED_GLB_FILES.length);
 
   expect(tracker.failed).toEqual([]);
+  expect(tracker.requested.has('stage-arch-pillar.glb')).toBe(false);
   for (const filename of EXPECTED_GLB_FILES) {
     expect(tracker.loaded.has(filename), `missing GLB ${filename}`).toBe(true);
   }
@@ -351,6 +355,39 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
 
     await waitForAllGlbModelsLoaded(page, glbTracker);
 
+    // Verify generous spacing between StageHudHeader and 3D stage frame (>= 24px desktop)
+    const stageFrame = page.locator('.projects-stage-frame');
+    const [hudRect, stageRect] = await Promise.all([
+      page.locator('.projects-hud-header').boundingBox(),
+      stageFrame.boundingBox(),
+    ]);
+    expect(hudRect).not.toBeNull();
+    expect(stageRect).not.toBeNull();
+    expect(
+      stageRect!.y - (hudRect!.y + hudRect!.height),
+    ).toBeGreaterThanOrEqual(24);
+
+    // Verify prominent top-left camera controls (labeled 重置视角 + larger 放大/缩小 buttons)
+    const cameraGroup = page.getByRole('group', { name: '3D 视角控制' });
+    const resetBtn = cameraGroup.getByRole('button', { name: /重置视角/ });
+    const zoomInBtn = cameraGroup.getByRole('button', { name: '放大视角' });
+    const zoomOutBtn = cameraGroup.getByRole('button', { name: '缩小视角' });
+    await expect(resetBtn).toBeVisible();
+    await expect(resetBtn).toContainText('重置视角');
+    await expect(zoomInBtn).toBeVisible();
+    await expect(zoomOutBtn).toBeVisible();
+    const [resetBox, zoomInBox, zoomOutBox] = await Promise.all([
+      resetBtn.boundingBox(),
+      zoomInBtn.boundingBox(),
+      zoomOutBtn.boundingBox(),
+    ]);
+    expect(resetBox!.width).toBeGreaterThanOrEqual(72);
+    expect(resetBox!.height).toBeGreaterThanOrEqual(30);
+    expect(zoomInBox!.width).toBeGreaterThanOrEqual(30);
+    expect(zoomInBox!.height).toBeGreaterThanOrEqual(30);
+    expect(zoomOutBox!.width).toBeGreaterThanOrEqual(30);
+    expect(zoomOutBox!.height).toBeGreaterThanOrEqual(30);
+
     const hintPill = page.getByText('拖拽旋转 · ⌘/Ctrl 滚轮缩放 · 点击展品');
     const stageDock = page.getByRole('navigation', {
       name: '展台项目快速跳转',
@@ -364,6 +401,30 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     expect(hintBox).not.toBeNull();
     expect(dockBox).not.toBeNull();
     expect(hintBox!.y + hintBox!.height).toBeLessThan(dockBox!.y);
+
+    // Exercise top-left camera controls & #site-header scroll auto-collapse/reveal
+    await zoomInBtn.click();
+    await zoomOutBtn.click();
+    await resetBtn.click();
+
+    await page.evaluate(() =>
+      window.scrollTo({ top: 480, behavior: 'instant' }),
+    );
+    await expect
+      .poll(() =>
+        header.evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+      .toBeLessThan(-20);
+    await page.evaluate(() =>
+      window.scrollTo({ top: 180, behavior: 'instant' }),
+    );
+    await expect
+      .poll(() =>
+        header.evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+      .toBe(0);
+    await expect(header).toHaveClass(/with-background/);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
     // Verify all 9 curated exhibits appear in StageDock (6 owned + separator + 3 upstream)
     const dockItems = stageDock.locator('button.projects-dock-item');
@@ -796,19 +857,29 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
     await expect(root).toHaveAttribute('data-theme', 'light');
     await expect(root).not.toHaveClass(/\bdark\b/);
 
-    // Light -> Dark
+    // Light -> Dark (allow SwiftShader software WebGL2 ViewTransition headroom)
     await toggle.click();
-    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveAttribute('data-theme', 'dark', {
+      timeout: 15000,
+    });
     await expect(root).toHaveClass(/\bdark\b/);
+    await expect(root).not.toHaveClass(/\btheme-transition\b/, {
+      timeout: 15000,
+    });
     await expect(page.locator('#site-header')).toHaveClass(/with-background/);
-    await waitForAnimationFrames(page, 8);
+    await waitForAnimationFrames(page, 4);
 
     // Dark -> Light
     await toggle.click();
-    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).toHaveAttribute('data-theme', 'light', {
+      timeout: 15000,
+    });
     await expect(root).not.toHaveClass(/\bdark\b/);
+    await expect(root).not.toHaveClass(/\btheme-transition\b/, {
+      timeout: 15000,
+    });
     await expect(page.locator('#site-header')).toHaveClass(/with-background/);
-    await waitForAnimationFrames(page, 8);
+    await waitForAnimationFrames(page, 4);
 
     runtime.assertClean();
   });
@@ -967,12 +1038,15 @@ test.describe('Projects 3D showcase (/blog/projects)', () => {
       headerBox!.y + headerBox!.height - 1,
     );
 
-    // 3D stage height bounded <= 440px on 390x844
+    // 3D stage height bounded <= 440px on 390x844 + generous HUD-to-stage spacing (>= 16px)
     const stage = page.locator('section[aria-label="交互式 3D 项目晶体展台"]');
     await expect(stage).toBeVisible();
     await expect(stage.locator('canvas')).toBeVisible({ timeout: 20000 });
     const stageBox = await stage.boundingBox();
     expect(stageBox).not.toBeNull();
+    expect(stageBox!.y - (hudBox!.y + hudBox!.height)).toBeGreaterThanOrEqual(
+      16,
+    );
     expect(stageBox!.height).toBeGreaterThan(240);
     expect(stageBox!.height).toBeLessThanOrEqual(440);
 

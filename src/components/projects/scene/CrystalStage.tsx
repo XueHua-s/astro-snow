@@ -15,7 +15,7 @@ interface CrystalStageProps {
 const CLICK_DRAG_THRESHOLD_PX = 6;
 
 /**
- * Floating Sakura-Snow Sanctuary stage combining a multi-layered animated
+ * Floating Sakura-Snow Sanctuary stage combining a dual-layer parallax
  * Celestial Cloud-Sea GLSL backdrop with the sculpted Blender sky-island
  * (`world-island.glb` + `world-flora.glb`) and astrolabe centerpiece.
  */
@@ -27,34 +27,20 @@ export default function CrystalStage({
   const themeBridge = useSceneThemeBridge();
   const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
-  const lowerCloudMaterial = useMemo(
+  const cloudSeaMaterial = useMemo(
     () =>
-      createCloudSeaMaterial(themeBridge.initialMix, {
-        radius: STAGE_RADII.cloudSeaRadius,
-        layerScale: 1.0,
-        opacityScale: 0.92,
-        driftSpeed: 1.0,
-      }),
-    [themeBridge.initialMix],
-  );
-
-  const upperMistMaterial = useMemo(
-    () =>
-      createCloudSeaMaterial(themeBridge.initialMix, {
-        radius: STAGE_RADII.cloudSeaRadius * 0.84,
-        layerScale: 1.38,
-        opacityScale: 0.42,
-        driftSpeed: -0.72,
-      }),
+      createCloudSeaMaterial(
+        themeBridge.initialMix,
+        STAGE_RADII.cloudSeaRadius,
+      ),
     [themeBridge.initialMix],
   );
 
   const applyThemeMix = useMemo(
     () => (mix: number) => {
-      lowerCloudMaterial.uniforms.uThemeMix.value = mix;
-      upperMistMaterial.uniforms.uThemeMix.value = mix;
+      cloudSeaMaterial.uniforms.uThemeMix.value = mix;
     },
-    [lowerCloudMaterial, upperMistMaterial],
+    [cloudSeaMaterial],
   );
 
   useEffect(() => {
@@ -62,15 +48,12 @@ export default function CrystalStage({
     const unsub = themeBridge.subscribeSnap(applyThemeMix);
     return () => {
       unsub();
-      lowerCloudMaterial.dispose();
-      upperMistMaterial.dispose();
+      cloudSeaMaterial.dispose();
     };
-  }, [applyThemeMix, lowerCloudMaterial, themeBridge, upperMistMaterial]);
+  }, [applyThemeMix, cloudSeaMaterial, themeBridge]);
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    lowerCloudMaterial.uniforms.uTime.value = t;
-    upperMistMaterial.uniforms.uTime.value = t;
+    cloudSeaMaterial.uniforms.uTime.value = state.clock.elapsedTime;
     applyThemeMix(themeBridge.mixRef.current);
   });
 
@@ -94,22 +77,15 @@ export default function CrystalStage({
 
   return (
     <group name="crystal-stage">
-      {/* Multi-layered drifting Celestial Cloud-Sea & Horizon Mist backdrop */}
+      {/* Single-pass dual-layer parallax Celestial Cloud-Sea GLSL backdrop */}
       <mesh
         name="celestial-cloud-sea"
         position={[0, STAGE_RADII.cloudSeaY, -1.0]}
         rotation={[-Math.PI / 2, 0, 0]}
-        material={lowerCloudMaterial}
+        material={cloudSeaMaterial}
         onPointerDown={handleCloudPointerDown}
         onClick={handleCloudClick}>
-        <circleGeometry args={[STAGE_RADII.cloudSeaRadius, 96]} />
-      </mesh>
-      <mesh
-        name="celestial-horizon-mist"
-        position={[0, STAGE_RADII.cloudSeaY + 0.65, -1.8]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={upperMistMaterial}>
-        <circleGeometry args={[STAGE_RADII.cloudSeaRadius * 0.84, 72]} />
+        <circleGeometry args={[STAGE_RADII.cloudSeaRadius, 72]} />
       </mesh>
 
       {enhanced ? (
