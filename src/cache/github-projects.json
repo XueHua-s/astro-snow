@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T20:48:14.164Z",
+  "generatedAt": "2026-12-23T07:59:08.997Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
@@ -9,7 +9,7 @@
       "url": "https://github.com/XueHua-s/DroidXRay",
       "homepageUrl": "https://xhblog.top/DroidXRay/",
       "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
-      "stars": 5,
+      "stars": 7,
       "forks": 1,
       "primaryLanguage": {
         "name": "Kotlin",
@@ -77,7 +77,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2026-12-20T11:02:12Z",
       "pushedAt": "2026-12-22T19:45:28Z",
-      "updatedAt": "2026-12-22T19:01:06Z"
+      "updatedAt": "2026-12-23T06:36:49Z"
     },
     "NestJS_Template": {
       "name": "NestJS_Template",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Your AI workspace for models, agents, and productivity.",
-      "stars": 54717,
-      "forks": 5432,
+      "stars": 54722,
+      "forks": 5435,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-22T20:46:42Z",
-      "updatedAt": "2026-12-22T20:19:09Z"
+      "pushedAt": "2026-12-23T07:57:04Z",
+      "updatedAt": "2026-12-23T07:39:09Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -968,7 +968,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-22T20:48:06Z",
+      "pushedAt": "2026-12-23T07:57:10Z",
       "updatedAt": "2026-12-22T14:26:03Z"
     },
     {
@@ -1029,7 +1029,7 @@
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
       "stars": 2593,
-      "forks": 406,
+      "forks": 407,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1064,7 +1064,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-22T16:44:33Z",
+      "pushedAt": "2026-12-23T03:42:59Z",
       "updatedAt": "2026-12-20T12:52:15Z"
     },
     {
@@ -1074,7 +1074,7 @@
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
       "stars": 6964,
-      "forks": 789,
+      "forks": 792,
       "primaryLanguage": {
         "name": "Python",
         "color": "#3572A5"
@@ -1116,7 +1116,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-22T20:24:38Z",
+      "pushedAt": "2026-12-22T22:30:46Z",
       "updatedAt": "2026-12-22T16:04:16Z"
     }
   ]
