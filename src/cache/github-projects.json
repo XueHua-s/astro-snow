@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T07:59:08.997Z",
+  "generatedAt": "2026-12-24T08:00:17.083Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
       "name": "DroidXRay",
       "fullName": "XueHua-s/DroidXRay",
       "url": "https://github.com/XueHua-s/DroidXRay",
-      "homepageUrl": "https://xhblog.top/DroidXRay/",
+      "homepageUrl": "https://droidxray.pages.dev/",
       "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
-      "stars": 7,
+      "stars": 14,
       "forks": 1,
       "primaryLanguage": {
         "name": "Kotlin",
@@ -76,8 +76,8 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": false,
       "createdAt": "2026-12-20T11:02:12Z",
-      "pushedAt": "2026-12-22T19:45:28Z",
-      "updatedAt": "2026-12-23T06:36:49Z"
+      "pushedAt": "2026-12-23T19:06:30Z",
+      "updatedAt": "2026-12-23T14:39:57Z"
     },
     "NestJS_Template": {
       "name": "NestJS_Template",
@@ -852,9 +852,9 @@
       "fullName": "CherryHQ/cherry-studio",
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
-      "description": "Your AI workspace for models, agents, and productivity.",
-      "stars": 54722,
-      "forks": 5435,
+      "description": "Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use.",
+      "stars": 54759,
+      "forks": 5442,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -894,17 +894,17 @@
       "topics": [
         "agent-skills",
         "agent-workspace",
-        "agentic-workspace",
-        "ai-agents",
-        "ai-models",
-        "ai-productivity",
+        "ai-assistant",
+        "ai-automation",
+        "ai-chat",
         "ai-workspace",
+        "browser-use",
         "computer-use",
-        "llm",
+        "llm-client",
+        "local-ai",
         "mcp",
         "mcp-client",
-        "ollama",
-        "rag"
+        "workflow-automation"
       ],
       "license": "AGPL-3.0",
       "latestRelease": "v2.2.10",
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-23T07:57:04Z",
-      "updatedAt": "2026-12-23T07:39:09Z"
+      "pushedAt": "2026-12-24T08:00:00Z",
+      "updatedAt": "2026-12-24T07:59:18Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -922,7 +922,7 @@
       "url": "https://github.com/yukiyokotani/office-open-xml-viewer",
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
-      "stars": 922,
+      "stars": 925,
       "forks": 69,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -968,8 +968,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-23T07:57:10Z",
-      "updatedAt": "2026-12-22T14:26:03Z"
+      "pushedAt": "2026-12-24T05:33:16Z",
+      "updatedAt": "2026-12-24T06:07:09Z"
     },
     {
       "name": "naive-ui",
@@ -977,8 +977,8 @@
       "url": "https://github.com/tusen-ai/naive-ui",
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
-      "stars": 18651,
-      "forks": 1870,
+      "stars": 18649,
+      "forks": 1871,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1020,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-22T17:09:52Z"
+      "updatedAt": "2026-12-23T16:39:08Z"
     },
     {
       "name": "vis-timeline",
@@ -1028,8 +1028,8 @@
       "url": "https://github.com/visjs/vis-timeline",
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
-      "stars": 2593,
-      "forks": 407,
+      "stars": 2594,
+      "forks": 410,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1064,8 +1064,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-23T03:42:59Z",
-      "updatedAt": "2026-12-20T12:52:15Z"
+      "pushedAt": "2026-12-24T03:13:08Z",
+      "updatedAt": "2026-12-24T02:22:30Z"
     },
     {
       "name": "isort",
@@ -1073,8 +1073,8 @@
       "url": "https://github.com/PyCQA/isort",
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
-      "stars": 6964,
-      "forks": 792,
+      "stars": 6963,
+      "forks": 791,
       "primaryLanguage": {
         "name": "Python",
         "color": "#3572A5"
@@ -1117,7 +1117,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
       "pushedAt": "2026-12-22T22:30:46Z",
-      "updatedAt": "2026-12-22T16:04:16Z"
+      "updatedAt": "2026-12-23T13:33:21Z"
     }
   ]
 }
