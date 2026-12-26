@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T08:17:08.227Z",
+  "generatedAt": "2026-12-26T07:55:51.935Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
@@ -9,7 +9,7 @@
       "url": "https://github.com/XueHua-s/DroidXRay",
       "homepageUrl": "https://droidxray.pages.dev/",
       "description": "In-app Android debug MCP server & browser inspector for Claude Code and Cursor. Inspect & mock OkHttp, edit Room/SQLite & MMKV/DataStore, view live screen & Compose UI — modern Android-Debug-Database replacement.",
-      "stars": 14,
+      "stars": 15,
       "forks": 1,
       "primaryLanguage": {
         "name": "Kotlin",
@@ -76,8 +76,8 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": false,
       "createdAt": "2026-12-20T11:02:12Z",
-      "pushedAt": "2026-12-24T10:29:19Z",
-      "updatedAt": "2026-12-23T14:39:57Z"
+      "pushedAt": "2026-12-25T19:56:21Z",
+      "updatedAt": "2026-12-26T01:49:42Z"
     },
     "NestJS_Template": {
       "name": "NestJS_Template",
@@ -120,7 +120,7 @@
       "url": "https://github.com/XueHua-s/PixelOS-17-Xiaomi-Mi6-sagit",
       "homepageUrl": null,
       "description": "小米 6（sagit）专用 PixelOS 17 非官方移植 · Android 17 · Snapdragon 835 · 安装包、内核补丁、构建与真机验证",
-      "stars": 5,
+      "stars": 6,
       "forks": 1,
       "primaryLanguage": {
         "name": "Python",
@@ -174,7 +174,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2026-12-15T09:32:31Z",
       "pushedAt": "2026-12-22T15:20:58Z",
-      "updatedAt": "2026-12-24T10:26:33Z"
+      "updatedAt": "2026-12-25T10:06:59Z"
     },
     "RaidenShinBoot": {
       "name": "RaidenShinBoot",
@@ -609,7 +609,7 @@
       "url": "https://github.com/XueHua-s/ouchn-learn",
       "homepageUrl": null,
       "description": "国家开放教育平台 / 国开大，刷课+AI刷题智能agents油猴脚本",
-      "stars": 20,
+      "stars": 21,
       "forks": 5,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -641,7 +641,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2025-11-01T13:10:02Z",
       "pushedAt": "2026-10-08T07:27:32Z",
-      "updatedAt": "2026-12-09T17:45:52Z"
+      "updatedAt": "2026-12-26T05:14:05Z"
     },
     "sfCollectionHistory": {
       "name": "sfCollectionHistory",
@@ -745,7 +745,7 @@
       "url": "https://github.com/XueHua-s/svg2lottie",
       "homepageUrl": "https://svg2lottie.pages.dev/",
       "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
-      "stars": 37,
+      "stars": 53,
       "forks": 2,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -812,8 +812,8 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": true,
       "createdAt": "2026-12-09T09:19:47Z",
-      "pushedAt": "2026-12-22T09:33:59Z",
-      "updatedAt": "2026-12-25T08:16:39Z"
+      "pushedAt": "2026-12-25T21:01:22Z",
+      "updatedAt": "2026-12-26T07:49:35Z"
     },
     "wx-miniprogram-axios": {
       "name": "wx-miniprogram-axios",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use.",
-      "stars": 54800,
-      "forks": 5448,
+      "stars": 54822,
+      "forks": 5454,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-25T08:14:58Z",
-      "updatedAt": "2026-12-25T07:58:31Z"
+      "pushedAt": "2026-12-26T07:51:06Z",
+      "updatedAt": "2026-12-26T07:54:29Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -923,7 +923,7 @@
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
       "stars": 928,
-      "forks": 69,
+      "forks": 70,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -968,8 +968,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-25T08:03:41Z",
-      "updatedAt": "2026-12-25T01:49:32Z"
+      "pushedAt": "2026-12-26T07:55:49Z",
+      "updatedAt": "2026-12-25T16:20:09Z"
     },
     {
       "name": "naive-ui",
@@ -977,8 +977,8 @@
       "url": "https://github.com/tusen-ai/naive-ui",
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
-      "stars": 18651,
-      "forks": 1870,
+      "stars": 18652,
+      "forks": 1871,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1020,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-25T02:49:03Z"
+      "updatedAt": "2026-12-26T04:19:48Z"
     },
     {
       "name": "vis-timeline",
@@ -1029,7 +1029,7 @@
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
       "stars": 2594,
-      "forks": 412,
+      "forks": 413,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1064,7 +1064,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-25T08:15:13Z",
+      "pushedAt": "2026-12-25T08:20:00Z",
       "updatedAt": "2026-12-24T02:22:30Z"
     },
     {
@@ -1074,7 +1074,7 @@
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
       "stars": 6964,
-      "forks": 793,
+      "forks": 796,
       "primaryLanguage": {
         "name": "Python",
         "color": "#3572A5"
