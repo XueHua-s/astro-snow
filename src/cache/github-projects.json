@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T07:56:09.211Z",
+  "generatedAt": "2026-12-28T08:58:13.479Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
@@ -485,7 +485,7 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": false,
       "createdAt": "2026-11-16T12:42:35Z",
-      "pushedAt": "2026-12-20T16:06:43Z",
+      "pushedAt": "2026-12-27T15:33:45Z",
       "updatedAt": "2026-12-21T08:27:45Z"
     },
     "fast-md5-web": {
@@ -745,7 +745,7 @@
       "url": "https://github.com/XueHua-s/svg2lottie",
       "homepageUrl": "https://svg2lottie.pages.dev/",
       "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
-      "stars": 56,
+      "stars": 64,
       "forks": 2,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -812,8 +812,8 @@
       "isPinnedOnProfile": false,
       "usesCustomOgImage": true,
       "createdAt": "2026-12-09T09:19:47Z",
-      "pushedAt": "2026-12-25T21:01:22Z",
-      "updatedAt": "2026-12-26T15:19:59Z"
+      "pushedAt": "2026-12-28T00:35:22Z",
+      "updatedAt": "2026-12-28T08:43:34Z"
     },
     "wx-miniprogram-axios": {
       "name": "wx-miniprogram-axios",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use.",
-      "stars": 54845,
-      "forks": 5462,
+      "stars": 54881,
+      "forks": 5473,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-27T07:50:27Z",
-      "updatedAt": "2026-12-27T07:54:11Z"
+      "pushedAt": "2026-12-28T08:57:53Z",
+      "updatedAt": "2026-12-28T08:55:10Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -923,7 +923,7 @@
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
       "stars": 929,
-      "forks": 70,
+      "forks": 71,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -968,8 +968,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
-      "pushedAt": "2026-12-27T07:53:40Z",
-      "updatedAt": "2026-12-27T06:39:20Z"
+      "pushedAt": "2026-12-28T07:54:20Z",
+      "updatedAt": "2026-12-28T07:42:04Z"
     },
     {
       "name": "naive-ui",
@@ -978,7 +978,7 @@
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
       "stars": 18653,
-      "forks": 1873,
+      "forks": 1875,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1020,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-26T20:52:26Z"
+      "updatedAt": "2026-12-28T08:22:34Z"
     },
     {
       "name": "vis-timeline",
@@ -1029,7 +1029,7 @@
       "homepageUrl": "https://visjs.github.io/vis-timeline/",
       "description": "📅 Create a fully customizable, interactive timelines and 2d-graphs with items and ranges.",
       "stars": 2594,
-      "forks": 416,
+      "forks": 420,
       "primaryLanguage": {
         "name": "JavaScript",
         "color": "#f1e05a"
@@ -1064,7 +1064,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-27T03:12:55Z",
+      "pushedAt": "2026-12-27T14:24:50Z",
       "updatedAt": "2026-12-24T02:22:30Z"
     },
     {
@@ -1073,8 +1073,8 @@
       "url": "https://github.com/PyCQA/isort",
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
-      "stars": 6964,
-      "forks": 798,
+      "stars": 6966,
+      "forks": 799,
       "primaryLanguage": {
         "name": "Python",
         "color": "#3572A5"
@@ -1116,8 +1116,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-22T22:30:46Z",
-      "updatedAt": "2026-12-24T08:15:43Z"
+      "pushedAt": "2026-12-27T23:45:24Z",
+      "updatedAt": "2026-12-28T05:47:32Z"
     }
   ]
 }
