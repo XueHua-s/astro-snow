@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T08:46:39.918Z",
+  "generatedAt": "2026-12-31T08:43:56.808Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
@@ -745,7 +745,7 @@
       "url": "https://github.com/XueHua-s/svg2lottie",
       "homepageUrl": "https://svg2lottie.pages.dev/",
       "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
-      "stars": 69,
+      "stars": 72,
       "forks": 2,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -813,7 +813,7 @@
       "usesCustomOgImage": true,
       "createdAt": "2026-12-09T09:19:47Z",
       "pushedAt": "2026-12-28T00:35:22Z",
-      "updatedAt": "2026-12-29T11:33:45Z"
+      "updatedAt": "2026-12-31T01:48:53Z"
     },
     "wx-miniprogram-axios": {
       "name": "wx-miniprogram-axios",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use.",
-      "stars": 54967,
-      "forks": 5504,
+      "stars": 54999,
+      "forks": 5511,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-30T08:44:58Z",
-      "updatedAt": "2026-12-30T07:18:32Z"
+      "pushedAt": "2026-12-31T08:40:23Z",
+      "updatedAt": "2026-12-31T08:39:52Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -922,8 +922,8 @@
       "url": "https://github.com/yukiyokotani/office-open-xml-viewer",
       "homepageUrl": "https://ooxml.silurus.dev",
       "description": "A browser-based viewer for Office Open XML documents that renders to an HTML Canvas element.",
-      "stars": 933,
-      "forks": 73,
+      "stars": 934,
+      "forks": 74,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -969,7 +969,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2026-04-18T02:31:42Z",
       "pushedAt": "2026-12-29T16:15:37Z",
-      "updatedAt": "2026-12-30T04:56:50Z"
+      "updatedAt": "2026-12-30T10:48:59Z"
     },
     {
       "name": "naive-ui",
@@ -978,7 +978,7 @@
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
       "stars": 18652,
-      "forks": 1880,
+      "forks": 1882,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -1020,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-30T08:01:35Z"
+      "updatedAt": "2026-12-31T06:33:40Z"
     },
     {
       "name": "vis-timeline",
@@ -1064,7 +1064,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2019-07-19T08:06:00Z",
-      "pushedAt": "2026-12-30T06:00:59Z",
+      "pushedAt": "2026-12-30T16:12:32Z",
       "updatedAt": "2026-12-24T02:22:30Z"
     },
     {
@@ -1073,7 +1073,7 @@
       "url": "https://github.com/PyCQA/isort",
       "homepageUrl": "https://isort.readthedocs.io/",
       "description": "A Python utility / library to sort imports.",
-      "stars": 6969,
+      "stars": 6968,
       "forks": 804,
       "primaryLanguage": {
         "name": "Python",
@@ -1116,8 +1116,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-29T13:33:37Z",
-      "updatedAt": "2026-12-30T06:53:51Z"
+      "pushedAt": "2026-12-31T08:32:46Z",
+      "updatedAt": "2026-12-30T17:31:44Z"
     }
   ]
 }
