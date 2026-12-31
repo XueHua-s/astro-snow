@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T08:43:56.808Z",
+  "generatedAt": "2026-12-31T11:24:16.211Z",
   "username": "XueHua-s",
   "repos": {
     "DroidXRay": {
@@ -745,7 +745,7 @@
       "url": "https://github.com/XueHua-s/svg2lottie",
       "homepageUrl": "https://svg2lottie.pages.dev/",
       "description": "Compile CSS-animated SVG to Lottie JSON (Rust+WASM). Built for AI coding agents, web, React Native & Expo.",
-      "stars": 72,
+      "stars": 73,
       "forks": 2,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -813,7 +813,7 @@
       "usesCustomOgImage": true,
       "createdAt": "2026-12-09T09:19:47Z",
       "pushedAt": "2026-12-28T00:35:22Z",
-      "updatedAt": "2026-12-31T01:48:53Z"
+      "updatedAt": "2026-12-31T09:51:57Z"
     },
     "wx-miniprogram-axios": {
       "name": "wx-miniprogram-axios",
@@ -853,8 +853,8 @@
       "url": "https://github.com/CherryHQ/cherry-studio",
       "homepageUrl": "https://cherryai.com",
       "description": "Open-source AI workspace for multi-model chat and workflow automation. Build AI agents with Skills, MCP, and computer use.",
-      "stars": 54999,
-      "forks": 5511,
+      "stars": 55003,
+      "forks": 5513,
       "primaryLanguage": {
         "name": "TypeScript",
         "color": "#3178c6"
@@ -913,8 +913,8 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": true,
       "createdAt": "2024-05-24T01:56:26Z",
-      "pushedAt": "2026-12-31T08:40:23Z",
-      "updatedAt": "2026-12-31T08:39:52Z"
+      "pushedAt": "2026-12-31T11:22:58Z",
+      "updatedAt": "2026-12-31T11:05:24Z"
     },
     {
       "name": "office-open-xml-viewer",
@@ -977,7 +977,7 @@
       "url": "https://github.com/tusen-ai/naive-ui",
       "homepageUrl": "https://www.naiveui.com",
       "description": "A Vue 3 Component Library. Fairly Complete. Theme Customizable. Uses TypeScript. Fast.",
-      "stars": 18652,
+      "stars": 18653,
       "forks": 1882,
       "primaryLanguage": {
         "name": "TypeScript",
@@ -1020,7 +1020,7 @@
       "usesCustomOgImage": false,
       "createdAt": "2021-06-04T13:47:28Z",
       "pushedAt": "2026-11-14T09:47:31Z",
-      "updatedAt": "2026-12-31T06:33:40Z"
+      "updatedAt": "2026-12-31T10:38:22Z"
     },
     {
       "name": "vis-timeline",
@@ -1116,7 +1116,7 @@
       "isPinnedOnProfile": true,
       "usesCustomOgImage": false,
       "createdAt": "2013-09-02T22:22:53Z",
-      "pushedAt": "2026-12-31T08:32:46Z",
+      "pushedAt": "2026-12-31T09:31:44Z",
       "updatedAt": "2026-12-30T17:31:44Z"
     }
   ]
