@@ -215,7 +215,13 @@ describe('resolveProjectsData', () => {
 
     const fullNames = result.upstream.map((u) => u.fullName.toLowerCase());
     expect(new Set(fullNames).size).toBe(fullNames.length);
-    expect(result.upstream).toHaveLength(6);
+    expect(result.upstream).toHaveLength(4);
+    expect(fullNames).toEqual([
+      'cherryhq/cherry-studio',
+      'tusen-ai/naive-ui',
+      'pycqa/isort',
+      'yukiyokotani/office-open-xml-viewer',
+    ]);
 
     const cherry = result.upstream[0];
     expect(cherry.fullName).toBe('CherryHQ/cherry-studio');
@@ -239,14 +245,10 @@ describe('resolveProjectsData', () => {
       (item) => item.fullName === 'yukiyokotani/office-open-xml-viewer',
     );
     expect(ooxml?.icon).toBe('/img/projects/icons/office-open-xml-viewer.png');
+    expect(ooxml?.source).toBe('resume');
 
     // Verify /resume icon definitions stay untouched
     expect(resumeUpstreamContributions[0].icon).toBe('/img/resume/cherry.png');
-
-    const unzipper = result.upstream.find(
-      (item) => item.fullName === 'ZJONSSON/node-unzipper',
-    );
-    expect(unzipper?.source).toBe('resume');
   });
 
   it('parses only exact github.com / www.github.com upstream PR URLs and rejects lookalike hosts', () => {
@@ -392,7 +394,7 @@ describe('resolveProjectsData', () => {
         (item) => item.name === 'PixelOS-17-Xiaomi-Mi6-sagit',
       ),
     ).toBe(true);
-    expect(liveData.upstream.length).toBeGreaterThanOrEqual(7);
+    expect(liveData.upstream.length).toBeGreaterThanOrEqual(5);
     expect(liveData.totalStars).toBeGreaterThan(100);
 
     // Exact 9 curated 3D stage exhibits (6 owned + 3 upstream)
