@@ -92,6 +92,11 @@
       "similarity": 0.486
     },
     {
+      "slug": "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法",
+      "title": "把面试官那套 AI 工作流真测了一遍：Spec 漂移、TLA+ 与 DST 落地，以及我改完的新流程",
+      "similarity": 0.483
+    },
+    {
       "slug": "droidxray-33小时用swarm搓出android调试sdk",
       "title": "33 小时用 Swarm 搓了个 Android 调试 SDK，顺便现场抓了几次 AI 偷懒",
       "similarity": 0.483
@@ -100,11 +105,6 @@
       "slug": "表格拖拽方法手写",
       "title": "表格拖拽方法手写",
       "similarity": 0.474
-    },
-    {
-      "slug": "ai团队面试复盘-spec漂移-tla-dst与基础补课",
-      "title": "面了一家 AI 团队：聊完 Spec 漂移和工作流，结果在基础题上翻车了",
-      "similarity": 0.457
     }
   ],
   "小米6强跑android17-pixelos移植踩坑记录": [
@@ -124,14 +124,41 @@
       "similarity": 0.455
     },
     {
+      "slug": "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法",
+      "title": "把面试官那套 AI 工作流真测了一遍：Spec 漂移、TLA+ 与 DST 落地，以及我改完的新流程",
+      "similarity": 0.436
+    },
+    {
       "slug": "hermes-agent接入telegram使用体验",
       "title": "把 Hermes Agent 接到 Telegram 上用了一周，比之前的 OpenClaw 靠谱多了",
       "similarity": 0.402
+    }
+  ],
+  "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法": [
+    {
+      "slug": "ai团队面试复盘-spec漂移-tla-dst与基础补课",
+      "title": "面了一家 AI 团队：聊完 Spec 漂移和工作流，结果在基础题上翻车了",
+      "similarity": 0.608
     },
     {
-      "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
-      "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
-      "similarity": 0.399
+      "slug": "droidxray-33小时用swarm搓出android调试sdk",
+      "title": "33 小时用 Swarm 搓了个 Android 调试 SDK，顺便现场抓了几次 AI 偷懒",
+      "similarity": 0.499
+    },
+    {
+      "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
+      "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
+      "similarity": 0.483
+    },
+    {
+      "slug": "小米6强跑android17-pixelos移植踩坑记录",
+      "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
+      "similarity": 0.436
+    },
+    {
+      "slug": "hermes-agent接入telegram使用体验",
+      "title": "把 Hermes Agent 接到 Telegram 上用了一周，比之前的 OpenClaw 靠谱多了",
+      "similarity": 0.415
     }
   ],
   "周刊-2026-02-07": [
@@ -1172,6 +1199,11 @@
       "similarity": 0.45
     },
     {
+      "slug": "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法",
+      "title": "把面试官那套 AI 工作流真测了一遍：Spec 漂移、TLA+ 与 DST 落地，以及我改完的新流程",
+      "similarity": 0.415
+    },
+    {
       "slug": "小米6强跑android17-pixelos移植踩坑记录",
       "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
       "similarity": 0.402
@@ -1180,11 +1212,6 @@
       "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
       "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
       "similarity": 0.387
-    },
-    {
-      "slug": "hexo博客github-actions自动部署配置",
-      "title": "Hexo博客GitHub Actions自动部署配置",
-      "similarity": 0.343
     }
   ],
   "feday2025参会笔记": [
@@ -1270,6 +1297,11 @@
   ],
   "droidxray-33小时用swarm搓出android调试sdk": [
     {
+      "slug": "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法",
+      "title": "把面试官那套 AI 工作流真测了一遍：Spec 漂移、TLA+ 与 DST 落地，以及我改完的新流程",
+      "similarity": 0.499
+    },
+    {
       "slug": "最近用ai-agent折腾的其他几个奇奇怪怪的项目",
       "title": "除了搞机和写 SDK，最近还让 AI Agent 做了 3D 游戏、提开源 PR，甚至替我聊 Boss 直聘",
       "similarity": 0.483
@@ -1288,11 +1320,6 @@
       "slug": "ai团队面试复盘-spec漂移-tla-dst与基础补课",
       "title": "面了一家 AI 团队：聊完 Spec 漂移和工作流，结果在基础题上翻车了",
       "similarity": 0.403
-    },
-    {
-      "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
-      "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
-      "similarity": 0.4
     }
   ],
   "cenos-7-6搭建pptp服务": [
@@ -1405,6 +1432,11 @@
   ],
   "ai团队面试复盘-spec漂移-tla-dst与基础补课": [
     {
+      "slug": "实测对比两种ai工作流-从spec漂移到平民版dst与我的最新改法",
+      "title": "把面试官那套 AI 工作流真测了一遍：Spec 漂移、TLA+ 与 DST 落地，以及我改完的新流程",
+      "similarity": 0.608
+    },
+    {
       "slug": "svg2lottie-用rust写svg转lottie编译器踩坑记录",
       "title": "让 AI 改 Lottie 动画总翻车，干脆用 Rust 写了个 SVG 转 Lottie 编译器",
       "similarity": 0.521
@@ -1423,11 +1455,6 @@
       "slug": "小米6强跑android17-pixelos移植踩坑记录",
       "title": "让快十年的小米 6 跑上 Android 17，顺便把 Agent 干到触发风控",
       "similarity": 0.455
-    },
-    {
-      "slug": "feday2025参会笔记",
-      "title": "Feday 2025参会笔记",
-      "similarity": 0.432
     }
   ],
   "2025-个人年终总结": [
