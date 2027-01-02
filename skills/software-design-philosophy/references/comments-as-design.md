@@ -1,5 +1,7 @@
 # Comments as Design Documentation
 
+> **Repo Alignment (`astro-snow`)**: Apply this reference alongside `AGENTS.md`'s **Why-Only** comment cue—skip redundant interface boilerplate or `FIXED:` bugfix changelogs, and reserve comments strictly for non-obvious abstractions, invariants, and external browser/engine constraints.
+
 Comments are one of the most debated topics in software engineering. Ousterhout argues that comments are not merely helpful -- they are essential design documentation that captures information that cannot be expressed in code. The belief that "good code is self-documenting" is partially true for implementation details, but dangerously wrong for abstractions, design decisions, and cross-cutting concerns.
 
 ## Why Comments Matter
