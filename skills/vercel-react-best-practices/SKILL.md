@@ -13,6 +13,8 @@ Comprehensive performance optimization guide for React and Next.js applications,
 
 ## When to Apply
 
+> **Repo Scope (`astro-snow`)**: This project is **Astro 5 SSG + React 19 Islands** (not Next.js). Skip Next.js-only rules (`server-*` RSC/Server Actions, `next/dynamic`) and focus on `async-*`, `bundle-*`, `client-*`, `rerender-*`, `rendering-*`, `js-*`, and `advanced-*`.
+
 Reference these guidelines when:
 
 - Writing new React components or Next.js pages
@@ -147,4 +149,4 @@ Each rule file contains:
 
 ## Full Compiled Document
 
-For the complete guide with all rules expanded: `AGENTS.md`
+For the complete guide with all rules expanded: `skills/vercel-react-best-practices/AGENTS.md` (distinct from the repository root `AGENTS.md`).
